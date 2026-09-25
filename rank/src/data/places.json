@@ -23,7 +23,12 @@
       "visitedAt": "2026-07-13",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "上海市黄浦区南京东路800号第一百货C馆"
+      "location": {
+        "lat": 31.237372,
+        "lng": 121.470895,
+        "coordinateSystem": "wgs84",
+        "address": "上海市黄浦区南京东路800号第一百货C馆"
+      }
     },
     {
       "id": "shanghai-shop-002",
@@ -48,13 +53,18 @@
       "visitedAt": "2026-08-29",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "上海市黄浦区南京东路348号百联ZX创趣场"
+      "location": {
+        "lat": 31.239113,
+        "lng": 121.478747,
+        "coordinateSystem": "wgs84",
+        "address": "上海市黄浦区南京东路348号百联ZX创趣场"
+      }
     },
     {
       "id": "shanghai-shop-003",
       "name": "新世界城",
       "tier": "top",
-      "order": 50,
+      "order": 60,
       "summary": "店够多、位置够好，最古中古+卡普空NHK",
       "details": "新世界城的优势也是快闪。但相比于其他主打快闪的地方，这里的谷店质量明显更高。那家中古店就值得一来了，还有NHK和Capcom的官店。我觉得有明确目标时，它非常值得一来！",
       "tags": [
@@ -67,7 +77,12 @@
       "visitedAt": "2026-08-02",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "上海市黄浦区南京西路2~68号新世界城"
+      "location": {
+        "lat": 31.23704,
+        "lng": 121.469133,
+        "coordinateSystem": "wgs84",
+        "address": "上海市黄浦区南京西路2~68号新世界城"
+      }
     },
     {
       "id": "shanghai-shop-004",
@@ -91,7 +106,12 @@
       "visitedAt": "2026-09-09",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "上海市黄浦区南京西路19号人民广场地铁站7号口内"
+      "location": {
+        "lat": 31.236076,
+        "lng": 121.469282,
+        "coordinateSystem": "wgs84",
+        "address": "上海市黄浦区南京西路19号人民广场地铁站7号口内"
+      }
     },
     {
       "id": "shanghai-shop-005",
@@ -116,7 +136,12 @@
       "visitedAt": "2026-08-29",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "上海市黄浦区广西北路248号"
+      "location": {
+        "lat": 31.235439,
+        "lng": 121.47456,
+        "coordinateSystem": "wgs84",
+        "address": "上海市黄浦区广西北路248号"
+      }
     },
     {
       "id": "shanghai-shop-006",
@@ -137,13 +162,18 @@
       "visitedAt": "2025-11-09",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "上海市杨浦区区四平路2500号百联ZX造趣场"
+      "location": {
+        "lat": 31.300361,
+        "lng": 121.511513,
+        "coordinateSystem": "wgs84",
+        "address": "上海市杨浦区区四平路2500号百联ZX造趣场"
+      }
     },
     {
       "id": "shanghai-shop-007",
       "name": "迪美",
       "tier": "top",
-      "order": 40,
+      "order": 50,
       "summary": "街机、JK、Lolita，日谷和中古、CD；酒香不怕巷子深~",
       "details": "迪美的魅力而是千禧年地下商场的混搭感：服饰店（已转型为年轻女性向）+ 中古、上新的日谷国谷，还有一家 CD 店。\n时不时迪美也会办集市和快闪、only之类的中小型活动。但正因为不那么标准化，会给愿意慢逛者带来惊喜。",
       "tags": [
@@ -163,7 +193,12 @@
       "visitedAt": "2026-06-27",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "上海市黄浦区人民大道221号"
+      "location": {
+        "lat": 31.230084,
+        "lng": 121.468957,
+        "coordinateSystem": "wgs84",
+        "address": "上海市黄浦区人民大道221号"
+      }
     },
     {
       "id": "shanghai-shop-008",
@@ -186,13 +221,18 @@
       "visitedAt": "2026-05-02",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "上海市黄浦区西藏北路166号"
+      "location": {
+        "lat": 31.245608,
+        "lng": 121.467556,
+        "coordinateSystem": "wgs84",
+        "address": "上海市黄浦区西藏北路166号"
+      }
     },
     {
       "id": "shanghai-shop-009",
       "name": "五角场万达广场",
       "tier": "above",
-      "order": 20,
+      "order": 40,
       "summary": "五角场百联的延伸，可顺路。",
       "details": "有些谷子、扭蛋能补上杨浦百联缺失的感觉。\n btw，附近合生汇偶有地偶活动，时间排得好时可以把这一带一次逛完。",
       "tags": [
@@ -208,13 +248,18 @@
       "visitedAt": "2025-11-02",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "上海市杨浦区政通路189号万达广场C栋"
+      "location": {
+        "lat": 31.304204,
+        "lng": 121.508219,
+        "coordinateSystem": "wgs84",
+        "address": "上海市杨浦区政通路189号万达广场C栋"
+      }
     },
     {
       "id": "shanghai-shop-010",
       "name": "外文书店",
       "tier": "above",
-      "order": 30,
+      "order": 50,
       "summary": "最齐的日本书店",
       "details": "啥样的日语书都有，够新够全，小说、画本、漫画、写真集等等。就是汇率。。。",
       "tags": [
@@ -226,13 +271,18 @@
       "visitedAt": "2026-02-07",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "上海市黄浦区福州路390号"
+      "location": {
+        "lat": 31.236032,
+        "lng": 121.478443,
+        "coordinateSystem": "wgs84",
+        "address": "上海市黄浦区福州路390号"
+      }
     },
     {
       "id": "shanghai-shop-011",
       "name": "悦荟广场",
-      "tier": "above",
-      "order": 40,
+      "tier": "npc",
+      "order": 20,
       "summary": "百联对面的可去之处",
       "details": "东盛、大牛。印象最深的是乐队谷和中古、同人，还有一家lolita。适合吃自助等待时逛逛，逛完就能去对面啦~",
       "tags": [
@@ -245,7 +295,12 @@
       "visitedAt": "2026-04-18",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "上海市黄浦区南京东路353号"
+      "location": {
+        "lat": 31.238568,
+        "lng": 121.479102,
+        "coordinateSystem": "wgs84",
+        "address": "上海市黄浦区南京东路353号"
+      }
     },
     {
       "id": "shanghai-shop-012",
@@ -264,13 +319,18 @@
       "visitedAt": "2026-09-18",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "上海市徐汇区肇嘉浜路1117号"
+      "location": {
+        "lat": 31.194887,
+        "lng": 121.434547,
+        "coordinateSystem": "wgs84",
+        "address": "上海市徐汇区肇嘉浜路1117号"
+      }
     },
     {
       "id": "shanghai-shop-013",
       "name": "鑫耀光环live二期",
       "tier": "npc",
-      "order": 20,
+      "order": 30,
       "summary": "二游外场~米哈游鹰角",
       "details": "终末地，王者荣耀，星铁等等，附近的游戏公司和游戏博物馆为它提供巨大附加价值。冲着外场来没问题，喜欢这些IP也推荐来，谷店只算是附带产品。",
       "tags": [
@@ -282,13 +342,18 @@
       "visitedAt": "2026-09-09",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "上海市徐汇区漕宝路261号鑫耀光环live二期"
+      "location": {
+        "lat": 31.168415,
+        "lng": 121.410019,
+        "coordinateSystem": "wgs84",
+        "address": "上海市徐汇区漕宝路261号鑫耀光环live二期"
+      }
     },
     {
       "id": "shanghai-shop-014",
       "name": "金桥LaLaport",
       "tier": "npc",
-      "order": 30,
+      "order": 50,
       "summary": "1:1自由，高达粉必去",
       "details": "Bandai全球布局，全世界也没几台。商场整体为日系，可以来体验一下。",
       "tags": [
@@ -301,13 +366,18 @@
       "visitedAt": "2026-05-23",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "上海市浦东新区新金桥路738号"
+      "location": {
+        "lat": 31.254933,
+        "lng": 121.599531,
+        "coordinateSystem": "wgs84",
+        "address": "上海市浦东新区新金桥路738号"
+      }
     },
     {
       "id": "shanghai-shop-015",
       "name": "美罗城",
       "tier": "npc",
-      "order": 40,
+      "order": 70,
       "summary": "Jump、快闪和宫崎骏",
       "details": "除了Jump，还有偶尔的快闪，整体不如TPY中心。交大吃的好差...",
       "tags": [
@@ -319,14 +389,19 @@
       "visitedAt": "2026-09-18",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "上海市徐汇区肇嘉浜路1111号"
+      "location": {
+        "lat": 31.19482,
+        "lng": 121.435029,
+        "coordinateSystem": "wgs84",
+        "address": "上海市徐汇区肇嘉浜路1111号"
+      }
     }, 
     
     {
       "id": "shanghai-shop-016",
       "name": "长宁龙之梦",
       "tier": "above",
-      "order": 80,
+      "order": 70,
       "summary": "宝可梦中心是主菜，周边谷店让它不只是一站打卡。",
       "details": "宝可梦中心给了这里足够明确的目的性，周边还有少数几家质量在线的日谷和 Lolita 店可顺手逛。冲宝可梦很值得来！",
       "tags": [
@@ -342,7 +417,12 @@
       "visitedAt": "2026-07-08",
       "updatedAt": "2026-09-20",
       "published": true,
-      "location": "上海市长宁区长宁路1018号龙之梦城市生活中心"
+      "location": {
+        "lat": 31.220979,
+        "lng": 121.412018,
+        "coordinateSystem": "wgs84",
+        "address": "上海市长宁区长宁路1018号龙之梦城市生活中心"
+      }
     },
     {
       "id": "shanghai-shop-017",
@@ -360,13 +440,18 @@
       "visitedAt": "2026-05-27",
       "updatedAt": "2026-09-20",
       "published": true,
-      "location": "上海市长宁区天山路762号"
+      "location": {
+        "lat": 31.213585,
+        "lng": 121.397526,
+        "coordinateSystem": "wgs84",
+        "address": "上海市长宁区天山路762号"
+      }
     },
     {
       "id": "shanghai-shop-018",
       "name": "环球港",
       "tier": "above",
-      "order": 97,
+      "order": 60,
       "summary": "普陀一哥！不只地偶和舞萌，换新后终于好逛了。",
       "details": "环球港的底色还是地偶和舞萌，但换新后不再只靠它们撑场：谷店和可逛的内容更丰富，整体也更有活力。还有目前上海第一家也是唯一一家线下闲鱼商店。和市中心头部商圈比，选店密度仍有差距；放在普陀，它就是值得专程留半天的区域主场。",
       "tags": [
@@ -384,13 +469,18 @@
       "visitedAt": "2026-07-08",
       "updatedAt": "2026-09-20",
       "published": true,
-      "location": "上海市普陀区中山北路3300号月星环球港b2层"
+      "location": {
+        "lat": 31.235078,
+        "lng": 121.407974,
+        "coordinateSystem": "wgs84",
+        "address": "上海市普陀区中山北路3300号月星环球港b2层"
+      }
     },
     {
       "id": "shanghai-shop-019",
       "name": "悦沢书店",
       "tier": "above",
-      "order": 90,
+      "order": 80,
       "summary": "能喝咖啡、能坐下翻书的多 IP 书店。",
       "details": "它把大热 IP、漫画轻小说书架和咖啡座位放到同一个空间里，提供阅读素材，就是建议你不要买完就走而是坐下品味。书的选择和可读性都有诚意，种类也够多，适合慢节奏；只想高效率扫货的话，不是它的节奏。",
       "tags": [
@@ -401,13 +491,18 @@
       "visitedAt": "2026-05-08",
       "updatedAt": "2026-09-20",
       "published": true,
-      "location": "上海市徐汇区宜山路455号b2层"
+      "location": {
+        "lat": 31.185786,
+        "lng": 121.423879,
+        "coordinateSystem": "wgs84",
+        "address": "上海市徐汇区宜山路455号b2层"
+      }
     },
     {
       "id": "shanghai-shop-020",
       "name": "南方百联lab",
       "tier": "npc",
-      "order": 90,
+      "order": 40,
       "summary": "位置偏、客流淡，活动限定商圈。",
       "details": "日常逛起来偏冷清，节假日则会稍多一点。虽然有不错的潮玩季、gsc等店铺，打折的也不少，但总体数量一般，需要犹豫前往。它的价值在于百联本家联动和地偶活动。",
       "tags": [
@@ -424,7 +519,12 @@
       "visitedAt": "2026-06-18",
       "updatedAt": "2026-09-20",
       "published": true,
-      "location": "上海市闵行区沪闵路7250号南方百联商城2区"
+      "location": {
+        "lat": 31.132931,
+        "lng": 121.395376,
+        "coordinateSystem": "wgs84",
+        "address": "上海市闵行区沪闵路7250号南方百联商城2区"
+      }
     }
   ],
   "广州": [
@@ -455,13 +555,18 @@
       "visitedAt": "2026-01-20",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "广东省广州市较场西路26号"
+      "location": {
+        "lat": 23.128403,
+        "lng": 113.278212,
+        "coordinateSystem": "wgs84",
+        "address": "广东省广州市较场西路26号"
+      }
     },    
     {
       "id": "guangzhou-shop-002",
       "name": "动漫星城（西区）",
       "tier": "top",
-      "order": 70,
+      "order": 40,
       "summary": "味很正的经典",
       "details": "很多个人店和传统连锁品牌，能看到上海看不到的种类。",
       "tags": [
@@ -480,13 +585,18 @@
       "visitedAt": "2026-01-21",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "广东省广州市吉祥路1号动漫星城西区"
+      "location": {
+        "lat": 23.128469,
+        "lng": 113.258682,
+        "coordinateSystem": "wgs84",
+        "address": "广东省广州市吉祥路1号动漫星城西区"
+      }
     },
     {
       "id": "guangzhou-shop-003",
       "name": "动漫星城（东区）",
       "tier": "above",
-      "order": 50,
+      "order": 20,
       "summary": "华盛zx化，官私店铺混合",
       "details": "animate、bushiroad之类的都在这儿，也有一些不错的私人店铺",
       "tags": [
@@ -502,13 +612,18 @@
       "visitedAt": "2026-01-18",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "广东省广州市吉祥路1号动漫星城东区"
+      "location": {
+        "lat": 23.12846,
+        "lng": 113.259232,
+        "coordinateSystem": "wgs84",
+        "address": "广东省广州市吉祥路1号动漫星城东区"
+      }
     },    
     {
       "id": "guangzhou-shop-004",
       "name": "时尚天河",
       "tier": "above",
-      "order": 60,
+      "order": 30,
       "summary": "地下迷宫，快闪居多",
       "details": "快闪偏多",
       "tags": [
@@ -524,7 +639,12 @@
       "visitedAt": "2026-01-19",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "广东省广州市天河路299号"
+      "location": {
+        "lat": 23.137324,
+        "lng": 113.319434,
+        "coordinateSystem": "wgs84",
+        "address": "广东省广州市天河路299号"
+      }
     },
     {
       "id": "guangzhou-shop-005",
@@ -543,7 +663,12 @@
       "visitedAt": "2026-01-18",
       "updatedAt": "2026-09-19",
       "published": true,
-      "location": "广东省广州市北京路步行街"
+      "location": {
+        "lat": 23.123626,
+        "lng": 113.262351,
+        "coordinateSystem": "wgs84",
+        "address": "广东省广州市北京路步行街"
+      }
     }
   ],
   "苏州": [],
