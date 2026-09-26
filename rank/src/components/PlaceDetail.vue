@@ -8,7 +8,20 @@ import PlaceGallery from './PlaceGallery.vue'
 
 const props = defineProps<{ place: Place; rank?: number; color: string }>()
 const address = computed(() => placeAddress(props.place))
-const detailParagraphs = computed(() => props.place.details.split(/\r?\n+/).map((paragraph) => paragraph.trim()).filter(Boolean))
+const detailParagraphs = computed(() => props.place.details.split(/\r?\n+/).map((paragraph) => paragraph.trim()).filter(Boolean).map((paragraph) => {
+  const parts: { text: string; strong: boolean }[] = []
+  const marker = /\*\*(.+?)\*\*/g
+  let cursor = 0
+  for (const match of paragraph.matchAll(marker)) {
+    const start = match.index ?? 0
+    if (start > cursor) parts.push({ text: paragraph.slice(cursor, start), strong: false })
+    parts.push({ text: match[1], strong: true })
+    cursor = start + match[0].length
+  }
+  if (cursor < paragraph.length) parts.push({ text: paragraph.slice(cursor), strong: false })
+  return parts
+}))
+const visitNotes = computed(() => props.place.visitNotes ?? [])
 </script>
 
 <template>
@@ -19,23 +32,19 @@ const detailParagraphs = computed(() => props.place.details.split(/\r?\n+/).map(
       <div class="detail-facts"><span v-if="place.visitedAt"><small>到访</small>{{ place.visitedAt }}</span><span><small>更新</small>{{ place.updatedAt }}</span><span v-if="address"><small>地址</small>{{ address }}</span></div>
       <div v-if="place.tags.length" class="tags detail-tags" aria-label="店铺标签"><span v-for="item in place.tags" :key="item"># {{ item }}</span></div>
     </header>
-    <section class="detail-body detail-review" aria-labelledby="review-heading">
-      <div class="detail-review-heading">
-        <div>
-          <p class="section-label">MY NOTES</p>
-          <h2 id="review-heading">详细评价</h2>
-        </div>
-        <span class="detail-note-sticker" aria-hidden="true"><i>✦</i> 逛店手记</span>
+    <section v-if="detailParagraphs.length || visitNotes.length" class="detail-body detail-review" aria-labelledby="review-heading">
+      <header class="detail-review-heading">
+        <div><p class="section-label">PLACE OVERVIEW</p><h2 id="review-heading">商圈介绍</h2></div>
+        <span v-if="detailParagraphs.length" class="detail-review-meta">{{ detailParagraphs.length }} 段介绍</span>
+      </header>
+      <p v-if="detailParagraphs.length" class="detail-review-deck">环境、店铺分布与逛店体验</p>
+      <div v-if="detailParagraphs.length" class="detail-prose">
+        <p v-for="(paragraph, index) in detailParagraphs" :key="index"><template v-for="(part, partIndex) in paragraph" :key="partIndex"><strong v-if="part.strong">{{ part.text }}</strong><span v-else>{{ part.text }}</span></template></p>
       </div>
-      <p class="detail-review-deck">沿着我的逛店路线，记录值得留意的细节</p>
-      <div v-if="detailParagraphs.length" class="detail-story-card">
-        <div class="detail-story-caption"><span class="detail-story-star" aria-hidden="true">✦</span><span>现场观察</span><span class="detail-story-caption-en">FIELD NOTES</span><span class="detail-story-rule"></span></div>
-        <div class="detail-paragraphs">
-          <p v-for="(paragraph, index) in detailParagraphs" :key="index"><span class="detail-paragraph-index" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span><span>{{ paragraph }}</span></p>
-        </div>
-        <span class="detail-story-doodle" aria-hidden="true">✧</span>
-      </div>
-      <p v-else class="detail-empty">评价待补充。</p>
+      <aside v-if="visitNotes.length" class="detail-visit-notes" aria-labelledby="visit-notes-heading">
+        <header class="detail-visit-heading"><span class="detail-visit-icon" aria-hidden="true">✦</span><div><p class="section-label">PINEAPPLE'S PICKS</p><h3 id="visit-notes-heading">菠萝の建议</h3></div></header>
+        <ul class="detail-visit-list"><li v-for="(note, index) in visitNotes" :key="index"><span class="detail-visit-mark" aria-hidden="true">↗</span><p>{{ note }}</p></li></ul>
+      </aside>
     </section>
     <PlaceGallery v-if="place.gallery.length" :images="place.gallery" :color="color" />
     <section v-if="address" class="place-mini-map" aria-labelledby="nearby-map-heading">
