@@ -3,21 +3,29 @@ export interface GalleryMedia { src: string; alt: string; group?: string; type?:
 export interface ShopAccount {
   platform: 'xiaohongshu' | 'douyin'; name: string; handle?: string; url: string; scope: 'store' | 'brand'
 }
-export interface ShopSource { label: string; url: string; date?: string; dateLabel?: string }
+export interface ShopSource { label: string; url?: string; providedBy?: 'user'; date?: string; dateLabel?: string }
 export interface DirectoryShop {
-  name: string; floor?: string; kind?: string
-  operatingConfirmation?: 'official-listing'
+  name: string; floor?: string; kind?: string; description?: string
+  aliases?: string[]
+  operatingConfirmation?: 'official-listing' | 'user-confirmed'
+  evidenceLabel?: '可能营业'
+  pendingReview?: { category: 'history'; sourceUrl: string } | { category: 'verification' }
+  limited?: { scope: 'store' | 'theme'; period: string; startsOn?: string; endsOn?: string }
+  hostShop?: string
+  inactive?: { reason: 'closed' | 'relocated' | 'renovation' | 'unconfirmed'; history: string }
   status: 'recent' | 'listed' | 'older' | 'unverified' | 'closed'
   note: string; sources: ShopSource[]; kindSources?: ShopSource[]; accounts?: ShopAccount[]
 }
-export interface ShopDirectory { area: string; checkedAt: string; shops: DirectoryShop[] }
+export interface ShopDirectory { area: string; checkedAt: string; notice?: string; shops: DirectoryShop[] }
 export interface PlaceEntry {
   id: string; name: string; tier: TierId; order: number
+  aliases?: string[]
   summary: string; details: string; visitNotes?: string[]; tags: string[]
   cover: string | null; coverPosition?: [number, number]
   gallery: GalleryMedia[]
   visitedAt: string | null; updatedAt: string; published: boolean
   location?: string | { lat: number; lng: number; coordinateSystem: 'wgs84'; address: string } | null
+  nearbyVisits?: { name: string; address: string; note: string; sourceUrl: string; theme?: 'mihoyo' | 'hypergryph' | 'museum' }[]
   mapSnapshot?: { src: string; alt: string; updatedAt: string }
 }
 export type PlacesByCity = Record<string, PlaceEntry[]>
@@ -29,6 +37,8 @@ export interface Update {
   id: string; date: string; type: 'added' | 'tier-change' | 'ranking-change' | 'edited'; note: string
   /** Edited updates can distinguish writing, galleries, and map information. */
   category?: 'content' | 'gallery' | 'map'
+  /** Reader-facing change description; note retains the original maintenance record. */
+  summary?: string
   /** Legacy single-place form. */
   placeId?: string; fromTier?: TierId; toTier?: TierId
   /** Compact batch form for added/edited/ranking-change updates. */

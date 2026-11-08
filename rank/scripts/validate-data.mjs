@@ -1,8 +1,12 @@
 import { readFileSync, existsSync, statSync } from 'node:fs'
 import { resolve, relative, isAbsolute, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { validateBilibiliCatalog } from '../src/utils/bilibili.ts'
 
 const TIERS = ['hang', 'top', 'above', 'npc', 'bad']
+function validAliases(aliases) {
+  return Array.isArray(aliases) && aliases.every(alias => typeof alias === 'string' && alias.trim() === alias && alias.length > 0 && alias.length <= 160) && new Set(aliases).size === aliases.length
+}
 export function validDate(value, month = false) {
   if (typeof value !== 'string' || !(month ? /^\d{4}-\d{2}(-\d{2})?$/ : /^\d{4}-\d{2}-\d{2}$/).test(value)) return false
   const full = value.length === 7 ? value + '-01' : value
@@ -64,8 +68,18 @@ export function validateData(site, groups, updates, imageExists = () => true, di
     for (const key of ['details']) if (typeof p[key] !== 'string') fail('places.json', p.id, `${key} 必须是字符串（可留空）`)
     for (const key of ['published']) if (typeof p[key] !== 'boolean') fail('places.json', p.id, `${key} 必须是布尔值`)
     if (!Array.isArray(p.tags) || p.tags.some(t => typeof t !== 'string')) fail('places.json', p.id, 'tags 必须是文字数组')
+    if (p.aliases !== undefined && !validAliases(p.aliases)) fail('places.json', p.id, 'aliases 必须是不重复的 1–160 字别名数组，不能有首尾空格')
     if (p.visitedAt !== null && !validDate(p.visitedAt, true)) fail('places.json', p.id, 'visitedAt 必须为真实年月、日期或 null')
     if (!validDate(p.updatedAt)) fail('places.json', p.id, 'updatedAt 必须为真实 YYYY-MM-DD 日期')
+    if (p.nearbyVisits !== undefined) {
+      if (!Array.isArray(p.nearbyVisits)) fail('places.json', p.id, 'nearbyVisits 必须为数组')
+      else for (const spot of p.nearbyVisits) {
+        if (!spot || typeof spot !== 'object' || ['name', 'address', 'note'].some(key => typeof spot[key] !== 'string' || !spot[key].trim())) fail('places.json', p.id, '附近地点需要名称、地址和参观说明')
+        if (spot?.theme !== undefined && !['mihoyo', 'hypergryph', 'museum'].includes(spot.theme)) fail('places.json', p.id, '附近地点主题无效')
+        try { if (new URL(spot?.sourceUrl).protocol !== 'https:') throw new Error() }
+        catch { fail('places.json', p.id, '附近地点需要 HTTPS 来源链接') }
+      }
+    }
     if (p.cover !== null) image(p.cover, 'places.json', p.id)
     if (p.coverPosition !== undefined && (!Array.isArray(p.coverPosition) || p.coverPosition.length !== 2 || p.coverPosition.some(v => !Number.isFinite(v) || v < 0 || v > 100))) fail('places.json', p.id, 'coverPosition 必须为两个 0–100 数字')
     if (!Array.isArray(p.gallery)) fail('places.json', p.id, 'gallery 必须为数组')
@@ -93,6 +107,7 @@ export function validateData(site, groups, updates, imageExists = () => true, di
     if (!['added', 'tier-change', 'ranking-change', 'edited'].includes(u.type)) fail('updates.json', u.id, '无效更新类型')
     if (u.category !== undefined && (u.type !== 'edited' || !['content', 'gallery', 'map'].includes(u.category))) fail('updates.json', u.id, 'category 仅用于 edited，且只能是 content、gallery 或 map')
     if (typeof u.note !== 'string' || !u.note.trim()) fail('updates.json', u.id, '必须填写更新原因 note')
+    if (u.summary !== undefined && (typeof u.summary !== 'string' || !u.summary.trim() || u.summary.length > 200)) fail('updates.json', u.id, 'summary 必须为 1—200 字的读者更新摘要')
     let targets = []
     if (u.type === 'tier-change') {
       if (u.placeIds !== undefined) fail('updates.json', u.id, '批量调档请使用 changes，而不是 placeIds')
@@ -141,33 +156,69 @@ export function validateShopDirectories(directories, places) {
     try { const parsed = new URL(value); return parsed.protocol === 'https:' && !parsed.username && !parsed.password ? parsed : null }
     catch { return null }
   }
+  const validSource = source => object(source) && text(source.label)
+    && (source.providedBy === undefined || source.providedBy === 'user')
+    && (source.url === undefined
+      ? source.providedBy === 'user' && text(source.dateLabel) && source.date === undefined
+      : !!url(source.url))
   if (!object(directories)) return ['shop-directories.json 必须是地点 ID 到店单的对象']
   const ids = new Set(places.map(place => place.id))
   for (const [id, directory] of Object.entries(directories)) {
     if (!ids.has(id)) fail(id, '引用了不存在的地点')
     if (!object(directory)) { fail(id, '店单必须是对象'); continue }
     if (!text(directory.area)) fail(id, '需要填写区域')
+    if (directory.notice !== undefined && !text(directory.notice)) fail(id, '店单提示须为非空文字')
     if (!validDate(directory.checkedAt)) fail(id, 'checkedAt 必须是真实 YYYY-MM-DD 日期')
     if (!Array.isArray(directory.shops) || !directory.shops.length) { fail(id, 'shops 必须是非空店铺数组'); continue }
     const names = new Set()
     for (const shop of directory.shops) {
       if (!object(shop)) { fail(id, '店铺必须是对象'); continue }
       for (const key of ['name', 'note']) if (!text(shop[key])) fail(id, `店铺 ${key} 必填`)
+      if (shop.aliases !== undefined && !validAliases(shop.aliases)) fail(id, `${shop.name} aliases 必须是不重复的 1–160 字别名数组，不能有首尾空格`)
       if (shop.floor !== undefined && !text(shop.floor)) fail(id, `${shop.name} 未知楼层请省略 floor`)
+      if (shop.description !== undefined && !text(shop.description)) fail(id, `${shop.name} 简介须为非空文字`)
+      if (shop.hostShop !== undefined) {
+        const host = directory.shops.find(candidate => candidate?.name === shop.hostShop)
+        if (!text(shop.hostShop) || shop.limited?.scope !== 'theme' || !host || host === shop || host.limited) fail(id, `${shop.name} 店内主题须关联本商圈独立的常设店铺`)
+        else if (host.status === 'closed' && shop.status !== 'closed') fail(id, `${shop.name} 所在店铺已停业，不能仍展示当前店内主题`)
+      }
       if (names.has(shop.name)) fail(id, `店名重复：${shop.name}`)
       names.add(shop.name)
       if (!['recent', 'listed', 'older', 'unverified', 'closed'].includes(shop.status)) fail(id, `${shop.name} 核实状态无效`)
-      if (shop.operatingConfirmation !== undefined && shop.operatingConfirmation !== 'official-listing') fail(id, `${shop.name} 营业确认依据无效`)
+      if (shop.operatingConfirmation !== undefined && !['official-listing', 'user-confirmed'].includes(shop.operatingConfirmation)) fail(id, `${shop.name} 营业确认依据无效`)
+      if (shop.operatingConfirmation === 'user-confirmed' && !shop.sources?.some(source => source.providedBy === 'user')) fail(id, `${shop.name} 用户确认须保留用户来源`)
+      if (shop.evidenceLabel !== undefined && (shop.evidenceLabel !== '可能营业' || shop.status === 'closed' || shop.accounts?.length || shop.operatingConfirmation)) fail(id, `${shop.name} 可能营业标签仅适用于未确认营业的线索`)
+      if (shop.pendingReview !== undefined) {
+        const review = shop.pendingReview
+        if (shop.status === 'closed' || shop.accounts?.length || shop.operatingConfirmation) fail(id, `${shop.name} 待核分组仅适用于未确认营业的线索`)
+        if (!object(review) || !['history', 'verification'].includes(review.category)) fail(id, `${shop.name} 待核分组无效`)
+        else if (review.category === 'history' && (!url(review.sourceUrl) || !shop.sources?.some(source => source.url === review.sourceUrl))) fail(id, `${shop.name} 探店攻略历史必须引用已有营业／位置来源`)
+        else if (review.category === 'verification' && review.sourceUrl !== undefined) fail(id, `${shop.name} 待验证分组不能混填历史来源`)
+      }
+      if (shop.limited !== undefined) {
+        const limited = shop.limited
+        if (!object(limited) || !['store', 'theme'].includes(limited.scope) || !text(limited.period)) fail(id, `${shop.name} 限时信息须注明 store/theme 范围与非空档期 period`)
+        else {
+          for (const key of ['startsOn', 'endsOn']) if (limited[key] !== undefined && !validDate(limited[key])) fail(id, `${shop.name} 限时 ${key} 必须是真实 YYYY-MM-DD 日期；未知年份请仅填 period`)
+          if (validDate(limited.startsOn) && validDate(limited.endsOn) && limited.startsOn > limited.endsOn) fail(id, `${shop.name} 限时开始日期不能晚于结束日期`)
+          if (validDate(limited.endsOn) && limited.endsOn < directory.checkedAt && shop.status !== 'closed') fail(id, `${shop.name} 已结束的限时条目必须标为 closed，仅留档`)
+        }
+      }
+      if (shop.inactive !== undefined) {
+        if (!object(shop.inactive) || !['closed', 'relocated', 'renovation', 'unconfirmed'].includes(shop.inactive.reason) || !text(shop.inactive.history)) fail(id, `${shop.name} 停止营业记录需要有效原因及非空营业历史`)
+        if (shop.status !== 'closed') fail(id, `${shop.name} 停止营业记录必须与当前营业列表分开（status: closed）`)
+        if (shop.limited?.scope === 'theme') fail(id, `${shop.name} 主题结束不能当作整店停止营业`)
+      }
       if (shop.kind !== undefined && !text(shop.kind)) fail(id, `${shop.name} 主营必须为非空文字`)
       if (shop.kindSources !== undefined) {
         if (!text(shop.kind) || !Array.isArray(shop.kindSources) || !shop.kindSources.length) fail(id, `${shop.name} 主营依据需要非空主营与来源数组`)
         else for (const source of shop.kindSources) {
-          if (!object(source) || !text(source.label) || !url(source.url)) fail(id, `${shop.name} 主营依据需要名称与 HTTPS 链接`)
+          if (!validSource(source)) fail(id, `${shop.name} 主营依据需要名称与 HTTPS 链接；用户文字来源须标明提供者及确认时间`)
         }
       }
       if (!Array.isArray(shop.sources) || !shop.sources.length) fail(id, `${shop.name} 缺少核对依据`)
       else for (const source of shop.sources) {
-        if (!object(source) || !text(source.label) || !url(source.url)) { fail(id, `${shop.name} 依据需要名称与 HTTPS 链接`); continue }
+        if (!validSource(source)) { fail(id, `${shop.name} 依据需要名称与 HTTPS 链接；用户文字来源须标明提供者及确认时间`); continue }
         if (source.date !== undefined && (!validDate(source.date) || source.date > directory.checkedAt)) fail(id, `${shop.name} 来源日期无效或晚于核对日期`)
         if (source.dateLabel !== undefined && (!text(source.dateLabel) || source.date !== undefined)) fail(id, `${shop.name} 来源时间范围必须是非空文字，且不能与 date 同时填写`)
       }
@@ -192,7 +243,7 @@ export function validateShopDirectories(directories, places) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('../', import.meta.url)), data = {}
   try {
-    for (const name of ['site', 'places', 'updates', 'shop-directories']) {
+    for (const name of ['site', 'places', 'updates', 'shop-directories', 'bilibili-videos']) {
       try { data[name] = JSON.parse(readFileSync(resolve(root, `src/data/${name}.json`), 'utf8')) }
       catch (error) { throw new Error(`${name}.json 无法解析：${error.message}`) }
     }
@@ -201,6 +252,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       const target = resolve(publicRoot, path), rel = relative(publicRoot, target)
       return !rel.startsWith('..') && !isAbsolute(rel) && existsSync(target) && statSync(target).isFile() && !!extname(target)
     }, data['shop-directories'])
+    errors.push(...validateBilibiliCatalog(data['bilibili-videos'], Object.values(data.places).flat().map(p => p.id)))
     if (errors.length) throw new Error(errors.join('\n'))
     console.log(`数据校验通过：${Object.values(data.places).reduce((n, entries) => n + entries.length, 0)} 个条目，${data.updates.length} 条更新。`)
   } catch (error) { console.error(error.message); process.exitCode = 1 }

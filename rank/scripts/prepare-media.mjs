@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import sharp from 'sharp'
 import ffmpeg from '@ffmpeg-installer/ffmpeg'
+import { prepareOriginalLinks } from './prepare-original-links.mjs'
+import { isVideoCopy } from '../../scripts/video-copies.mjs'
 import { mascots, pixelMascotById, pixelPortraitVariants } from '../src/data/mascots.ts'
 
 function publicPath(publicRoot, source) {
@@ -67,11 +69,12 @@ export async function prepareMedia(root) {
     const path = publicPath(publicRoot, source)
     const input = readFileSync(path)
     const hash = createHash('sha256').update(input).update('preview-v1').digest('hex').slice(0, 20)
+    const tiny = `images/previews/${hash}-160.webp`
     const small = `images/previews/${hash}-320.webp`
     const large = `images/previews/${hash}-640.webp`
     const display = `images/previews/${hash}-1280.webp`
     let frame
-    for (const [width, target] of [[320, small], [640, large], ...(videos.has(key) ? [] : [[1280, display]])]) {
+    for (const [width, target] of [[160, tiny], [320, small], [640, large], ...(videos.has(key) ? [] : [[1280, display]])]) {
       const destination = resolve(publicRoot, target)
       if (!existsSync(destination)) {
         if (/\.mp4$/i.test(source) && !frame) {
@@ -80,7 +83,7 @@ export async function prepareMedia(root) {
         await sharp(frame || input).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: width === 1280 ? 82 : 72, effort: 4 }).toFile(destination)
       }
     }
-    manifest[key] = { small, large, ...(videos.has(key) ? {} : { display }) }
+    manifest[key] = { tiny, small, large, ...(videos.has(key) ? {} : { display }) }
     originalBytes += input.length
     previewBytes += readFileSync(resolve(publicRoot, small)).length
   }
@@ -88,6 +91,12 @@ export async function prepareMedia(root) {
   for (const source of videos) {
     const path = publicPath(publicRoot, source)
     const input = readFileSync(path)
+    if (isVideoCopy(path)) {
+      manifest[source].playback = source
+      originalVideoBytes += input.length
+      playbackBytes += input.length
+      continue
+    }
     const hash = createHash('sha256').update(input).update('h264-longedge1280-crf25-faststart-v1').digest('hex').slice(0, 20)
     const playback = `images/previews/${hash}-playback.mp4`
     const destination = publicPath(publicRoot, playback)
@@ -116,4 +125,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const root = fileURLToPath(new URL('../', import.meta.url))
   await prepareCharacters(root)
   await prepareMedia(root)
+  prepareOriginalLinks(root, JSON.parse(readFileSync(resolve(root, 'src/data/media-previews.json'), 'utf8')))
 }

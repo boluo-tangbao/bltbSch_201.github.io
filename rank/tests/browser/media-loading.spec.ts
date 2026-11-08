@@ -1,13 +1,14 @@
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
-const base = 'http://127.0.0.1:4173/bltbSch_201.github.io/rank/'
+const base = process.env.BROWSE_TEST_BASE || 'http://127.0.0.1:4173/bltbSch_201.github.io/rank/'
 const places = Object.values(JSON.parse(readFileSync('src/data/places.json', 'utf8'))).flat() as any[]
 const published = places.filter(p => p.published)
 const photoPlace = published.find(p => p.gallery.some((g: any) => g.type !== 'video'))
 const videoPlace = published.find(p => p.gallery.filter((g: any) => g.type === 'video').length > 1)
 const mediaUrl = (src: string) => base + src.split('/').map(encodeURIComponent).join('/')
 const previews = JSON.parse(readFileSync('src/data/media-previews.json', 'utf8'))
+const originalLinks = JSON.parse(readFileSync('src/data/original-links.json', 'utf8'))
 
 test('board requests responsive previews without downloading original covers', async ({ page }) => {
   const requests: string[] = []
@@ -19,7 +20,22 @@ test('board requests responsive previews without downloading original covers', a
   await expect(photos.last()).toHaveJSProperty('complete', true)
   expect(requests.some(url => published.some(p => p.cover && url === mediaUrl(p.cover)))).toBe(false)
   expect(requests.some(url => url.includes('/images/previews/'))).toBe(true)
-  await expect(photos.first()).toHaveAttribute('srcset', /320w, .*640w/)
+  await expect(photos.first()).toHaveAttribute('srcset', /160w, .*320w, .*640w/)
+  await expect(photos.first()).toHaveJSProperty('complete', true)
+  expect(await photos.first().evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/-160\.webp$/)
+})
+
+test('three-column mobile board uses smaller previews on high-density screens', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 950 }, deviceScaleFactor: 3 })
+  try {
+    const page = await context.newPage()
+    await page.goto(base)
+    const photos = page.locator('.card-photo img')
+    await photos.evaluateAll(images => images.forEach(image => { (image as HTMLImageElement).loading = 'eager' }))
+    await expect.poll(() => photos.evaluateAll(images => images.every(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0))).toBe(true)
+    expect(await photos.evaluateAll(images => images.every(image => (image as HTMLImageElement).currentSrc.endsWith('-320.webp')))).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  } finally { await context.close() }
 })
 
 test('gallery loads a screen-sized image, preserves originals and recovers from failure', async ({ page }) => {
@@ -55,7 +71,7 @@ test('gallery loads a screen-sized image, preserves originals and recovers from 
   await expect(page.locator('.full-image-original')).toHaveClass(/is-ready/)
   expect(requests).not.toContain(mediaUrl(photo.src))
   expect(originals).toBe(2)
-  await expect(page.getByRole('link', { name: '打开原图' })).toHaveAttribute('href', mediaUrl(photo.src).slice(new URL(base).origin.length))
+  await expect(page.getByRole('link', { name: '打开原图' })).toHaveAttribute('href', originalLinks[photo.src] || mediaUrl(photo.src).slice(new URL(base).origin.length))
   for (const width of [1440, 768, 375]) {
     await page.setViewportSize({ width, height: 900 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
@@ -90,7 +106,7 @@ test('video previews make no MP4 requests until clicked and switching replaces t
   await expect(player.locator('source')).toHaveAttribute('src', mediaUrl(previews[videos[1].src].playback).slice(new URL(base).origin.length))
   await expect.poll(() => player.evaluate(video => video.readyState)).toBeGreaterThanOrEqual(2)
   expect(requests.every(url => url.includes('/images/previews/'))).toBe(true)
-  await expect(page.getByRole('link', { name: '打开原视频' })).toHaveAttribute('href', mediaUrl(videos[1].src).slice(new URL(base).origin.length))
+  await expect(page.getByRole('link', { name: '打开视频文件' })).toHaveAttribute('href', originalLinks[videos[1].src] || mediaUrl(videos[1].src).slice(new URL(base).origin.length))
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.getByRole('button', { name: '关闭大图' }).click()
   await expect(player).toHaveCount(0)
