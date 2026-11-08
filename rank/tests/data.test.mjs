@@ -50,6 +50,15 @@ function validateEntries(site, places, updates, imageExists) {
   return validateData(site, groups, updates, imageExists)
 }
 
+test('nearby visit information requires a usable address, access note and HTTPS source', () => {
+  const spot = { name: '参观点', address: '测试路1号', note: '参观需预约', sourceUrl: 'https://example.org/visit' }
+  assert.deepEqual(validateEntries(site, [{ ...place, nearbyVisits: [spot] }], []), [])
+  assert.deepEqual(validateEntries(site, [{ ...place, nearbyVisits: [{ ...spot, theme: 'mihoyo' }] }], []), [])
+  for (const invalid of [null, { ...spot, address: '' }, { ...spot, note: '' }, { ...spot, sourceUrl: 'javascript:alert(1)' }, { ...spot, theme: 'unknown' }]) {
+    assert.ok(validateEntries(site, [{ ...place, nearbyVisits: [invalid] }], []).length)
+  }
+})
+
 test('empty board is valid, and real dates are checked', () => {
   assert.deepEqual(validateEntries(site, [], []), [])
   assert.equal(validDate('2026-02-30'), false)
@@ -164,4 +173,16 @@ test('published Suzhou locations work when online address resolution is unavaila
     assert.ok(Number.isFinite(point.lng) && Number.isFinite(point.lat))
     assert.equal(new URL(navigationUrl(p)).pathname, '/marker')
   }
+})
+
+
+test('reader summaries are optional and bounded while maintenance notes remain required', () => {
+  const update = { id: 'summary-test', placeId: place.id, date: '2026-09-18', type: 'edited', note: '原始维护说明', summary: '补充楼层信息，部分店铺仍待核实。' }
+  assert.deepEqual(validateEntries(site, [place], [update]), [])
+  const { summary, ...legacy } = update
+  assert.deepEqual(validateEntries(site, [place], [legacy]), [])
+  for (const invalid of ['', '   ', null, 12, '字'.repeat(201)]) {
+    assert.ok(validateEntries(site, [place], [{ ...update, summary: invalid }]).some(error => error.includes('summary')))
+  }
+  assert.ok(validateEntries(site, [place], [{ ...update, note: '' }]).some(error => error.includes('note')))
 })

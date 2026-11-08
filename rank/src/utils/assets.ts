@@ -1,8 +1,16 @@
 import previewData from '../data/media-previews.json'
 import portraitData from '../data/portrait-previews.json'
+import originalData from '../data/original-links.json'
+import { shopSourceUrl } from './shopSourceUrl'
 
-const previews = previewData as Record<string, { small: string; large: string; display?: string; playback?: string }>
+const previews = previewData as Record<string, { tiny?: string; small: string; large: string; display?: string; playback?: string }>
 const portraits = portraitData as Record<string, string>
+const originals = originalData as Record<string, string>
+export const sourceUrl = (url?: string) => url ? shopSourceUrl(url, originals) : undefined
+
+export function originalUrl(path: string) {
+  return (import.meta.env.PROD && originals[path]) || assetUrl(path)
+}
 
 export function assetUrl(path: string) {
   return `${import.meta.env.BASE_URL}${path.split('/').map(encodeURIComponent).join('/')}`
@@ -14,7 +22,8 @@ export function previewUrl(path: string) {
 
 export function previewSrcset(path: string) {
   const preview = previews[path]
-  return preview ? `${assetUrl(preview.small)} 320w, ${assetUrl(preview.large)} 640w` : undefined
+  const tiny = preview?.tiny ? `${assetUrl(preview.tiny)} 160w, ` : ''
+  return preview ? `${tiny}${assetUrl(preview.small)} 320w, ${assetUrl(preview.large)} 640w` : undefined
 }
 
 export function displayUrl(path: string) {

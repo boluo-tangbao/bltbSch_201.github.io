@@ -11,10 +11,23 @@ playwright-report/
 
 # Keep original photo/video archives locally; publish curated web assets only.
 /rank/source-media/
+/.local-media/
+
+# Local music originals and downloads. Publish the MP3 copies.
+/assets/music/*.flac
+/assets/music/KugouMusic/
 
 # Generated automatically before development/build; originals remain untouched.
 /rank/public/images/previews/
 /rank/src/data/media-previews.json
 /rank/src/data/portrait-previews.json
+/rank/src/data/original-links.json
 /rank/public/characters.json
 /rank/.npm-cache/
+
+# 活动原素材与 event.json 保存在 content/activities；仅忽略生成产物。
+/assets/generated/
+# 旧版本遗留的生成产物（可安全重新生成）。
+/images/anime/event-web/
+/data/anime-events.json
+/data/activities.json
