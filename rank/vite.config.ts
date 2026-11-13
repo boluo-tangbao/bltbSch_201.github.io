@@ -1,8 +1,22 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
 import { createReadStream, existsSync, readFileSync } from 'node:fs'
 import { extname, isAbsolute, relative, resolve } from 'node:path'
+import { directorySummary } from './scripts/directory-summary.mjs'
+import { fillHomeCityLinks } from '../scripts/home-city-links.mjs'
+
+const summaryId = '\0virtual:directory-summary'
+const directorySummaryPlugin: Plugin = {
+  name: 'directory-summary',
+  resolveId(id: string) { if (id === 'virtual:directory-summary') return summaryId },
+  load(id: string) {
+    if (id !== summaryId) return
+    const file = fileURLToPath(new URL('./src/data/shop-directories.json', import.meta.url))
+    this.addWatchFile(file)
+    return `export default ${JSON.stringify(directorySummary(JSON.parse(readFileSync(file, 'utf8'))))}`
+  },
+}
 
 const rankBase = process.env.SITE_BASE || '/bltbSch_201.github.io/rank/'
 const homeBase = rankBase.replace(/rank\/$/, '')
@@ -40,6 +54,10 @@ const personalSitePreview = {
       if (relativePath.startsWith('..') || isAbsolute(relativePath) || !existsSync(target)) return next()
       response.setHeader('Content-Type', mimeTypes[extname(target)] || 'application/octet-stream')
       response.setHeader('Cache-Control', 'no-cache')
+      if (file === 'index.html') {
+        response.end(fillHomeCityLinks(readFileSync(target, 'utf8'), JSON.parse(readFileSync(resolve(homeRoot, 'rank/src/data/places.json'), 'utf8')), rankBase))
+        return
+      }
       createReadStream(target).on('error', () => response.destroy()).pipe(response)
     })
   },
@@ -65,13 +83,13 @@ const siteConsole = {
   transformIndexHtml: {
     order: 'post' as const,
     handler() {
-      return [{ tag: 'script', attrs: { src: `${homeBase}assets/js/site-console.js?v=6`, defer: true }, injectTo: 'body' as const }]
+      return [{ tag: 'script', attrs: { src: `${homeBase}assets/js/site-console.js?v=11`, defer: true }, injectTo: 'body' as const }]
     },
   },
 }
 
 export default defineConfig({
-  plugins: [personalSitePreview, criticalPortraits, vue(), siteConsole],
+  plugins: [personalSitePreview, criticalPortraits, vue(), siteConsole, directorySummaryPlugin],
   base: rankBase,
   build: {
     rolldownOptions: {
