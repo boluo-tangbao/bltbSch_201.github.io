@@ -16,18 +16,19 @@
   const persist = () => { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* Playback works without storage. */ } };
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = new URL('assets/css/site-console.css?v=4', root).href;
+  stylesheet.href = new URL('assets/css/site-console.css?v=8', root).href;
   document.head.append(stylesheet);
   const host = document.createElement('aside');
   host.id = 'site-console';
   host.setAttribute('aria-label', '网站控制台');
   host.innerHTML = `
     <section class="sc-panel" id="sc-panel" role="dialog" aria-labelledby="sc-heading" aria-hidden="true" inert>
-      <div class="sc-heading"><h2 id="sc-heading">随身控制台</h2></div>
+      <div class="sc-heading"><h2 id="sc-heading">随身控制台</h2><button type="button" class="sc-close" aria-label="关闭控制台">关闭</button></div>
       <nav class="sc-destinations" aria-label="精选入口">
         <a class="sc-destination sc-home" data-home aria-label="个人主页"><span class="sc-destination-label"><strong>个人主页</strong><span aria-hidden="true">↗</span></span><span class="sc-destination-note">生活里的小小收藏</span></a>
         <a class="sc-destination sc-board" data-board aria-label="逛店榜单"><span class="sc-destination-label"><strong>逛店榜单</strong><span aria-hidden="true">↗</span></span><span class="sc-destination-note">下一站，去哪里？</span></a>
       </nav>
+      <div id="sc-theme-slot"></div>
       <section class="sc-section" aria-labelledby="sc-music-heading">
         <h3 id="sc-music-heading">背景音乐</h3>
         <div class="sc-record"><div class="sc-disc" aria-hidden="true"><span></span></div><div><strong class="sc-title">音乐准备中</strong><p class="sc-muted sc-count">等待添加网站歌单</p></div></div>
@@ -41,11 +42,27 @@
       </section>
       <section class="sc-section" aria-labelledby="sc-effects-heading"><h3 id="sc-effects-heading">浏览偏好</h3><label class="sc-check">点击星光<input type="checkbox" data-effects></label><label class="sc-check">菠萝鼠标<input type="checkbox" data-cursor></label></section>
     </section>
-    <button type="button" class="sc-launcher" aria-label="展开控制台" aria-controls="sc-panel" aria-expanded="false"><span class="sc-tab-title" aria-hidden="true">控制台</span></button>`;
+    <button type="button" class="sc-launcher" aria-label="展开控制台" aria-controls="sc-panel" aria-expanded="false"><svg class="sc-launcher-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 3v7m0 5v6M12 3v2m0 5v11M19 3v10m0 5v3"/><circle cx="5" cy="12.5" r="2.5"/><circle cx="12" cy="7.5" r="2.5"/><circle cx="19" cy="15.5" r="2.5"/></svg><span class="sc-tab-title" aria-hidden="true">控制台</span></button>`;
   document.body.append(host);
   const $ = selector => host.querySelector(selector);
   const panel = $('.sc-panel'), launcher = $('.sc-launcher');
   const hoverAvailable = matchMedia('(any-hover: hover)');
+  const inlineLayout = matchMedia('(max-width: 900px)');
+  const findInlineTarget = () => document.querySelector('.site-header .header-inner nav, .navbar .nav-links, .site-nav nav');
+  function placeLauncher() {
+    const inlineTarget = findInlineTarget();
+    if (inlineLayout.matches && inlineTarget) inlineTarget.append(launcher);
+    else host.append(launcher);
+  }
+  placeLauncher();
+  // The shared script can finish before the rank app mounts its header.
+  if (!findInlineTarget()) {
+    const headerObserver = new MutationObserver(() => {
+      if (findInlineTarget()) { placeLauncher(); headerObserver.disconnect(); }
+    });
+    headerObserver.observe(document.body, { childList: true, subtree: true });
+  }
+  inlineLayout.addEventListener('change', () => { close(false); placeLauncher(); });
   let closeTimer;
   function open(focusContent = false) {
     clearTimeout(closeTimer);
@@ -66,24 +83,25 @@
     launcher.setAttribute('aria-label', '展开控制台');
   }
   host.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse' && hoverAvailable.matches) open();
+    if (!inlineLayout.matches && event.pointerType === 'mouse' && hoverAvailable.matches) open();
   });
   host.addEventListener('pointerleave', event => {
-    if (event.pointerType !== 'mouse' || !hoverAvailable.matches) return;
+    if (inlineLayout.matches || event.pointerType !== 'mouse' || !hoverAvailable.matches) return;
     clearTimeout(closeTimer);
     // Bridge the moving tab and panel while the drawer slides under the pointer.
     closeTimer = setTimeout(() => close(false), 140);
   });
   launcher.addEventListener('click', event => {
-    if (event.pointerType === 'mouse' && hoverAvailable.matches && event.detail > 0) return open();
+    if (!inlineLayout.matches && event.pointerType === 'mouse' && hoverAvailable.matches && event.detail > 0) return open();
     if (host.classList.contains('sc-open')) return close();
-    open(event.detail === 0);
+    open(inlineLayout.matches || event.detail === 0);
   });
+  $('.sc-close').addEventListener('click', () => close());
   host.addEventListener('focusout', event => {
-    if (event.relatedTarget && !host.contains(event.relatedTarget)) close(false);
+    if (event.relatedTarget && !host.contains(event.relatedTarget) && event.relatedTarget !== launcher) close(false);
   });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && host.classList.contains('sc-open')) { event.preventDefault(); close(); } });
-  document.addEventListener('click', event => { if (!host.contains(event.target) && host.classList.contains('sc-open')) close(false); });
+  document.addEventListener('click', event => { if (!host.contains(event.target) && !launcher.contains(event.target) && host.classList.contains('sc-open')) close(false); });
   for (const [key, path] of Object.entries({ home: './', board: 'rank/' })) $(`[data-${key}]`).href = new URL(path, root).href;
   function applyPreferences() {
     document.documentElement.dataset.siteEffects = state.effects ? 'on' : 'off';
