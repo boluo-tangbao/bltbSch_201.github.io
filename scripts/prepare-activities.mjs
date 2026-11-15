@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync, unlinkSync
 import { resolve, extname, relative, isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
-import { readActivities } from './activity-metadata.mjs'
+import { activityFiles, readActivities } from './activity-metadata.mjs'
 import { isVideoCopy } from './video-copies.mjs'
 const require = createRequire(new URL('../rank/package.json', import.meta.url))
 const sharp = require('sharp'), ffmpeg = require('@ffmpeg-installer/ffmpeg').path
@@ -21,7 +21,7 @@ export async function prepareActivities() {
   if (rel.startsWith('..') || isAbsolute(rel)) throw new Error('素材目录越界')
   const {date, dateLabel, name} = event
   const media = []
-  for (const file of readdirSync(dir).sort((a,b)=>a.localeCompare(b,'zh-CN',{numeric:true}))) {
+  for (const file of activityFiles(event.folder)) {
    const input = resolve(dir, file), stat = statSync(input), ext = extname(file).toLowerCase()
    if (!stat.isFile() || !['.jpg','.jpeg','.png','.webp','.mp4','.mov'].includes(ext)) continue
    originals += stat.size
@@ -72,7 +72,7 @@ export async function prepareActivities() {
    cover = 'assets/generated/activities/media/'+hash+'-480.webp'
   }
   if (!cover) throw new Error('活动缺少预览图：'+event.folder)
-  records.push({id:event.id,name,date,dateLabel:date||dateLabel,year:dateLabel.slice(0,4),category:event.category,topic:event.topic,photos,videos:media.length-photos,cover,...(event.note?{note:event.note}:{}),...(event.bvid?{bvid:event.bvid}:{}),media})
+  records.push({id:event.id,name,date,dateLabel:date||dateLabel,year:dateLabel.slice(0,4),category:event.category,categoryDetail:event.categoryDetail,topic:event.topic,topics:event.topics,photos,videos:media.length-photos,cover,...(event.note?{note:event.note}:{}),...(event.bvid?{bvid:event.bvid}:{}),media})
   console.log('活动相册：'+name+' · '+media.length+' 个素材')
  }
  // 仅在全部活动生成成功后清理失效缓存，旧素材不会继续被打包。
