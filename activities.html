@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>活动记录 | 汤包的生活手记</title>
   <link rel="stylesheet" href="assets/css/style.css?v=9" />
-  <link rel="stylesheet" href="assets/css/activities.css?v=5" />
+  <link rel="stylesheet" href="assets/css/activities.css?v=7" />
+  <link rel="stylesheet" href="assets/css/site-console.css?v=14" data-site-console-style />
 </head>
 <body class="activities-page">
   <div class="click-layer" id="clickLayer"></div>
@@ -15,7 +16,7 @@
       <div class="nav-links nav-links-grouped">
         <div class="nav-group nav-primary" role="group" aria-label="主要入口">
           <a href="index.html">个人主页</a>
-          <a href="rank/">图片榜单</a>
+          <a href="rank/">逛店榜单</a>
           <a href="activities.html" aria-current="page">活动记录</a>
         </div>
         <div class="nav-group nav-topics" role="group" aria-label="生活分类">
@@ -29,7 +30,6 @@
     <div class="page-hero-content">
       <p class="eyebrow">LIFE / MEMORIES</p><h1 id="activities-title">活动记录</h1>
       <p class="page-hero-text" id="activities-description">把到过的现场、参加过的活动，收进一份生活相册。</p>
-      <div class="hero-buttons"><a class="btn primary" href="#event-records">翻开活动相册 ↓</a><a class="btn secondary" href="index.html">返回个人主页</a></div>
     </div>
   </header>
   <main class="detail-main">
@@ -42,6 +42,7 @@
       <div id="event-index" hidden>
         <nav class="event-filters event-type-tabs" id="event-filters" aria-label="活动形式"></nav>
         <div class="event-toolbar">
+          <label class="event-search">搜索活动名称<input type="search" id="event-search" placeholder="例如 BilibiliWorld" /></label>
           <label id="event-topic-control">主题标签<select id="event-topic"><option value="">全部主题</option><option value="acg">二次元</option><option value="sports">体育</option><option value="art">艺术</option><option value="travel">旅行</option><option value="life">生活</option><option value="other">其他</option></select></label>
           <label>参加年份<select id="event-year"><option value="">全部年份</option></select></label>
         </div>
@@ -67,7 +68,7 @@
   </main>
   <footer><p>© 2026 菠萝汤包scho · 汤包的生活手记 · 活动记录</p></footer>
   <script src="assets/js/script.js?v=10"></script>
-  <script type="module" src="assets/js/activities.js?v=8"></script>
-  <script src="assets/js/site-console.js?v=12" defer></script>
+  <script type="module" src="assets/js/activities.js?v=10"></script>
+  <script src="assets/js/site-console.js?v=20" defer></script>
 </body>
 </html>

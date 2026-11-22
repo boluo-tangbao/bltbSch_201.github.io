@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>旅游 | 汤包的生活手记</title>
+  <title>旅行 | 汤包的生活手记</title>
   <link rel="stylesheet" href="assets/css/style.css?v=9" />
-  <link rel="stylesheet" href="assets/css/topics.css?v=1" />
+  <link rel="stylesheet" href="assets/css/travel-index.css" />
+  <link rel="stylesheet" href="assets/css/site-console.css?v=14" data-site-console-style />
 </head>
 
 <body>
@@ -17,7 +18,7 @@
       <div class="nav-links nav-links-grouped">
         <div class="nav-group nav-primary" role="group" aria-label="主要入口">
           <a href="index.html">个人主页</a>
-          <a href="rank/">图片榜单</a>
+          <a href="rank/">逛店榜单</a>
           <a href="activities.html">活动记录</a>
         </div>
         <div class="nav-group nav-topics" role="group" aria-label="生活分类">
@@ -31,34 +32,56 @@
 
     <div class="page-hero-content">
       <p class="eyebrow">04 / Travel</p>
-      <h1>旅游</h1>
+      <h1>旅行</h1>
       <p class="page-hero-text">
         作为非传统 Otaku，我也喜欢旅行。它让我观察另一个“世界”的人文与自然，
         获得和《日常》完全不同的体验。
       </p>
       <div class="hero-buttons">
-        <a class="btn primary" href="index.html">返回个人主页</a>
-        <a class="btn secondary" href="activities.html?topic=travel#event-records">查看旅行活动 ↗</a>
-        <a class="btn secondary" href="japan-travel.html">日本旅行 ↗</a>
-        <a class="btn secondary" href="sports.html">回到体育</a>
+        <a class="btn primary" href="#china-travel">国内旅行手记</a>
+        <a class="btn secondary" href="japan-travel.html">日本旅行</a>
       </div>
     </div>
   </header>
 
   <main class="detail-main">
-    <section class="topic-section" aria-labelledby="travel-topics-title">
-      <h2 id="travel-topics-title">旅行专题</h2>
-      <div class="topic-links">
-        <a class="topic-link" href="japan-travel.html"><small>JAPAN</small><h3>日本旅行 ↗</h3><p>旅程手记、城市见闻，以及作品中的风景。</p></a>
-        <a class="topic-link" href="japan-travel.html?view=records"><small>ANIME PILGRIMAGE</small><h3>日本旅行记录 ↗</h3><p>按作品、地点查找旅途照片与巡礼记录。</p></a>
+    <section class="travel-journals" id="china-travel" aria-labelledby="china-travel-title">
+      <h2 id="china-travel-title">国内旅行手记</h2>
+      <div class="journal-shelf">
+        <a class="journal-cover" href="lanzhou-travel.html">
+          <div class="journal-meta"><span>武威与兰州</span><small>2026.04.01–04.05</small></div>
+          <h3>清明西北行</h3>
+          <img src="assets/lanzhou/536a6b9be58f34ac.webp" srcset="assets/lanzhou/536a6b9be58f34ac-s.webp 480w, assets/lanzhou/536a6b9be58f34ac.webp 1600w" sizes="(max-width: 640px) 90vw, (max-width: 1244px) 50vw, 620px" width="1600" height="898" loading="lazy" decoding="async" alt="兰州水墨丹霞的层叠山脊" />
+          <p>按天翻阅五天的行程与相册。</p>
+        </a>
+        <a class="journal-cover" href="hangzhou-travel.html">
+          <div class="journal-meta"><span>杭州</span><small><time datetime="2026-04-17">2026.04.17</time></small></div>
+          <h3>从车窗到钱塘江</h3>
+          <img src="assets/hangzhou/media/1795059262390.webp" srcset="assets/hangzhou/media/1795059262390-s.webp 480w, assets/hangzhou/media/1795059262390.webp 1600w" sizes="(max-width: 640px) 90vw, (max-width: 1244px) 40vw, 480px" width="1600" height="900" loading="lazy" decoding="async" alt="钱塘江上的钢桁架桥" />
+          <p>上海西站出发，从浙江省博物馆到钱塘江畔的一日手记。</p>
+        </a>
       </div>
+    </section>
+    <section class="japan-directory" aria-labelledby="japan-travel-title">
+      <header><h2 id="japan-travel-title">日本旅行</h2><p>东京及周边</p></header>
+      <nav aria-labelledby="japan-travel-title">
+        <a href="japan-travel.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2.5 5 6-2 7 3 6-2v15l-6 2-7-3-6 2z M8.5 3v15 M15.5 6v15"/></svg>
+          <span><strong>地图浏览</strong><small>从地图上选择目的地</small></span>
+        </a>
+        <a href="japan-travel.html?view=records">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-10-2v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v15"/></svg>
+          <span><strong>全部旅行与巡礼记录</strong><small>按城市、作品或地点查找</small></span>
+        </a>
+      </nav>
     </section>
     <section class="detail-layout">
       <article class="detail-panel">
         <h2>观察另一个世界</h2>
         <p>
-          旅行吸引我的地方，不只是“去过哪里”，而是它会把我从熟悉的生活节奏里抽离出来。
-          城市、自然、美食和人文体验都会带来新的感官刺激。某种意义上，各类新的体验也都可以算作另一种旅游。
+          作为非传统Otaku，我也喜欢旅行，因为它能给我一个观察另一个“世界”的人文、自然，
+          带来和我的《日常》完全不同体验的感觉。这一点令我着迷~
+          当然，谁说各类新的体验不算另一种旅游呢？
         </p>
         <div class="tags">
           <span>城市旅行</span>
@@ -85,6 +108,6 @@
   </footer>
 
   <script src="assets/js/script.js?v=10"></script>
-  <script src="assets/js/site-console.js?v=12" defer></script>
+  <script src="assets/js/site-console.js?v=20" defer></script>
 </body>
 </html>

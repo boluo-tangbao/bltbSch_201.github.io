@@ -29,6 +29,17 @@ async function setup({ reduced = false, playback, blocked = false, webAudio = fa
     async play() { if (blocked) throw Object.assign(new Error(), { name: 'NotAllowedError' }); this.paused = false; this.emit('play'); }
     pause() { if (!this.paused) { this.paused = true; this.emit('pause'); } }
   }
+  // The playback tests leave the GIF pending; browser acceptance checks its actual loading.
+  class Image extends Element {
+    constructor(width, height) {
+      super();
+      this.width = width;
+      this.height = height;
+      this.complete = false;
+      this.naturalWidth = 0;
+    }
+    replaceWith() {} // The pending image has no parent to replace it in.
+  }
   const storage = new Map();
   if (playback) storage.set('site-console:/demo/:playback', JSON.stringify(playback));
   const sessionStorage = { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) };
@@ -46,7 +57,7 @@ async function setup({ reduced = false, playback, blocked = false, webAudio = fa
   };
   const timeout = (fn, delay = 0) => { const key = ++id; timers.set(key, { fn, at: now + delay }); return key; };
   vm.runInNewContext(source, {
-    window, document, location, Audio, URL, localStorage: { getItem: () => null, setItem() {} }, sessionStorage,
+    window, document, location, Audio, Image, URL, localStorage: { getItem: () => null, setItem() {} }, sessionStorage,
     matchMedia: query => ({ matches: query.includes('reduced-motion') && reduced, addEventListener() {} }),
     performance: { now: () => now }, setTimeout: timeout, clearTimeout: key => timers.delete(key),
     requestAnimationFrame: fn => timeout(() => fn(now), 16), cancelAnimationFrame: key => timers.delete(key),
@@ -82,8 +93,10 @@ test('playing music fades out before navigation, saves the final position, then 
   assert.ok(app.audio.volume > 0 && app.audio.volume < .5);
   assert.equal(app.location.assigned.length, 0);
   app.audio.currentTime = 32.25;
-  app.advance(140);
+  app.advance(160);
   assert.equal(app.audio.volume, 0);
+  assert.equal(app.location.assigned.length, 0);
+  app.advance(600);
   assert.equal(app.location.assigned.length, 1);
   const playback = JSON.parse(app.storage.get('site-console:/demo/:playback'));
   assert.equal(playback.playing, true); assert.equal(playback.time, 32.25);
@@ -96,6 +109,9 @@ test('playing music fades out before navigation, saves the final position, then 
 test('paused music stays paused on the next page', async () => {
   const app = await setup(); app.audio.currentTime = 15;
   app.click('https://example.test/demo/travel.html'); app.advance(200);
+  assert.equal(app.location.assigned.length, 0);
+  app.advance(700);
+  assert.equal(app.location.assigned.length, 1);
   const playback = JSON.parse(app.storage.get('site-console:/demo/:playback'));
   assert.equal(playback.playing, false);
   const destination = await setup({ playback });
@@ -117,7 +133,7 @@ test('anchors, external links, assets, downloads, new tabs and app-handled click
 test('repeated clicks navigate once and a failed navigation restores audio and clears the veil', async () => {
   const app = await setup(); await app.play();
   const target = 'https://example.test/demo/art.html';
-  app.click(target); app.click(target); app.advance(280);
+  app.click(target); app.click(target); app.advance(900);
   assert.equal(app.location.assigned.length, 1);
   app.advance(4000);
   assert.equal(app.audio.volume, .5);
@@ -132,9 +148,17 @@ test('reduced motion disables the veil while preserving the music buffer', async
   app.advance(140); assert.equal(app.location.assigned.length, 1);
 });
 
+test('reduced motion with paused music navigates immediately without a timer', async () => {
+  const app = await setup({ reduced: true });
+  const target = 'https://example.test/demo/rank/guide/#/place/shanghai-shop-001';
+  app.click(target);
+  assert.deepEqual(app.location.assigned, [target]);
+  assert.equal(app.document.documentElement.classList.contains('site-page-leaving'), false);
+});
+
 test('back-forward cache clears the departure state and restores playback', async () => {
   const app = await setup(); await app.play();
-  app.click('https://example.test/demo/art.html'); app.advance(280);
+  app.click('https://example.test/demo/art.html'); app.advance(900);
   app.window.emit('pageshow', { persisted: true }); await new Promise(resolve => setImmediate(resolve)); app.advance(450);
   assert.equal(app.document.documentElement.classList.contains('site-page-leaving'), false);
   assert.equal(app.audio.paused, false); assert.equal(app.audio.volume, .5);
@@ -152,7 +176,7 @@ test('Web Audio fades the gain node while leaving native media volume fixed for 
   assert.equal(app.audio.volume, 1); assert.equal(app.gain.gain.value, .5);
   app.click('https://example.test/demo/art.html'); app.advance(140);
   assert.equal(app.audio.volume, 1); assert.ok(app.gain.gain.value > 0 && app.gain.gain.value < .5);
-  app.advance(140); assert.equal(app.gain.gain.value, 0);
+  app.advance(160); assert.equal(app.gain.gain.value, 0);
 });
 
 

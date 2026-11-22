@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import type { Locator } from '@playwright/test'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { openTripEntry } from '../browser/browse-tools'
@@ -133,6 +134,70 @@ test('控制台支持键盘展开、Esc收起和焦点返回', async ({ page }) 
   await expect(page.locator('.sc-panel')).toBeHidden()
 })
 
+test('控制台沿右侧上下拖动，详情导航保持固定，松手不触发点击', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./#/place/guangzhou-shop-001')
+  const navigation = page.locator('.detail-side-nav')
+  const toggle = navigation.locator('.side-nav-toggle')
+  const launcher = page.locator('.sc-launcher')
+  await expect(toggle).toBeVisible()
+  await expect(launcher).toBeVisible()
+  const floatsOverlap = async () => {
+    const nav = (await navigation.boundingBox())!
+    const tab = (await launcher.boundingBox())!
+    return nav.x < tab.x + tab.width && tab.x < nav.x + nav.width &&
+      nav.y < tab.y + tab.height && tab.y < nav.y + nav.height
+  }
+  const navBox = (await navigation.boundingBox())!
+  const consoleBox = (await launcher.boundingBox())!
+  const rightEdge = await page.evaluate(() => document.documentElement.clientWidth)
+  const expectAtRight = async () => {
+    const box = (await launcher.boundingBox())!
+    expect(Math.abs(box.x + box.width - rightEdge)).toBeLessThan(1)
+  }
+  expect(await floatsOverlap()).toBe(false)
+  await expectAtRight()
+
+  async function drag(handle: Locator, x: number, y: number) {
+    const box = (await handle.boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(x, y, { steps: 8 })
+    await page.mouse.up()
+  }
+
+  const wasExpanded = await toggle.getAttribute('aria-expanded')
+  await drag(toggle, 55, 230)
+  await expect(toggle).toHaveAttribute('aria-expanded', wasExpanded!)
+  expect(await navigation.boundingBox()).toEqual(navBox)
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', wasExpanded === 'true' ? 'false' : 'true')
+  await toggle.click()
+  expect(await navigation.boundingBox()).toEqual(navBox)
+
+  await drag(launcher, 80, consoleBox.y + consoleBox.height / 2)
+  expect((await launcher.boundingBox())!.y).toBeCloseTo(consoleBox.y)
+  await expectAtRight()
+
+  await drag(launcher, 170, 350)
+  await expect(launcher).toHaveAttribute('data-floating-position', '')
+  await expect(launcher).toHaveAttribute('aria-expanded', 'false')
+  expect(Math.abs((await launcher.boundingBox())!.y - consoleBox.y)).toBeGreaterThan(50)
+  await expectAtRight()
+  await drag(launcher, navBox.x + navBox.width / 2, navBox.y + navBox.height / 2)
+  expect(await floatsOverlap()).toBe(false)
+  expect(await navigation.boundingBox()).toEqual(navBox)
+  await expectAtRight()
+  await drag(launcher, 80, 2)
+  expect((await launcher.boundingBox())!.y).toBeGreaterThanOrEqual(0)
+  await expectAtRight()
+  await launcher.click()
+  await expect(page.locator('.sc-panel')).toBeVisible()
+  await expectAtRight()
+  await page.keyboard.press('Escape')
+  await expect(launcher).toBeFocused()
+})
+
 test('触屏点击侧签展开和收起', async ({ browser, baseURL }, testInfo) => {
   const context = await browser.newContext({ baseURL, hasTouch: true, viewport: testInfo.project.use.viewport })
   try {
@@ -146,6 +211,21 @@ test('触屏点击侧签展开和收起', async ({ browser, baseURL }, testInfo)
     else await tab.tap()
     await expect(tab).toHaveAttribute('aria-expanded', 'false')
     await expect(page.locator('.sc-panel')).toBeHidden()
+
+    const before = (await tab.boundingBox())!
+    const start = { x: before.x + before.width / 2, y: before.y + before.height / 2 }
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: start.x - 85, y: start.y + (start.y > 300 ? -100 : 100) }] })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(tab).toHaveAttribute('data-floating-position', '')
+    const after = (await tab.boundingBox())!
+    expect(after.x).toBeCloseTo(before.x)
+    expect(Math.abs(after.y - before.y)).toBeGreaterThan(50)
+    await expect(tab).toHaveAttribute('aria-expanded', 'false')
+    await tab.tap()
+    await expect(page.locator('.sc-panel')).toBeVisible()
+    await cdp.detach()
   } finally {
     await context.close()
   }
