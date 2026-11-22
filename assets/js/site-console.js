@@ -14,10 +14,13 @@
     time: Number.isFinite(saved.time) ? Math.max(0, saved.time) : 0,
   };
   const persist = () => { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* Playback works without storage. */ } };
-  const stylesheet = document.createElement('link');
-  stylesheet.rel = 'stylesheet';
-  stylesheet.href = new URL('assets/css/site-console.css?v=9', root).href;
-  document.head.append(stylesheet);
+  if (!document.querySelector('link[data-site-console-style]')) {
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.setAttribute('blocking', 'render');
+    stylesheet.href = new URL('assets/css/site-console.css?v=14', root).href;
+    document.head.append(stylesheet);
+  }
   const host = document.createElement('aside');
   host.id = 'site-console';
   host.setAttribute('aria-label', '网站控制台');
@@ -26,7 +29,7 @@
       <div class="sc-heading"><h2 id="sc-heading">随身控制台</h2><button type="button" class="sc-close" aria-label="关闭控制台">关闭</button></div>
       <nav class="sc-destinations" aria-label="精选入口">
         <a class="sc-destination sc-home" data-home aria-label="个人主页"><span class="sc-destination-label"><strong>个人主页</strong><span aria-hidden="true">↗</span></span><span class="sc-destination-note">生活里的小小收藏</span></a>
-        <a class="sc-destination sc-board" data-board aria-label="图片榜单"><span class="sc-destination-label"><strong>图片榜单</strong><span aria-hidden="true">↗</span></span><span class="sc-destination-note">下一站，去哪里？</span></a>
+        <a class="sc-destination sc-board" data-board aria-label="逛店榜单"><span class="sc-destination-label"><strong>逛店榜单</strong><span aria-hidden="true">↗</span></span><span class="sc-destination-note">下一站，去哪里？</span></a>
       </nav>
       <div id="sc-theme-slot"></div>
       <section class="sc-section" aria-labelledby="sc-music-heading">
@@ -42,7 +45,7 @@
       </section>
       <section class="sc-section" aria-labelledby="sc-effects-heading"><h3 id="sc-effects-heading">浏览偏好</h3><label class="sc-check">点击星光<input type="checkbox" data-effects></label><label class="sc-check">菠萝鼠标<input type="checkbox" data-cursor></label></section>
     </section>
-    <button type="button" class="sc-launcher" aria-label="展开控制台" aria-controls="sc-panel" aria-expanded="false"><svg class="sc-launcher-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 3v7m0 5v6M12 3v2m0 5v11M19 3v10m0 5v3"/><circle cx="5" cy="12.5" r="2.5"/><circle cx="12" cy="7.5" r="2.5"/><circle cx="19" cy="15.5" r="2.5"/></svg><span class="sc-tab-title" aria-hidden="true">控制台</span></button>`;
+    <button type="button" class="sc-launcher" title="沿右侧上下拖动控制台" aria-label="展开控制台" aria-controls="sc-panel" aria-expanded="false"><svg class="sc-launcher-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 3v7m0 5v6M12 3v2m0 5v11M19 3v10m0 5v3"/><circle cx="5" cy="12.5" r="2.5"/><circle cx="12" cy="7.5" r="2.5"/><circle cx="19" cy="15.5" r="2.5"/></svg><span class="sc-tab-title" aria-hidden="true">控制台</span></button>`;
   document.body.append(host);
   const $ = selector => host.querySelector(selector);
   const panel = $('.sc-panel'), launcher = $('.sc-launcher');
@@ -50,9 +53,9 @@
   const inlineLayout = matchMedia('(max-width: 900px)');
   const findInlineTarget = () => document.querySelector('.site-header .header-inner nav, .navbar .nav-links, .site-nav nav');
   function placeLauncher() {
-    const inlineTarget = findInlineTarget();
-    if (inlineLayout.matches && inlineTarget) inlineTarget.append(launcher);
-    else host.append(launcher);
+    let target = host;
+    if (inlineLayout.matches) target = launcher.hasAttribute('data-floating-position') ? document.body : findInlineTarget() ?? host;
+    if (launcher.parentElement !== target) target.append(launcher);
   }
   placeLauncher();
   // The shared script can finish before the rank app mounts its header.
@@ -62,7 +65,7 @@
     });
     headerObserver.observe(document.body, { childList: true, subtree: true });
   }
-  inlineLayout.addEventListener('change', () => { close(false); placeLauncher(); });
+  inlineLayout.addEventListener('change', () => { close(false); placeLauncher(); keepClearOfNavigation(); });
   let closeTimer;
   function open(focusContent = false) {
     clearTimeout(closeTimer);
@@ -83,25 +86,100 @@
     launcher.setAttribute('aria-label', '展开控制台');
   }
   host.addEventListener('pointerenter', event => {
-    if (!inlineLayout.matches && event.pointerType === 'mouse' && hoverAvailable.matches) open();
+    if (!launcher.hasAttribute('data-floating-position') && !inlineLayout.matches && event.pointerType === 'mouse' && hoverAvailable.matches) open();
   });
   host.addEventListener('pointerleave', event => {
-    if (inlineLayout.matches || event.pointerType !== 'mouse' || !hoverAvailable.matches) return;
+    if (launcher.hasAttribute('data-floating-position') || inlineLayout.matches || event.pointerType !== 'mouse' || !hoverAvailable.matches) return;
     clearTimeout(closeTimer);
     // Bridge the moving tab and panel while the drawer slides under the pointer.
     closeTimer = setTimeout(() => close(false), 140);
   });
   launcher.addEventListener('click', event => {
-    if (!inlineLayout.matches && event.pointerType === 'mouse' && hoverAvailable.matches && event.detail > 0) return open();
+    if (!launcher.hasAttribute('data-floating-position') && !inlineLayout.matches && event.pointerType === 'mouse' && hoverAvailable.matches && event.detail > 0) return open();
     if (host.classList.contains('sc-open')) return close();
     open(inlineLayout.matches || event.detail === 0);
   });
+  const floatInset = 8;
+  let drag;
+  let suppressLauncherClick = false;
+  document.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressLauncherClick = false;
+    if (!launcher.contains(event.target)) return;
+    drag = {
+      pointer: event.pointerId,
+      startX: event.clientX, startY: event.clientY,
+      top: launcher.getBoundingClientRect().top, moved: false,
+    };
+  });
+  function setLauncherTop(top) {
+    launcher.style.setProperty('--console-drag-y', `${top}px`);
+  }
+  function keepClearOfNavigation() {
+    if (!launcher.hasAttribute('data-floating-position')) return;
+    const navigation = document.querySelector('.detail-side-nav');
+    if (!navigation?.getClientRects().length) return;
+    const current = launcher.getBoundingClientRect(), reserved = navigation.getBoundingClientRect();
+    if (current.right <= reserved.left || reserved.right <= current.left ||
+        current.bottom <= reserved.top || reserved.bottom <= current.top) return;
+    const positions = [reserved.top - current.height - floatInset, reserved.bottom + floatInset];
+    positions.sort((a, b) => Math.abs(a - current.top) - Math.abs(b - current.top));
+    for (const top of positions) {
+      setLauncherTop(top);
+      const tab = launcher.getBoundingClientRect();
+      if (tab.bottom <= reserved.top || tab.top >= reserved.bottom) return;
+    }
+  }
+  document.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.pointer) return;
+    const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
+    if (Math.hypot(dx, dy) >= 7) suppressLauncherClick = true;
+    if (!drag.moved && Math.abs(dy) < 7) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      launcher.setAttribute('data-floating-position', '');
+      launcher.setAttribute('data-float-dragging', '');
+      close(false);
+      if (inlineLayout.matches) placeLauncher();
+      launcher.setPointerCapture(event.pointerId);
+    }
+    setLauncherTop(drag.top + dy);
+  });
+  function finishDrag(event) {
+    if (!drag || event.pointerId !== drag.pointer) return;
+    const { moved } = drag;
+    drag = null;
+    launcher.removeAttribute('data-float-dragging');
+    if (moved) keepClearOfNavigation();
+    else if (!suppressLauncherClick && event.type === 'pointerup' && event.pointerType === 'touch' && launcher.hasAttribute('data-floating-position')) {
+      // A touch engine may suppress the compatibility click after a drag.
+      const bounds = launcher.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) return;
+      suppressLauncherClick = true;
+      launcher.click();
+    }
+  }
+  document.addEventListener('pointerup', finishDrag);
+  document.addEventListener('pointercancel', finishDrag);
+  launcher.addEventListener('lostpointercapture', finishDrag);
+  window.addEventListener('resize', () => { if (!drag) keepClearOfNavigation(); });
+  document.addEventListener('click', event => {
+    if (event.detail > 0 && suppressLauncherClick && launcher.contains(event.target)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      suppressLauncherClick = false;
+    }
+  }, true);
   $('.sc-close').addEventListener('click', () => close());
   host.addEventListener('focusout', event => {
     if (event.relatedTarget && !host.contains(event.relatedTarget) && event.relatedTarget !== launcher) close(false);
   });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && host.classList.contains('sc-open')) { event.preventDefault(); close(); } });
-  document.addEventListener('click', event => { if (!host.contains(event.target) && !launcher.contains(event.target) && host.classList.contains('sc-open')) close(false); });
+  document.addEventListener('click', event => {
+    if (!host.contains(event.target) && !launcher.contains(event.target) && host.classList.contains('sc-open')) close(false);
+    if (event.target.closest?.('.side-nav-toggle')) requestAnimationFrame(keepClearOfNavigation);
+  });
   for (const [key, path] of Object.entries({ home: './', board: 'rank/' })) $(`[data-${key}]`).href = new URL(path, root).href;
   function applyPreferences() {
     document.documentElement.dataset.siteEffects = state.effects ? 'on' : 'off';
@@ -225,8 +303,27 @@
   const veil = document.createElement('div');
   veil.className = 'site-page-veil';
   veil.setAttribute('aria-hidden', 'true');
-  veil.innerHTML = '<span>翻开下一页<span class="site-page-dots">…</span></span>';
+  const loadingGif = new URL('assets/images/transitions/mutsumi-loading.gif', root).href;
+  const loadingPoster = new URL('assets/images/transitions/mutsumi-loading-poster.webp', root).href;
+  veil.innerHTML = `<div class="site-page-message"><picture><img class="site-page-loading-image" src="${loadingPoster}" width="270" height="270" decoding="async" alt=""></picture><p class="site-page-loading-copy"><span>已经在加载了，</span><span>不要压力一个小睦QWQ</span></p></div>`;
   document.body.append(veil);
+  const poster = veil.querySelector('.site-page-loading-image');
+  let animation;
+  function showDepartureAnimation() {
+    if (!animation) {
+      animation = new Image(270, 270);
+      animation.className = poster.className;
+      animation.alt = '';
+      animation.decoding = 'async';
+      animation.addEventListener('load', () => {
+        if (leaving) poster.replaceWith(animation);
+      }, { once: true });
+      animation.addEventListener('error', () => { animation = null; }, { once: true });
+      animation.src = loadingGif;
+    } else if (animation.complete && animation.naturalWidth) {
+      poster.replaceWith(animation);
+    }
+  }
   function pageTarget(value) {
     const url = new URL(value, location.href);
     if (url.origin !== location.origin || !url.pathname.startsWith(root.pathname)) return null;
@@ -241,6 +338,7 @@
     cancelAnimationFrame(fadeFrame);
     setVolume(state.volume);
     document.documentElement.classList.remove('site-page-leaving');
+    animation?.replaceWith(poster);
   }
   function navigate(value) {
     const url = pageTarget(value);
@@ -249,19 +347,26 @@
     leaving = true;
     departurePlaying = !audio.paused && !audio.ended;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duration = departurePlaying ? 280 : reduced ? 0 : 200;
-    if (!reduced) document.documentElement.classList.add('site-page-leaving');
-    if (departurePlaying) { unlockAudio(); fadeVolume(0, duration); }
+    const fadeDuration = departurePlaying ? 280 : 0;
+    const duration = reduced ? fadeDuration : 900;
+    if (!reduced) {
+      document.documentElement.classList.add('site-page-leaving');
+      showDepartureAnimation();
+    }
+    if (departurePlaying) { unlockAudio(); fadeVolume(0, fadeDuration); }
     // Start warming the destination while the existing page and music are still alive.
     const preload = document.createElement('link');
     preload.rel = 'prefetch'; preload.href = url.href; document.head.append(preload);
-    navigationTimer = setTimeout(() => {
+    const depart = () => {
       if (departurePlaying) { cancelAnimationFrame(fadeFrame); setVolume(0); }
       savePlayback();
       location.assign(url.href);
       // Failed/cancelled navigation must never leave an invisible, muted page.
       navigationTimer = setTimeout(() => { resetDeparture(); }, 4000);
-    }, duration);
+    };
+    // No animation or music fade means no reason to defer the navigation.
+    if (duration > 0) navigationTimer = setTimeout(depart, duration);
+    else depart();
   }
   window.siteNavigate = navigate;
   document.addEventListener('click', event => {

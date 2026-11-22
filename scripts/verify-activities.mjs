@@ -1,4 +1,6 @@
+import { hasActivityCategory } from '../assets/js/activity-categories.js'
 import { hasActivityTopic } from '../assets/js/activity-topics.js'
+import { activityBilibiliVideos, activityBilibiliUrl } from '../assets/js/activity-videos.js'
 import { createHash } from 'node:crypto'
 import { activityRoot, activityFiles, readActivities } from './activity-metadata.mjs'
 import { createRequire } from 'node:module'
@@ -17,8 +19,10 @@ assert.equal(data.length,source.length)
 assert.deepEqual(new Set(data.map(e=>e.id)),new Set(source.map(e=>e.id)))
 for(const event of source) {
  const record=data.find(e=>e.id===event.id),files=activityFiles(event.folder)
- assert.deepEqual(record.topics,event.topics);assert.equal(record.topic,event.topic);assert.equal(record.category,event.category);assert.equal(record.date,event.date);assert.equal(record.dateLabel,event.date||event.dateLabel)
+ assert.deepEqual(record.categories,event.categories);assert.deepEqual(record.topics,event.topics);assert.equal(record.topic,event.topic);assert.equal(record.category,event.category);assert.equal(record.date,event.date);assert.equal(record.dateLabel,event.date||event.dateLabel)
  assert.equal(record.bvid,event.bvid)
+ assert.equal(record.bvidPage,event.bvidPage)
+ assert.deepEqual(record.bilibiliVideos,event.bilibiliVideos)
  assert.ok(record.cover,'活动必须有预览封面：'+event.name)
  assert.ok(existsSync(new URL('../_site/'+record.cover,import.meta.url)))
  assert.equal(record.photos,files.filter(f=>!['.mp4','.mov'].includes(extname(f).toLowerCase())).length)
@@ -47,18 +51,40 @@ const base='http://127.0.0.1:4181'+previewBase
 mkdirSync(new URL('../test-results/activities/',import.meta.url),{recursive:true})
 let devServer
 try{
+ // Check the hero before jumping to the album: anchor screenshots hid header collisions.
+ for(const width of [1440,1024,901,900,768,390,320]) {
+  await page.setViewportSize({width,height:1000});await page.goto(base+'activities.html?header='+width);
+  await page.locator('.event-card').first().waitFor();await page.evaluate(()=>document.fonts.ready);
+  const layout=await page.evaluate(()=>{
+   const nav=document.querySelector('.page-hero .navbar').getBoundingClientRect();
+   const content=document.querySelector('.page-hero-content').getBoundingClientRect();
+   const logo=document.querySelector('.navbar .logo').getBoundingClientRect();
+   const links=document.querySelector('.navbar .nav-links').getBoundingClientRect();
+   return {separated:nav.bottom+16<=content.top,navFits:nav.left>=0&&nav.right<=innerWidth,contentFits:document.documentElement.scrollWidth<=innerWidth,linksSeparated:logo.right<=links.left||links.right<=logo.left||logo.bottom<=links.top||links.bottom<=logo.top};
+  });
+  assert.deepEqual(layout,{separated:true,navFits:true,contentFits:true,linksSeparated:true},width+'px 页头导航与标题不得重叠或溢出');
+  await page.screenshot({path:resolve('test-results/activities/header-'+width+'.png')});
+ }
  for(const width of [1440,768,390]){
   await page.setViewportSize({width,height:1000});await page.goto(base+'activities.html?viewport='+width+'#event-records');await page.locator('.event-card').first().waitFor();
   assert.equal(await page.locator('.event-card').count(),data.length);assert.equal(await page.locator('video').count(),0)
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
   await page.screenshot({path:resolve('test-results/activities/index-'+width+'.png')})
-  await page.locator('[data-category="'+photoEvent.category+'"]').click();assert.equal(await page.locator('.event-card').count(),data.filter(e=>e.category===photoEvent.category).length)
-  await page.locator('#event-year').selectOption(photoEvent.year);assert.equal(await page.locator('.event-card').count(),data.filter(e=>e.category===photoEvent.category&&e.year===photoEvent.year).length)
+  await page.locator('[data-category="'+photoEvent.category+'"]').click();assert.equal(await page.locator('.event-card').count(),data.filter(e=>hasActivityCategory(e,photoEvent.category)).length)
+  await page.locator('#event-year').selectOption(photoEvent.year);assert.equal(await page.locator('.event-card').count(),data.filter(e=>hasActivityCategory(e,photoEvent.category)&&e.year===photoEvent.year).length)
   await page.getByRole('link',{name:'查看 '+photoEvent.name+'，'+photoEvent.dateLabel,exact:true}).click();await page.locator('#event-album').waitFor({state:'visible'});assert.equal(await page.locator('.event-media').count(),photoEvent.media.length)
   await page.locator('.event-media').nth(photoEvent.media.findIndex(m=>m.type==='image')).click();await page.locator('#event-dialog[open] img').waitFor();await page.locator('#event-dialog img').evaluate(image=>image.decode());assert.equal(await page.locator('#event-dialog img').evaluate(image=>image.naturalWidth>0),true)
   await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#event-position').innerText(),(photoEvent.media.findIndex(m=>m.type==='image')+2)+' / '+photoEvent.media.length);await page.keyboard.press('Escape');assert.equal(await page.locator('#event-dialog').evaluate(dialog=>dialog.open),false)
-  await page.screenshot({path:resolve('test-results/activities/album-'+width+'.png')});await page.locator('.event-back').click();assert.equal(await page.locator('.event-card').count(),data.filter(e=>e.category===photoEvent.category&&e.year===photoEvent.year).length)
+  await page.screenshot({path:resolve('test-results/activities/album-'+width+'.png')});await page.locator('.event-back').click();assert.equal(await page.locator('.event-card').count(),data.filter(e=>hasActivityCategory(e,photoEvent.category)&&e.year===photoEvent.year).length)
  }
+ // Mixed formats share one album and match every explicitly assigned category.
+ await page.goto(base+'activities.html');await page.locator('.event-card').first().waitFor();
+ for(const category of ['其他','演出','观影会']) {
+  await page.locator('[data-category="'+category+'"]').click();
+  const ids=await page.locator('.event-card').evaluateAll(cards=>cards.map(card=>card.hash.slice('#event/'.length)));
+  assert.deepEqual(ids,data.filter(event=>hasActivityCategory(event,category)).map(event=>event.id));
+ }
+ await page.locator('[data-category=""]').click();assert.equal(await page.locator('.event-card').count(),data.length);
  // 每个分享链接都可直接打开，包含模糊日期与纯视频相册。
  for(const event of data){
   await page.goto(base+'activities.html#event/'+event.id);
@@ -66,8 +92,14 @@ try{
   await expect(page.locator('#event-album-title')).toHaveText(event.name);
   await expect(page.locator('#event-album')).toBeVisible();
   await expect(page.locator('.event-media')).toHaveCount(event.media.length);
-  await expect(page.locator('.event-bilibili')).toHaveCount(event.bvid ? 1 : 0);
-  if(event.bvid)await expect(page.locator('.event-bilibili')).toHaveAttribute('src', 'https://player.bilibili.com/player.html?bvid='+event.bvid+'&autoplay=0');
+  const clips=activityBilibiliVideos(event);
+  await expect(page.locator('.event-bilibili')).toHaveCount(clips.length ? 1 : 0);
+  await expect(page.locator('.event-bilibili-link')).toHaveCount(clips.length);
+  for(const [index,clip] of clips.entries()) {
+   if(clips.length>1)await page.locator('.event-bilibili-controls select').selectOption(String(index));
+   await expect(page.locator('.event-bilibili')).toHaveAttribute('src',activityBilibiliUrl(clip,true));
+   await expect(page.locator('.event-bilibili-link').nth(index)).toHaveAttribute('href',activityBilibiliUrl(clip));
+  }
  }
  await page.goto(base+'activities.html#event/'+videoEvent.id);await page.locator('.event-media').nth(videoEvent.media.findIndex(m=>m.type==='video')).click();await page.waitForFunction(()=>document.querySelector('#event-dialog video')?.readyState>=1);assert.ok(await page.locator('video').evaluate(v=>v.duration>0));await page.locator('video').evaluate(v=>v.play());await page.waitForFunction(()=>document.querySelector('video')?.currentTime>.25);await page.locator('#event-close').click();await page.locator('video').waitFor({state:'detached'});assert.equal(await page.locator('video').count(),0)
  await page.goto(base+'activities.html#event/not-found');await page.locator('.event-card').first().waitFor();assert.equal(await page.locator('.event-card').count(),data.length)
@@ -96,7 +128,7 @@ try{
   assert.equal(await page.locator('#event-topic-control').isVisible(),false);
   const target=expected[0];await page.locator('#event-year').selectOption(target.year);
   await page.locator('[data-category="'+target.category+'"]').click();
-  assert.equal(await page.locator('.event-card').count(),expected.filter(e=>e.year===target.year&&e.category===target.category).length);
+  assert.equal(await page.locator('.event-card').count(),expected.filter(e=>e.year===target.year&&hasActivityCategory(e,target.category)).length);
   await page.locator('.event-card').first().click();await page.locator('#event-album').waitFor({state:'visible'});
   await page.locator('.event-back').click();await page.locator('#event-album').waitFor({state:'hidden'});
   await page.goto(base+'activities.html#event-records');await page.locator('.event-card').first().waitFor();await page.locator('#event-topic').selectOption(topic);assert.equal(await page.locator('.event-card').count(),expected.length);
@@ -120,7 +152,7 @@ try{
  await page.locator('[data-category="'+photoEvent.category+'"]').click();await page.locator('#event-year').selectOption(photoEvent.year);
  assert.equal(new URL(page.url()).searchParams.get('category'),photoEvent.category);assert.equal(new URL(page.url()).searchParams.get('year'),photoEvent.year);
  await page.reload();await page.locator('.event-card').first().waitFor();assert.equal(await page.locator('#event-year').inputValue(),photoEvent.year);
- assert.equal(await page.locator('.event-card').count(),data.filter(e=>e.category===photoEvent.category&&e.year===photoEvent.year).length);
+ assert.equal(await page.locator('.event-card').count(),data.filter(e=>hasActivityCategory(e,photoEvent.category)&&e.year===photoEvent.year).length);
  const lastCard=page.locator('.event-card').last();await lastCard.scrollIntoViewIfNeeded();
  const savedScroll=await page.evaluate(()=>scrollY);await lastCard.click();await page.locator('#event-album').waitFor({state:'visible'});
  const eventId=new URL(page.url()).hash.slice(7);await page.reload();await page.locator('#event-album').waitFor({state:'visible'});
@@ -165,10 +197,23 @@ try{
  } finally {if(previousBase===undefined)delete process.env.SITE_BASE;else process.env.SITE_BASE=previousBase;}
  await devServer.listen();
  const devBase='http://127.0.0.1:4182'+previewBase;
+ // The shared departure GIF must work in both the assembled site and Vite's home-asset middleware.
+ const transitionGif='assets/images/transitions/mutsumi-loading.gif';
+ const originalGif=readFileSync(new URL('../'+transitionGif,import.meta.url));
+ for(const preview of [base,devBase]) {
+  const response=await page.request.get(preview+transitionGif);
+  assert.equal(response.status(),200,preview+' 切页 GIF');
+  assert.equal(response.headers()['content-type'],'image/gif',preview+' GIF 类型');
+  assert.deepEqual(await response.body(),originalGif,preview+' GIF 应保留完整原字节');
+  assert.ok((await page.request.get(preview+'assets/images/transitions/mutsumi-loading-poster.webp')).ok(),preview+' 切页静态预览');
+ }
  for(const file of ['index.html','sports.html','art.html','anime.html','travel.html','activities.html','assets/css/style.css','assets/js/activities.js','assets/generated/activities/manifest.json',videoEvent.media.find(m=>m.type==='video').src])assert.ok((await page.request.get(devBase+file)).ok(),file);
  // All five Vite entries must load the one shared script from the home assets.
  for(const file of ['rank/','rank/guide/','rank/qa/','rank/updates/','rank/route/']) {
   const html=await (await page.request.get(devBase+file)).text();
+  const styles=[...html.matchAll(/<link\b[^>]*\bdata-site-console-style[^>]*>/g)];
+  assert.equal(styles.length,1,file+' 控制台样式应在初始 HTML 中仅加载一次');
+  assert.ok(html.indexOf(styles[0][0])<html.indexOf('</head>'),file+' 转场样式必须在 head 中提前加载');
   const scripts=[...html.matchAll(/<script\b[^>]*\bsrc="([^"]*site-console\.js[^"]*)"/g)];
   assert.equal(scripts.length,1,file+' 控制台脚本应仅加载一次');
   const scriptUrl=new URL(scripts[0][1],devBase+file);

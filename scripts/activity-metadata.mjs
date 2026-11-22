@@ -1,5 +1,5 @@
 import { validateActivityTopics } from '../assets/js/activity-topics.js'
-import { activityCategory, activityCategoryDetail } from '../assets/js/activity-categories.js'
+import { activityCategory, activityCategoryDetail, validateActivityCategories } from '../assets/js/activity-categories.js'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { resolve, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -35,6 +35,8 @@ export function readActivities(root = activityRoot) {
   let topicTags
   try {topicTags=validateActivityTopics(event)} catch(error) {fail(error.message)}
   if(typeof event.category!=='string'||!event.category.trim())fail('缺少活动类型 category')
+  let categories
+  try {categories=validateActivityCategories(event)} catch(error) {fail(error.message)}
   if(event.date!==null&&event.date!==undefined) {
    if(typeof event.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(event.date)||!Number.isFinite(Date.parse(event.date))||new Date(event.date).toISOString().slice(0,10)!==event.date)fail('date 必须为真实的 YYYY-MM-DD 日期；不确定时填 null')
   }
@@ -43,13 +45,24 @@ export function readActivities(root = activityRoot) {
   if(date&&dateLabel.slice(0,4)!==date.slice(0,4))fail('date 与 dateLabel 年份冲突')
   const files=activityFiles(folder,root)
   if(event.bvid!==undefined&&(typeof event.bvid!=='string'||!/^BV[0-9A-Za-z]{10}$/.test(event.bvid)))fail('bvid 应为有效的 BV 视频号')
-  if(!files.length&&!event.bvid)fail('没有支持的图片或视频')
+  if(event.bvidPage!==undefined&&(!event.bvid||!Number.isSafeInteger(event.bvidPage)||event.bvidPage<1))fail('bvidPage 须配合 bvid，且为正整数分 P 编号')
+  if(event.bilibiliVideos!==undefined) {
+   if(!Array.isArray(event.bilibiliVideos)||!event.bilibiliVideos.length)fail('bilibiliVideos 应为非空视频数组')
+   const seen=new Set(event.bvid?[event.bvid+':'+(event.bvidPage||1)]:[])
+   for(const video of event.bilibiliVideos) {
+    if(!video||!/^BV[0-9A-Za-z]{10}$/.test(video.bvid)||!Number.isSafeInteger(video.page)||video.page<1||typeof video.title!=='string'||!video.title.trim())fail('bilibiliVideos 每段须有有效 bvid、正整数 page 和 title')
+    const key=video.bvid+':'+video.page
+    if(seen.has(key))fail('bilibiliVideos 分 P 重复')
+    seen.add(key)
+   }
+  }
+  if(!files.length&&!event.bvid&&!event.bilibiliVideos?.length)fail('没有支持的图片或视频')
   if(event.previewImage!==undefined) {
    if(typeof event.previewImage!=='string'||!/^preview\/[^/\\]+\.(jpg|jpeg|png|webp)$/i.test(event.previewImage)||!statSync(resolve(root,folder,event.previewImage),{throwIfNoEntry:false})?.isFile())fail('previewImage 应为本活动 preview/ 目录下存在的图片')
   }
   if(!files.length&&!event.previewImage)fail('仅有 B 站链接时须提供 previewImage 作为活动预览图')
   if(event.cover!==undefined&&(typeof event.cover!=='string'||!files.includes(event.cover)))fail('cover 应为本场素材的原始文件名')
   if(event.note!==undefined&&typeof event.note!=='string')fail('note 应为感想文字')
-  return {...event,topic:event.topic||topicTags[0],topics:topicTags,categoryDetail:activityCategoryDetail(event),category:activityCategory(event),folder,date,dateLabel,year:dateLabel.slice(0,4)}
+  return {...event,topic:event.topic||topicTags[0],topics:topicTags,categories,categoryDetail:activityCategoryDetail(event),category:activityCategory(event),folder,date,dateLabel,year:dateLabel.slice(0,4)}
  })
 }
