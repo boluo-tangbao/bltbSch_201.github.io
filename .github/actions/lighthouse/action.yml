@@ -1,0 +1,82 @@
+name: Run Lighthouse CI and save reports
+description: Audit an assembled site or the public Pages URL
+inputs:
+  mode:
+    description: local or online
+    required: true
+  url:
+    description: The Pages base URL when mode is online
+    required: false
+  record:
+    description: Save a compact snapshot for the separate history job
+    default: 'false'
+outputs:
+  snapshot:
+    description: Name of the compact artifact
+    value: ${{ steps.snapshot.outputs.artifact-id && steps.names.outputs.snapshot }}
+runs:
+  using: composite
+  steps:
+    - name: Set report paths
+      id: names
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+      run: |
+        echo "snapshot=lighthouse-snapshot-$MODE-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+        echo "reports=test-results/lighthouse/$MODE" >> "$GITHUB_OUTPUT"
+    - name: Verify regression comparison
+      shell: bash
+      run: node --test scripts/lighthouse/comparison.test.mjs
+    - name: Install locked Lighthouse CI dependencies
+      shell: bash
+      run: npm --prefix scripts/lighthouse ci --no-audit --no-fund
+    - name: Read performance history
+      shell: bash
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: node scripts/lighthouse/history.mjs read "$RUNNER_TEMP/lighthouse-history.json"
+    - name: Collect and compare Lighthouse reports
+      id: audit
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        ONLINE_URL: ${{ inputs.url }}
+        LHCI_HISTORY_FILE: ${{ runner.temp }}/lighthouse-history.json
+        LHCI_OUTPUT_DIR: ${{ steps.names.outputs.reports }}
+      run: |
+        export CHROME_PATH="$(command -v google-chrome)"
+        test -x "$CHROME_PATH"
+        export LHCI_BROWSER_VERSION="$("$CHROME_PATH" --version)"
+        if [[ "$MODE" == "online" ]]; then
+          node scripts/lighthouse/run.mjs --online "$ONLINE_URL"
+        else
+          node scripts/lighthouse/run.mjs
+        fi
+    - name: Save Lighthouse HTML, JSON and summary
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: lighthouse-${{ inputs.mode }}-${{ github.run_attempt }}
+        path: ${{ steps.names.outputs.reports }}
+        retention-days: 30
+        if-no-files-found: ignore
+    - name: Summarize Lighthouse bootstrap failure
+      if: ${{ failure() }}
+      shell: bash
+      env:
+        REPORTS: ${{ steps.names.outputs.reports }}
+      run: |
+        if [[ ! -f "$REPORTS/summary.md" ]]; then
+          echo '## Lighthouse CI — Lighthouse 执行失败，请检查依赖安装、Chrome 和审计步骤日志。' >> "$GITHUB_STEP_SUMMARY"
+        fi
+    - name: Save snapshot for history
+      id: snapshot
+      if: ${{ inputs.record == 'true' && steps.audit.outcome == 'success' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ steps.names.outputs.snapshot }}
+        path: ${{ steps.names.outputs.reports }}/snapshot.json
+        retention-days: 7
+        if-no-files-found: error

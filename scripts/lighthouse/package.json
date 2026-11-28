@@ -1,0 +1,7 @@
+{
+  "name": "site-lighthouse-ci",
+  "private": true,
+  "dependencies": {
+    "@lhci/cli": "0.16.0"
+  }
+}

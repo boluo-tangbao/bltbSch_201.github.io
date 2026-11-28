@@ -1,12 +1,45 @@
 # Lighthouse CI 性能检测
 
-工作流在 Push、Pull Request 或手动触发时构建榜单、组装 `_site/`，通过本地预览审计本次提交的页面。每个 URL 分别用 Lighthouse 移动默认配置和桌面预设连续运行三次。每项指标单独取三次有效测量的中位数，用原精度与预算比较。预算为 Performance ≥ 90、LCP ≤ 2.5 秒、CLS ≤ 0.1、TBT ≤ 200 毫秒。
+## 自动运行
 
-Actions Summary 按设备和页面展示指标、未达标项及 Lighthouse 诊断。每次审计的 HTML、JSON、断言和摘要可从当次运行的 `lighthouse-reports` 附件下载，保留 14 天。性能预算使用 Lighthouse CI 的 `warn` 级别。构建、浏览器或报告不完整会使性能作业失败，便于排错。性能作业独立于发布工作流。
+| 触发 | 测试内容 | 报告位置 |
+| --- | --- | --- |
+| 向 `main` 发起或更新 Pull Request | 构建 PR 合并候选提交，组装 `_site/` 后审计。 | PR 的 **Checks** → **Lighthouse CI** |
+| 推送 `main` | 独立作业下载发布流程刚生成的 `github-pages` 产物，核对实际构建 SHA 后审计。部署和审计从同一个 `build` 作业并行继续。 | **Deploy personal site and ranking to Pages** → **Lighthouse on the Pages build** |
+| 手动运行 | Actions → **Lighthouse CI** → **Run workflow**。`local` 构建选定分支，`online` 审计当前部署。 | 对应运行的 **Summary** |
+| 每周一 18:17 UTC | 对 `configure-pages` 返回的 HTTPS 基址运行线上审计。 | **Lighthouse CI** → **Lighthouse on live Pages** |
+
+工作流沿用实际 Pages 子路径、榜单构建和站点组装。主分支复用已打包文件，避免二次构建。线上审计包含 Pages 的 CDN、响应压缩及第三方请求。本地模式用同一预览服务器，通过 Chrome 的解析规则屏蔽外部域名并禁用代理，减少外部域名带来的波动。候选构建使用公开站点资源，百度地图部署配置由正式构建注入。
+
+每个页面分别以 Lighthouse 的移动默认配置和桌面节流配置冷加载三次。每项指标与每类资源独立取中位数，LCP 元素、资源 URL 和诊断选用 LCP 居中的那次运行。报告中的 `site-lcp-resource` 从 Lighthouse 追踪提取对应图片 URL，文字 LCP 的资源栏可以为空。`diagnostics.json` 还记录三次独立测量、主要请求以及线上外部请求的状态和传输量。
+
+更新 `@lhci/cli` 锁定版本时，复测两个设备的自定义 LCP 审计，确认文字节点和图片 URL 仍可读取。
+
+运行页的 **Summary** 列出核心指标、预算警告和历史变化。**Artifacts** 中的 `lighthouse-local-<attempt>` 或 `lighthouse-online-<attempt>` 保存三次 HTML、JSON、LHCI 断言、摘要及快照，保留 30 天。下载后可双击 HTML 查看请求链、首屏截图和布局偏移。性能指标或预算超限只发表警告。构建失败、路由失效、Lighthouse 执行错误、浏览器或报告不完整会使相应审计作业失败并显示原因。Pages 部署依赖原有构建及验收作业。
+
+## 指标、预算和回退阈值
+
+配置集中在 [config.mjs](../scripts/lighthouse/config.mjs)。`pages` 中的路径相对于 Pages 基址，`''` 对应首页。`metrics` 保留统一优化目标。
+
+| Performance | LCP | FCP | CLS | TBT | Speed Index |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| ≥90 | ≤2.5 s | ≤1.8 s | ≤0.1 | ≤200 ms | ≤3.4 s |
+
+`transferBudgets.local` 按页面及设备限制总传输、图片、JS、CSS 和请求数。字节类预算单位为 KiB，`requests` 是请求个数。例如 `transferBudgets.local['rank/'].mobile.total` 是移动榜单的总传输上限。首批预算以当前实测中位数为基准，保留约 25% 余量后按适合的单位向上取整。`transferBudgets.online` 使用相同结构，待积累同环境线上测量后可设置独立预算。两种模式都运行相同的核心指标目标和历史回退比较。
+
+`regression.thresholds` 支持调整相对变化和绝对变化。默认检测 LCP 同时增加超过 20% 和 500 ms、Performance 下降超过 5 分、总传输增加超过 20%、CLS 增加超过 0.05，以及 TBT 同时增加超过 25% 和 75 ms。增加或减少的方向可通过 `direction` 配置，时间型绝对阈值单位为毫秒。单条可比历史会展示差值，至少两条独立工作流的可比历史才触发回退警告。候选取三次的中位数，并须同时超过历史中位数和大多数历史快照的阈值。`minBaselines` 和 `window` 调整历史样本数。
+
+## 持久历史和可比性
+
+主分支成功的本地产物审计，以及默认分支成功的线上审计，由独立写入作业将快照存到 `lighthouse-history` 分支的 `history.json`。每种模式保留最新 12 次供自动比较，分支的 Git 提交保留更早快照。写入作业只下载小型 JSON，使用 GitHub 提供的令牌。PR 使用只读令牌，并在 Checks 摘要中以精确的 PR 基准 SHA 提供差值。缺少对应记录时显示原因。
+
+在线审计会在开始和结束分别读取部署产物 `lighthouse-version.json`。旧部署缺少版本文件时仍生成报告，摘要标记待测 SHA 未知，跳过历史比较和归档。审计期间的部署变化会报告执行失败。比较会核对模式、站点基址、运行器和架构、Chrome 主版本、Lighthouse 与 LHCI 版本、设备／节流设置和适用的地图构建选项。Windows 实测初始基线与 Ubuntu Actions 历史分开。
+
+2026-11-28 本机试跑能访问线上首页，三个移动端样本均超过 Lighthouse 加载时限，且报告记录了未完成的资源请求。本机试跑随后结束，原始样本见 `test-results/lighthouse/online-20261128/`。上线此配置后，可在 Actions 手动运行 `online`，确认 20 个组合均采集完整、摘要显示实际部署 SHA，且历史归档作业成功。
 
 ## 本地复测
 
-在仓库根目录用 PowerShell 和 Node.js 24 执行。已经生成同一版本的 `_site/` 时可直接从安装 Lighthouse CI 的命令开始。
+在仓库根目录用 PowerShell 和 Node.js 24 执行。已生成同一提交的 `_site/` 时，从安装 Lighthouse CI 开始。移动和桌面审计串行执行，避免同机同时运行其他重负载测试。
 
 ```powershell
 $env:SITE_BASE = '/bltbSch_201.github.io/rank/'
@@ -15,19 +48,48 @@ npm --prefix rank run build
 $env:SITE_BASE = '/bltbSch_201.github.io/'
 node scripts/assemble-site.mjs
 
-$env:LHCI_TOOLS_DIR = Join-Path $env:TEMP 'pages-lighthouse'
-npm install --prefix $env:LHCI_TOOLS_DIR --no-audit --no-fund @lhci/cli@0.16.0
+npm --prefix scripts/lighthouse ci
 $env:CHROME_PATH = 'C:\Path\To\chrome.exe'
 node scripts/lighthouse/run.mjs
+node --test scripts/lighthouse/comparison.test.mjs
 ```
 
-把 `CHROME_PATH` 设置为本机 Chrome 或 Chromium 的可执行文件路径。报告写入 `test-results/lighthouse/run-*/`。可为运行脚本传入已有服务的完整基址，如 `node scripts/lighthouse/run.mjs http://127.0.0.1:4180/bltbSch_201.github.io/`。
+把 `CHROME_PATH` 设置为本机 Chrome 或 Chromium 的可执行文件路径。报告写入 `test-results/lighthouse/run-*/`。复测线上可运行 `node scripts/lighthouse/run.mjs --online https://boluo-tangbao.github.io/bltbSch_201.github.io/`。 [Lighthouse CI 配置文档](https://github.com/GoogleChrome/lighthouse-ci/blob/v0.16.0/docs/configuration.md)
 
-## 迁移到其他 Pages 项目
+## 当前初始基线
 
-复制 `scripts/lighthouse/` 和 Lighthouse 工作流。按新站点修改 `config.mjs` 的页面清单，替换工作流中的构建步骤，并把新站点预览服务的完整基址传给 `run.mjs`。当前仓库的预览服务在省略基址时使用。页面配置使用相对路径，支持根域名和仓库子路径。预算、运行次数、报告生成与站点构建分离。 [Lighthouse CI 配置文档](https://github.com/GoogleChrome/lighthouse-ci/blob/v0.16.0/docs/configuration.md)
+2026-11-28 对 `e38550b4009130bb9cf84eaa814d6f27c372bbea` 的实际 `_site/` 产物完成 60 次审计。浏览器为 Windows x64 的 Chrome 139.0.7207.2，审计运行于 Node.js 24.22.3、LHCI 0.16.0、Lighthouse 13.6.0，榜单使用本机 Node.js 25.9.0 构建。测试使用 `/bltbSch_201.github.io/` 子路径、回环预览和 Chrome 外部域名隔离。榜单未注入百度地图部署配置。初始基线保留在此文档，原始 HTML、JSON、诊断及快照位于本地 `test-results/lighthouse/run-C1Nz2t/`。表中资源列单位为 KiB。
 
-## 修改前性能基线
+| 设备 | 页面 | 路径 | 有效运行 | Performance | LCP | FCP | CLS | TBT | SI | 总传输 | 图片 | JS | CSS | 请求数 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 移动端 | 首页 | / | 3/3 | 100 | 1.38 s | 1.38 s | 0.000 | 25.0 ms | 1.45 s | 627.6 | 504.1 | 41.5 | 51.3 | 24 |
+| 移动端 | 逛店榜单 | rank/ | 3/3 | 62 | 6.93 s | 5.58 s | 0.000 | 72.2 ms | 5.58 s | 1025.5 | 216.1 | 586.6 | 132.1 | 46 |
+| 移动端 | 商圈地图 | rank/guide/ | 3/3 | 67 | 5.11 s | 5.11 s | 0.000 | 130.1 ms | 5.11 s | 808.1 | 67.3 | 541.4 | 111.4 | 31 |
+| 移动端 | 城市指南 | rank/cities/ | 3/3 | 100 | 1.06 s | 1.05 s | 0.000 | 64.0 ms | 1.05 s | 48.3 | 0.0 | 24.5 | 18.5 | 8 |
+| 移动端 | 活动记录 | activities.html | 3/3 | 100 | 1.36 s | 1.36 s | 0.000 | 1.5 ms | 1.36 s | 485.7 | 232.1 | 50.6 | 41.5 | 23 |
+| 移动端 | 文体生活 | culture.html | 3/3 | 99 | 2.16 s | 1.28 s | 0.000 | 0.0 ms | 1.28 s | 191.3 | 86.3 | 39.7 | 41.5 | 18 |
+| 移动端 | 二次元 | anime.html | 3/3 | 100 | 1.28 s | 1.28 s | 0.000 | 0.0 ms | 1.28 s | 287.1 | 180.8 | 39.7 | 41.5 | 19 |
+| 移动端 | 旅行 | travel.html | 3/3 | 95 | 2.93 s | 1.35 s | 0.000 | 0.0 ms | 1.35 s | 415.5 | 314.7 | 38.3 | 48.5 | 18 |
+| 移动端 | 广州旅行手记 | guangzhou-travel.html | 3/3 | 96 | 2.78 s | 1.21 s | 0.000 | 0.0 ms | 1.21 s | 460.3 | 420.7 | 15.9 | 14.7 | 10 |
+| 移动端 | 日本旅行 | japan-travel.html | 3/3 | 100 | 1.51 s | 1.51 s | 0.003 | 26.0 ms | 1.51 s | 201.4 | 0.0 | 64.9 | 42.8 | 16 |
+| 桌面端 | 首页 | / | 3/3 | 95 | 1.53 s | 0.33 s | 0.000 | 0.0 ms | 0.44 s | 1766.1 | 1642.6 | 41.5 | 51.3 | 29 |
+| 桌面端 | 逛店榜单 | rank/ | 3/3 | 94 | 1.31 s | 1.09 s | 0.000 | 0.0 ms | 1.09 s | 962.4 | 153.1 | 586.6 | 132.1 | 51 |
+| 桌面端 | 商圈地图 | rank/guide/ | 3/3 | 96 | 1.21 s | 0.97 s | 0.001 | 16.0 ms | 0.97 s | 915.7 | 107.2 | 541.4 | 111.4 | 32 |
+| 桌面端 | 城市指南 | rank/cities/ | 3/3 | 100 | 0.34 s | 0.28 s | 0.000 | 0.0 ms | 0.28 s | 50.6 | 2.3 | 24.5 | 18.5 | 10 |
+| 桌面端 | 活动记录 | activities.html | 3/3 | 100 | 0.75 s | 0.33 s | 0.001 | 0.0 ms | 0.33 s | 523.1 | 269.5 | 50.6 | 41.5 | 26 |
+| 桌面端 | 文体生活 | culture.html | 3/3 | 100 | 0.52 s | 0.32 s | 0.000 | 0.0 ms | 0.32 s | 193.6 | 88.6 | 39.7 | 41.5 | 20 |
+| 桌面端 | 二次元 | anime.html | 3/3 | 100 | 0.52 s | 0.33 s | 0.000 | 0.0 ms | 0.34 s | 289.4 | 183.2 | 39.7 | 41.5 | 21 |
+| 桌面端 | 旅行 | travel.html | 3/3 | 100 | 0.50 s | 0.33 s | 0.000 | 0.0 ms | 0.36 s | 345.8 | 245.0 | 38.3 | 48.5 | 21 |
+| 桌面端 | 广州旅行手记 | guangzhou-travel.html | 3/3 | 100 | 0.48 s | 0.28 s | 0.000 | 0.0 ms | 0.28 s | 245.7 | 206.1 | 15.9 | 14.7 | 10 |
+| 桌面端 | 日本旅行 | japan-travel.html | 3/3 | 100 | 0.54 s | 0.37 s | 0.002 | 0.0 ms | 0.37 s | 203.7 | 2.3 | 64.9 | 42.8 | 18 |
+
+20 个页面和设备组合中，4 个移动端组合触发目标警告，桌面端全部达到六项初始目标。移动榜单及地图的 FCP 分别为 5.58 秒和 5.11 秒，Lighthouse 均报告渲染阻塞请求；两页的 JS 首次传输分别约 587 KiB 和 541 KiB。榜单的 LCP 对应“南京路百联”封面，地图的 LCP 元素是标题“从全国，到一座城”。两页应优先缩短首屏渲染链，榜单还可验证让封面更早被浏览器发现的收益。
+
+移动旅行入口和广州手记的 LCP 分别为 2.93 秒与 2.78 秒，对应“大佛寺”与“从祠堂到夜街”的图片。桌面首页图片传输约 1.60 MiB，占首次总传输约 93%。可根据报告中的实际图片 URL 和尺寸调整首屏图片交付，保留日本旅行原字节图片的既有规则。
+
+旧基线使用了不同的代码及联网策略，当前数据不能用于量化此前改动的提速幅度。
+
+## 历史基线（修改前）
 
 2026-11-27 对提交 `407b8ac` 重新构建的 `_site/` 实测。环境为 Windows、无头 Chrome 139、Lighthouse CI 0.16.0 和 Lighthouse 13.6.0。预览使用项目的 Pages 子路径与本地 HTTP 服务，含 Lighthouse 默认模拟节流。本地服务的响应和线上 Pages 的压缩、CDN、缓存及第三方服务可用性存在差异。榜单构建未注入部署用的百度地图配置。与后续数据比较时建议使用相同浏览器和运行环境。
 

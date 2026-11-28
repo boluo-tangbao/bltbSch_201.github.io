@@ -1,0 +1,33 @@
+name: Record Lighthouse history
+
+on:
+  workflow_call:
+    inputs:
+      snapshot:
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/lighthouse
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.snapshot }}
+          path: ${{ runner.temp }}/lighthouse-snapshot
+      - name: Append the performance snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/lighthouse/history.mjs record "$RUNNER_TEMP/lighthouse-snapshot/snapshot.json"
