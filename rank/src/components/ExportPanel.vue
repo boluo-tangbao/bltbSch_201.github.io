@@ -7,6 +7,7 @@ import type { ExportProgress } from '../utils/exportTask'
 import updateData from '../data/updates.json'
 import { publicUpdates } from '../utils/model'
 import { previewUrl } from '../utils/assets'
+import '../styles/export.css'
 import '../export-poster.css'
 import { theme } from '../utils/theme'
 const props = defineProps<{ site: Site; places: Place[]; allPlaces: Place[]; scope: string; updatedAt: string | null; currentLabel?: string }>()

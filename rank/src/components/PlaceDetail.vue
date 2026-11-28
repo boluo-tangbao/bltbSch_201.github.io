@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '../styles/detail.css'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Place } from '../types'
 import { tierLabel } from '../utils/model'

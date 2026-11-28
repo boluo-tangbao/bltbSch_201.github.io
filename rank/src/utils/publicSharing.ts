@@ -1,5 +1,5 @@
-import type { Place, ShopDirectory } from '../types/index.ts'
-import { resolveTripStops, tripEntryKey, type TripEntry } from './tripPlan.ts'
+import type { Place } from '../types/index.ts'
+import { resolveTripStops, tripEntryKey, type TripEntry, type TripPlace, type TripDirectory } from './tripPlan.ts'
 import { shopCalendarDate } from './shopDirectory.ts'
 
 export function placePublicUrl(rankUrl: string, id: string) {
@@ -14,13 +14,13 @@ export function placeShareText(place: Place, author: string, url: string, checke
 
 // Rebuild every item from the site's current public catalog. Never serialize the
 // supplied entry object: it may also contain personal names, addresses or notes.
-export function publicRouteEntries(entries: readonly TripEntry[], places: Place[], directories: Record<string, ShopDirectory>, today = shopCalendarDate()): TripEntry[] {
+export function publicRouteEntries(entries: readonly TripEntry[], places: TripPlace[], directories: Record<string, TripDirectory>, today = shopCalendarDate()): TripEntry[] {
   return resolveTripStops(entries.filter(entry => !entry.custom), places, directories, today)
     .map(stop => ({ placeId: stop.placeId, ...(stop.shopName ? { shopName: stop.shopName } : {}) }))
     .filter((entry, i, all) => all.findIndex(other => tripEntryKey(other) === tripEntryKey(entry)) === i)
 }
 
-export function publicRouteUrl(rankUrl: string, entries: readonly TripEntry[], places: Place[], directories: Record<string, ShopDirectory>, date = shopCalendarDate()) {
+export function publicRouteUrl(rankUrl: string, entries: readonly TripEntry[], places: TripPlace[], directories: Record<string, TripDirectory>, date = shopCalendarDate()) {
   // Compact tuples are a format boundary, not a copy of the private itinerary.
   const stops = publicRouteEntries(entries, places, directories, date)
   if (!stops.length) throw new Error('还没有可分享的公开地点。')

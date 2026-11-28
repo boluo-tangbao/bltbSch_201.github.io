@@ -1,0 +1,23 @@
+
+@media (min-width: 801px) {
+  .guide-page { max-width: 1560px; }
+}
+.guide-view-switch { display: flex; gap: 8px; margin: 14px 7px 16px 0; }
+.guide-view-switch button { border: 1.5px solid var(--manga-ink); border-radius: 4px; padding: 9px 18px; background: var(--manga-paper); color: var(--manga-ink); font: inherit; font-size: 13px; font-weight: 800; }
+.guide-view-switch button[aria-pressed=true] { background: var(--manga-ink); color: #fffaf1; box-shadow: 3px 3px 0 var(--manga-pink); }
+.guide-map-panel .atlas-map { margin-top: 0; margin-bottom: 24px; }
+
+@media (max-width: 800px) {
+  .guide-map-view .place-directory, .guide-map-view .selected-detail.is-awaiting-place { display: none; }
+}
+
+@media (max-width: 580px) {
+  .guide-view-switch { margin-top: 12px; margin-bottom: 14px; }
+  .guide-view-switch button { flex: 1; padding: 8px 10px; font-size: 12px; }
+}
+.mobile-detail-browse { display: none; }
+@media (max-width: 800px) {
+  .guide-has-detail .mobile-detail-browse { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 12px; padding: 8px 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-accent); font: inherit; cursor: pointer; }
+  .mobile-detail-browse:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
+  .guide-has-detail:not(.guide-browse-open) .guide-browser, .guide-has-detail:not(.guide-browse-open) .place-directory { display: none; }
+}

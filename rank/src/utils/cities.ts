@@ -1,12 +1,14 @@
 import type { Place } from '../types/index.ts'
 
+type NavigationPlace = Pick<Place, 'name' | 'city' | 'location'>
+
 export function cityColor(city: string, colors: Record<string, string> = {}) { return colors[city] || '#788477' }
-export function hasCoordinates(place: Place): place is Place & { location: Exclude<Place['location'], string | null | undefined> } {
+export function hasCoordinates(place: NavigationPlace): place is NavigationPlace & { location: Exclude<Place['location'], string | null | undefined> } {
   return !!place.location && typeof place.location === 'object' && Number.isFinite(place.location.lat) && Number.isFinite(place.location.lng)
 }
-export function placeAddress(place: Place) { return typeof place.location === 'string' ? place.location : place.location?.address || '' }
+export function placeAddress(place: NavigationPlace) { return typeof place.location === 'string' ? place.location : place.location?.address || '' }
 
-export function navigationUrl(place: Place, openApp = false) {
+export function navigationUrl(place: NavigationPlace, openApp = false) {
   const address = placeAddress(place); if (!address) return null
   if (hasCoordinates(place)) {
     const params = new URLSearchParams({ position: `${place.location.lng},${place.location.lat}`, name: `${place.city} · ${place.name}`, coordinate: 'wgs84', callnative: openApp ? '1' : '0', src: 'tangbao-shop-ranking' })
@@ -14,12 +16,12 @@ export function navigationUrl(place: Place, openApp = false) {
   }
   return `https://uri.amap.com/search?${new URLSearchParams({ keyword: address, callnative: openApp ? '1' : '0', src: 'tangbao-shop-ranking' })}`
 }
-export function baiduMapUrl(place: Place) {
+export function baiduMapUrl(place: NavigationPlace) {
   const address = placeAddress(place); if (!address) return null
   if (hasCoordinates(place)) return `https://api.map.baidu.com/marker?${new URLSearchParams({ location: `${place.location.lat},${place.location.lng}`, title: place.name, content: address, output: 'html', coord_type: 'wgs84', src: 'webapp.tangbao.shopranking' })}`
   return `https://api.map.baidu.com/geocoder?${new URLSearchParams({ address, output: 'html', src: 'webapp.tangbao.shopranking' })}`
 }
-export function googleMapsUrl(place: Place) {
+export function googleMapsUrl(place: NavigationPlace) {
   const address = placeAddress(place); if (!address) return null
   const destination = hasCoordinates(place) ? `${place.location.lat},${place.location.lng}` : address
   return `https://www.google.com/maps/dir/?${new URLSearchParams({ api: '1', destination })}`
