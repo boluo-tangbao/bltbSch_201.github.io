@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs'
 import type { ShopDirectory } from '../../src/types'
 import { placeDetailHash } from '../../src/utils/search'
 
+test.beforeEach(async ({ page }) => {
+  await page.addLocatorHandler(page.getByRole('button', { name: '知道了，继续看介绍', exact: true }), async button => { await button.click() })
+})
+
 const base = 'http://127.0.0.1:4173/bltbSch_201.github.io/rank/'
 const placeId = 'guangzhou-shop-003'
 const directories: Record<string, ShopDirectory> = JSON.parse(readFileSync('src/data/shop-directories.json', 'utf8'))

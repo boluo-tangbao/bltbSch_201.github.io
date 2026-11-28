@@ -38,6 +38,7 @@ const rankingOpen = ref(false), documentUrl = ref('')
 const plannerOpen=ref(false)
 const loadJourney = () => import('./TripJourney.vue')
 function openPlanner(){plannerOpen.value=true;dialog.value?.showModal()}
+defineExpose({ openPlanner })
 function finishSelecting(){plan.setSelecting(false);if(plan.entries.value.length)openPlanner()}
 function addCurrentPlace() { if (props.currentPlace) plan.toggle({ placeId: props.currentPlace.id }) }
 function release() { if (documentUrl.value) URL.revokeObjectURL(documentUrl.value); documentUrl.value = '' }

@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test'
 import { mkdirSync, readFileSync } from 'node:fs'
+import { openTripEntry } from './browse-tools'
+
+test.beforeEach(async ({ page }) => {
+  await page.addLocatorHandler(page.getByRole('button', { name: '知道了，继续看介绍', exact: true }), async button => { await button.click() })
+})
 
 const fixture = 'http://127.0.0.1:4174/bltbSch_201.github.io/rank/'
 const production = 'http://127.0.0.1:4173/bltbSch_201.github.io/rank/'
@@ -8,9 +13,10 @@ mkdirSync('test-results/evidence', { recursive: true })
 for (const width of [390, 1440]) {
   test(`temporary trip selections survive navigation, reorder and export only selected stops at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 950 })
-    await page.clock.install({ time: new Date('2026-10-29T04:00:00Z') })
+    await page.clock.setFixedTime(new Date('2026-10-29T04:00:00Z'))
     await page.goto(fixture)
     await expect(page.getByRole('button', { name: /加入想逛清单/ })).toHaveCount(0)
+    await openTripEntry(page)
     await page.locator('.trip-plan-entry').getByRole('button', { name: '开始选店', exact: true }).click()
     await page.locator('#place-card-demo-0').getByRole('button', { name: /加入想逛清单/ }).click()
     const photoBounds = await page.locator('#place-card-demo-0 .card-link').boundingBox()
@@ -72,10 +78,11 @@ for (const width of [390, 1440]) {
 
 test('the actual shop list supplies addresses and floors to the temporary plan', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
-  await page.clock.install({ time: new Date('2026-10-29T04:00:00Z') })
+  await page.clock.setFixedTime(new Date('2026-10-29T04:00:00Z'))
   await page.goto(production + 'guide/#/place/guangzhou-shop-003')
   await expect(page.locator('.detail-heading').getByRole('button', { name: /加入想逛清单/ })).toBeVisible()
   await expect(page.locator('.shop-row .trip-plan-add')).toHaveCount(0)
+  await openTripEntry(page)
   await page.locator('.trip-plan-entry').getByRole('button', { name: '开始选店', exact: true }).click()
   await page.locator('.detail-heading').getByRole('button', { name: /加入想逛清单/ }).click()
   const firstShop = page.locator('.shop-directory-regular .shop-row').first()
@@ -84,5 +91,6 @@ test('the actual shop list supplies addresses and floors to the temporary plan',
   await page.getByRole('button', { name: '查看清单', exact: true }).click()
   await expect(page.locator('.journey-stops > li')).toHaveCount(1)
   await expect(page.locator('.trip-plan-dialog')).toContainText(name)
-  await page.locator('.trip-plan-dialog').screenshot({ path: 'test-results/evidence/trip-plan-preview.png' })
+  await page.getByRole('button', { name: '关闭想逛清单', exact: true }).click()
+  await expect(page.locator('.trip-plan-dialog')).not.toBeVisible()
 })

@@ -1,0 +1,20 @@
+/* style: preserve the original cascade order. */
+.export-dialog{max-width:520px;width:calc(100% - 32px);border:1px solid #d9ded0;border-radius:14px;padding:28px;color:#35402d;background:#fbfcf8;max-height:85vh;overflow:auto}.export-dialog::backdrop{background:#1f291e66;backdrop-filter:blur(4px)}.export-dialog h2{font-size:22px}.export-dialog .dialog-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.export-dialog p{font-size:13px;color:#7d8871}.export-dialog fieldset{border:0;padding:0;margin:22px 0}.export-dialog legend{font-size:12px;margin-bottom:10px;font-weight:650}.export-dialog label{display:flex;align-items:center;gap:10px;padding:10px;background:#f0f3e9;border-radius:6px;margin:6px 0;font-size:13px}.export-dialog input{accent-color:#526547}.export-dialog .export-status{margin-top:15px;white-space:pre-wrap}.download-list{list-style:none;padding:0}.download-list li{margin-top:10px}.download-list a{display:block;border:1px solid #d5ddc9;border-radius:6px;padding:9px 14px;font-size:13px;color:#466333}.download-list img{width:100%;margin-top:6px;border:1px solid #d5ddc9}.export-error{color:#b14631!important}
+@media(max-width:580px){.export-dialog{padding:22px}}
+
+/* v2: preserve the original cascade order. */
+.full-download{margin-top:15px}.export-dialog .download-list img{height:auto}
+
+/* manga-theme: preserve the original cascade order. */
+
+.export-dialog input { accent-color: #bb4961; }
+.export-dialog {
+  border: 2px solid var(--manga-ink);
+  border-radius: 3px;
+  background: var(--manga-paper);
+  box-shadow: 7px 7px 0 var(--manga-pink);
+  color: var(--manga-ink);
+}
+.export-dialog::backdrop { background: #292932b3; }
+.export-dialog label { border: 1px solid #e2c0c8; border-radius: 3px; background: #fff2f3; }
+.export-dialog p { color: #6c5f69; }
