@@ -1,23 +1,23 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import SiteHeader from './components/SiteHeader.vue'
-import TripPlanner from './components/TripPlanner.vue'
-import placeData from './data/places.json'
-import directories from './data/shop-directories.json'
-import type { PlacesByCity, ShopDirectory } from './types'
-import { flattenPlaces, filterPlaces } from './utils/model'
+import DeferredFeature from './components/DeferredFeature.vue'
+import catalog from 'virtual:route-catalog'
 import { publicRouteEntries, readPublicRoute } from './utils/publicSharing'
 import { resolveTripStops, tripEntryKey, tripStopUrl } from './utils/tripPlan'
 import { useTripPlan } from './utils/useTripPlan'
 import { useShopToday } from './utils/shopToday'
-const places = filterPlaces(flattenPlaces(placeData as PlacesByCity)), plan = useTripPlan(), today = useShopToday()
+const { places, directories } = catalog
+const plannerOpen = ref(false)
+const loadPlanner = () => import('./components/RoutePlanner.vue')
+const plan = useTripPlan(), today = useShopToday()
 const hash = ref(location.hash), message = ref('')
 const readHash = () => { hash.value = location.hash; message.value = '' }
 onMounted(() => window.addEventListener('hashchange', readHash))
 onBeforeUnmount(() => window.removeEventListener('hashchange', readHash))
 const route = computed(() => readPublicRoute(hash.value))
-const entries = computed(() => publicRouteEntries(route.value?.entries || [], places, directories as Record<string, ShopDirectory>, today.value))
-const stops = computed(() => resolveTripStops(entries.value, places, directories as Record<string, ShopDirectory>, today.value))
+const entries = computed(() => publicRouteEntries(route.value?.entries || [], places, directories, today.value))
+const stops = computed(() => resolveTripStops(entries.value, places, directories, today.value))
 const missing = computed(() => entries.value.filter(entry => !plan.contains(entry)))
 const guideUrl = new URL(`${import.meta.env.BASE_URL}guide/`, location.origin).href
 const boardUrl = import.meta.env.BASE_URL
@@ -44,9 +44,10 @@ function add() {
       <p class="route-note">打开链接只预览；点击加入后才合并到你的想逛清单。此链接不包含对方的行程名称、自填内容、出行设置或地图轨迹。</p>
     </template>
     <p v-else role="status">路线链接不完整或无法读取，请让朋友重新复制公开路线链接。</p>
+    <button v-if="!plannerOpen" type="button" class="button" @click="plannerOpen = true">管理想逛清单</button>
+    <DeferredFeature v-if="plannerOpen" inline :loader="loadPlanner" title="想逛清单" />
     <a :href="boardUrl">返回逛店榜单 ↗</a>
   </main>
-  <TripPlanner :places="places" />
 </template>
 
 <style scoped>

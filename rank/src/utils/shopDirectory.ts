@@ -1,10 +1,15 @@
 import type { DirectoryShop, ShopSource } from '../types/index.ts'
 
+export type ShopStatusFacts = Pick<DirectoryShop, 'status' | 'limited' | 'operatingConfirmation' | 'evidenceLabel'> & {
+  accounts?: readonly unknown[]
+  inactive?: Pick<NonNullable<DirectoryShop['inactive']>, 'reason'>
+}
+
 export function shopCalendarDate(now = new Date()) {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
 }
 
-export function limitedPhase(shop: DirectoryShop, today = shopCalendarDate()): 'upcoming' | 'ongoing' | 'ended' | 'unknown' | undefined {
+export function limitedPhase(shop: ShopStatusFacts, today = shopCalendarDate()): 'upcoming' | 'ongoing' | 'ended' | 'unknown' | undefined {
   if (!shop.limited) return undefined
   const { startsOn, endsOn } = shop.limited
   if (endsOn && endsOn < today) return 'ended'
@@ -28,12 +33,12 @@ export function mergeShopSources(shop: Pick<DirectoryShop, 'sources' | 'kindSour
   return [...merged.values()]
 }
 
-export function shopDisplayStatus(shop: DirectoryShop, today = shopCalendarDate()): 'open' | 'evidence' | 'closed' {
+export function shopDisplayStatus(shop: ShopStatusFacts, today = shopCalendarDate()): 'open' | 'evidence' | 'closed' {
   if (shop.status === 'closed' || limitedPhase(shop, today) === 'ended') return 'closed'
   return shop.operatingConfirmation || shop.accounts?.length ? 'open' : 'evidence'
 }
 
-export function shopStatusLabel(shop: DirectoryShop, today = shopCalendarDate()): string {
+export function shopStatusLabel(shop: ShopStatusFacts, today = shopCalendarDate()): string {
   if (limitedPhase(shop, today) === 'ended') return '已结束'
   const status = shopDisplayStatus(shop, today)
   if (status === 'closed') {

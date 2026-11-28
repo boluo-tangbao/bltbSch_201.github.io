@@ -12,7 +12,7 @@ for (const item of ['src', 'index.html', 'guide', 'qa']) cpSync(resolve(root, it
 const mascotSource = resolve(target, 'src/data/mascots.ts')
 writeFileSync(mascotSource, readFileSync(mascotSource, 'utf8').replace('../../../docs/', '../../../../docs/'))
 const sharedStyles = resolve(target, 'src/design-system.css')
-writeFileSync(sharedStyles, readFileSync(sharedStyles, 'utf8').replace('../../assets/css/', '../../../assets/css/'))
+writeFileSync(sharedStyles, readFileSync(sharedStyles, 'utf8').replaceAll('../../assets/css/', '../../../assets/css/'))
 mkdirSync(resolve(target, 'public/images/places'), { recursive: true })
 cpSync(resolve(root, 'public/favicon.svg'), resolve(target, 'public/favicon.svg'))
 mkdirSync(resolve(target, 'public/brand'), { recursive: true })

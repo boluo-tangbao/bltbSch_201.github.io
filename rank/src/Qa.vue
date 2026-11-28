@@ -6,25 +6,38 @@ import VisitCounter from './components/VisitCounter.vue'
 import SiteHeader from './components/SiteHeader.vue'
 import MascotMoments from './components/MascotMoments.vue'
 import CopyButton from './components/CopyButton.vue'
-import placeData from './data/places.json'
-import directoryData from './data/shop-directories.json'
-import type { PlacesByCity, ShopDirectory } from './types'
-import { flattenPlaces } from './utils/model'
 import { placeDetailHash } from './utils/search'
-import { resolveShopFeedback, shopFeedbackBody, shopFeedbackTypes } from './utils/shopFeedback'
-import type { ShopFeedbackType } from './utils/shopFeedback'
+import { shopFeedbackBody, shopFeedbackTypes } from './utils/shopFeedback'
+import type { ShopFeedbackType, ShopFeedbackContext } from './utils/shopFeedback'
 import { bilibiliProfileUrl, github, feedbackUrl, issueUrl, readableDate, suggestionUrl } from './utils/community'
 type Suggestion = { number: number; title: string; state: string; created_at: string; user: { login: string } | null; pull_request?: unknown }
-const feedbackContext = resolveShopFeedback(location.search, flattenPlaces(placeData as PlacesByCity), directoryData as Record<string, ShopDirectory>)
-const sourcePage = feedbackContext ? new URL(`${import.meta.env.BASE_URL}guide/${placeDetailHash(feedbackContext.placeId, feedbackContext.shopName)}`, location.origin).href : ''
+const feedbackContext = ref<ShopFeedbackContext>()
+const feedbackParams = new URLSearchParams(location.search)
+const feedbackPending = ref(!!feedbackParams.get('place') && !!feedbackParams.get('shop'))
+const feedbackError = ref('')
+async function loadFeedbackContext() {
+  feedbackPending.value = true
+  feedbackError.value = ''
+  try {
+    const { loadShopFeedback } = await import('./utils/loadShopFeedback')
+    feedbackContext.value = loadShopFeedback(location.search)
+    if (feedbackContext.value) {
+      category.value = '内容纠错'
+      if (!title.value) title.value = feedbackTitle(feedbackType.value)
+    }
+  } catch { feedbackError.value = '店铺信息暂时无法加载，请重试。' }
+  finally { feedbackPending.value = false }
+}
+function retryFeedback() { location.reload() }
+const sourcePage = computed(() => feedbackContext.value ? new URL(`${import.meta.env.BASE_URL}guide/${placeDetailHash(feedbackContext.value.placeId, feedbackContext.value.shopName)}`, location.origin).href : '')
 const feedbackType = ref<ShopFeedbackType>('营业状态')
-const feedbackTitle = (type: ShopFeedbackType) => `${type}：${feedbackContext?.shopName ?? ''}`.slice(0, 70)
-const main = ref<HTMLElement>(), category = ref(feedbackContext ? '内容纠错' : '功能建议'), title = ref(feedbackContext ? feedbackTitle(feedbackType.value) : ''), body = ref(''), opened = ref(false)
-const feedbackPrefix = computed(() => feedbackContext ? shopFeedbackBody(feedbackContext, feedbackType.value, sourcePage) : '')
+const feedbackTitle = (type: ShopFeedbackType) => `${type}：${feedbackContext.value?.shopName ?? ''}`.slice(0, 70)
+const main = ref<HTMLElement>(), category = ref('功能建议'), title = ref(''), body = ref(''), opened = ref(false)
+const feedbackPrefix = computed(() => feedbackContext.value ? shopFeedbackBody(feedbackContext.value, feedbackType.value, sourcePage.value) : '')
 const bodyLimit = computed(() => Math.max(0, 600 - feedbackPrefix.value.length))
 const submissionBody = computed(() => feedbackPrefix.value + body.value.trim())
 const copyText = computed(() => `${title.value}\n\n${submissionBody.value}`)
-const canSubmit = computed(() => !!title.value.trim() && !!body.value.trim() && submissionBody.value.length <= 600)
+const canSubmit = computed(() => !feedbackPending.value && !feedbackError.value && !!title.value.trim() && !!body.value.trim() && submissionBody.value.length <= 600)
 watch(feedbackType, (value, previous) => { if (title.value === feedbackTitle(previous)) title.value = feedbackTitle(value) })
 const suggestions = ref<Suggestion[]>([]), loading = ref(false), error = ref(''), page = ref(0), hasMore = ref(false)
 async function load(reset = false) {
@@ -43,7 +56,7 @@ function submit() {
   window.open(suggestionUrl(category.value, title.value, submissionBody.value), '_blank', 'noopener,noreferrer')
   opened.value = true
 }
-onMounted(() => load(true))
+onMounted(() => { void load(true); if (feedbackPending.value) void loadFeedbackContext() })
 </script>
 <template>
   <a href="#qa-main" class="skip-link" @click.prevent="main?.focus()">跳到正文</a>
@@ -60,11 +73,13 @@ onMounted(() => load(true))
           <a :href="sourcePage">查看所在地点与店单 →</a>
           <p class="community-hint">店名、所在地点、当前记录位置与页面链接会自动带入反馈，请补充变化情况及来源。</p>
         </div>
+        <p v-if="feedbackPending" role="status">正在读取店铺信息…</p>
+        <p v-if="feedbackError" role="alert">{{ feedbackError }} <button type="button" class="text-button" @click="retryFeedback">刷新重试</button></p>
         <form class="suggestion-form" @submit.prevent="submit">
-          <label v-if="!feedbackContext">建议类型<select v-model="category"><option>功能建议</option><option>推荐店铺</option><option>内容纠错</option><option>使用问题</option><option>其他想法</option></select></label>
+          <label v-if="!feedbackContext && !feedbackPending && !feedbackError">建议类型<select v-model="category"><option>功能建议</option><option>推荐店铺</option><option>内容纠错</option><option>使用问题</option><option>其他想法</option></select></label>
           <label v-if="feedbackContext">变化类型<select v-model="feedbackType"><option v-for="type in shopFeedbackTypes" :key="type">{{ type }}</option></select></label>
-          <label>一句话说明<input v-model="title" required maxlength="70" placeholder="你希望新增什么，或哪里需要修改？" /></label>
-          <label>详细描述<textarea v-model="body" required :maxlength="bodyLimit" rows="7" :placeholder="feedbackContext ? '例如：已搬至三层。请附公告链接，或说明实地看到变化的日期。' : '推荐店铺可以写店名和城市；遇到问题可以描述设备、页面和操作步骤。'"></textarea></label>
+          <label>一句话说明<input :disabled="feedbackPending || !!feedbackError" v-model="title" required maxlength="70" placeholder="你希望新增什么，或哪里需要修改？" /></label>
+          <label>详细描述<textarea :disabled="feedbackPending || !!feedbackError" v-model="body" required :maxlength="bodyLimit" rows="7" :placeholder="feedbackContext ? '例如：已搬至三层。请附公告链接，或说明实地看到变化的日期。' : '推荐店铺可以写店名和城市；遇到问题可以描述设备、页面和操作步骤。'"></textarea></label>
           <span class="form-count">{{ submissionBody.length }} / 600<template v-if="feedbackContext">（含自动带入信息）</template></span>
           <p class="community-hint">下一步会打开 GitHub，登录后点击提交才会发布。内容公开，请勿填写个人隐私。</p>
           <button class="button dark" type="submit" :disabled="!canSubmit">前往 GitHub 提交 ↗</button>

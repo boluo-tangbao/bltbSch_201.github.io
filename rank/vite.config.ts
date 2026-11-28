@@ -4,16 +4,27 @@ import { fileURLToPath } from 'node:url'
 import { createReadStream, existsSync, readFileSync } from 'node:fs'
 import { extname, isAbsolute, relative, resolve } from 'node:path'
 import { directorySummary } from './scripts/directory-summary.mjs'
+import { routeCatalog } from './scripts/route-catalog.mjs'
 import { fillHomeCityLinks, fillHomeLatestEvent } from '../scripts/home-city-links.mjs'
 import { filterPlaces, flattenPlaces } from './src/utils/model.ts'
 import { boardViewKey, compactCardSizes, comfortableCardSizes, previewSources, storedFiltersKey, type Preview } from './src/utils/imageSources.ts'
 import type { PlacesByCity } from './src/types'
 
 const summaryId = '\0virtual:directory-summary'
+const routeCatalogId = '\0virtual:route-catalog'
 const directorySummaryPlugin: Plugin = {
   name: 'directory-summary',
-  resolveId(id: string) { if (id === 'virtual:directory-summary') return summaryId },
+  resolveId(id: string) {
+    if (id === 'virtual:directory-summary') return summaryId
+    if (id === 'virtual:route-catalog') return routeCatalogId
+  },
   load(id: string) {
+    if (id === routeCatalogId) {
+      const places = fileURLToPath(new URL('./src/data/places.json', import.meta.url))
+      const directories = fileURLToPath(new URL('./src/data/shop-directories.json', import.meta.url))
+      this.addWatchFile(places); this.addWatchFile(directories)
+      return `export default ${JSON.stringify(routeCatalog(JSON.parse(readFileSync(places, 'utf8')), JSON.parse(readFileSync(directories, 'utf8'))))}`
+    }
     if (id !== summaryId) return
     const file = fileURLToPath(new URL('./src/data/shop-directories.json', import.meta.url))
     this.addWatchFile(file)
