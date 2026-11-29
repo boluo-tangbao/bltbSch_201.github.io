@@ -1,5 +1,4 @@
-import { writeFile } from 'node:fs/promises'
-import { readJson } from './report.mjs'
+import { readFile, writeFile } from 'node:fs/promises'
 
 const branch = 'lighthouse-history'
 const file = 'history.json'
@@ -68,7 +67,8 @@ async function record(snapshot) {
 if (!GH_TOKEN || !GITHUB_API_URL || !GITHUB_REPOSITORY || !path) throw new Error('缺少历史文件路径或 GitHub API 上下文')
 if (command === 'read') await writeFile(path, JSON.stringify((await load()).data))
 else if (command === 'record') {
-  const message = await record(readJson(path))
+  const snapshot = JSON.parse(await readFile(path, 'utf8'))
+  const message = await record(snapshot)
   console.log(message)
   if (GITHUB_STEP_SUMMARY) await writeFile(GITHUB_STEP_SUMMARY, '## Lighthouse 历史\n\n' + message + '\n', { flag: 'a' })
 } else throw new Error('未识别的历史操作')
