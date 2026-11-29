@@ -43,6 +43,7 @@
 .detail-heading::before { width: 6px; background: var(--city-color); }
 .detail-kicker { color: #754655; }
 .guide-detail .detail-heading h1 { color: var(--manga-ink); text-shadow: 2px 2px 0 #f6c2c9; }
+:where(.guide-page) .guide-detail .detail-heading h1 { font-family: var(--ui-font-playful); letter-spacing: .015em; }
 .guide-detail .detail-summary { color: #594f58; }
 .detail-facts { border-top-color: #d5bfc5; color: #594e58; }
 .detail-facts small { color: #916a76; }

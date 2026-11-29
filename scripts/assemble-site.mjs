@@ -14,6 +14,7 @@ import { pageMetadata } from './page-metadata.mjs'
 import { fillHomeCityLinks, fillHomeLatestEvent } from './home-city-links.mjs'
 import { fillGuangzhouOverview, guangzhouDayCovers } from './guangzhou-overview.mjs'
 import { prepareCoverVariants } from './prepare-home-images.mjs'
+import { installSiteAnalytics } from './site-analytics.mjs'
 import './prepare-personal-snapshots.mjs'
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)))
 const out = resolve(root, '_site')
@@ -100,6 +101,7 @@ for (const [file, description] of Object.entries(descriptions)) {
  writeFileSync(target, pageMetadata(readFileSync(target, 'utf8'), { url, description, image }))
 }
 const discovery = generateDiscoveryPages({ siteRoot: out, rankBase, origin: process.env.SITE_ORIGIN || 'https://boluo-tangbao.github.io', groups: json('rank/src/data/places.json'), site: json('rank/src/data/site.json'), previews: json('rank/src/data/media-previews.json') })
+installSiteAnalytics(out, homeBase)
 console.log(`城市指南：${discovery.cities}座城、${discovery.places}处地点，已生成独立介绍、分享元信息和 sitemap.xml。`)
 console.log('Pages 构建完成：主站与活动网页素材位于 _site/，榜单位于 _site/rank/；未复制活动原素材。')
 console.log(`发布包精简：排除 ${skippedFiles} 个已分离原件／未使用素材／系统文件，减少 ${(skippedBytes / 1024 ** 2).toFixed(2)} MiB；本地原件保持不变，output/ 设计稿不发布。`)

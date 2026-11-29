@@ -46,6 +46,10 @@ jobs:
   build:
     needs: rank-updates
     runs-on: ubuntu-latest
+    outputs:
+      base_path: ${{ steps.pages.outputs.base_path }}
+      commit_sha: ${{ needs.rank-updates.outputs.commit_sha }}
+      map_configured: ${{ steps.version.outputs.map_configured }}
     permissions:
       contents: read
       pages: read
@@ -80,6 +84,14 @@ jobs:
           key: activities-v1-${{ runner.os }}-${{ hashFiles('content/activities/**', 'scripts/prepare-activities.mjs') }}
           restore-keys: activities-v1-${{ runner.os }}-
       - run: node scripts/assemble-site.mjs
+      - name: Identify the deployed version for Lighthouse
+        id: version
+        env:
+          SITE_COMMIT: ${{ needs.rank-updates.outputs.commit_sha }}
+          MAP_CONFIGURED: ${{ secrets.BAIDU_MAP_AK != '' || secrets.BAIDU_MAP_PROXY_URL != '' }}
+        run: |
+          printf '{"commit":"%s"}\n' "$SITE_COMMIT" > _site/lighthouse-version.json
+          echo "map_configured=$MAP_CONFIGURED" >> "$GITHUB_OUTPUT"
       - name: Verify final published resources
         id: resources
         run: node scripts/verify-published-site.mjs
@@ -92,6 +104,11 @@ jobs:
         working-directory: rank
       - name: Verify main site and activities
         run: node scripts/verify-activities.mjs
+        env:
+          PLAYWRIGHT_CHANNEL: chromium
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}/
+      - name: Verify analytics isolation and payloads
+        run: node scripts/verify-analytics.mjs
         env:
           PLAYWRIGHT_CHANNEL: chromium
           SITE_BASE: ${{ steps.pages.outputs.base_path }}/
@@ -135,3 +152,56 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
+
+  lighthouse:
+    name: Lighthouse on the Pages build
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      snapshot: ${{ steps.audit.outputs.snapshot }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.build.outputs.commit_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions/lighthouse
+            scripts
+            assets/js
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: scripts/lighthouse/package-lock.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/lighthouse-pages
+      - name: Extract the existing Pages artifact
+        run: |
+          mkdir -p _site
+          tar -xf "$RUNNER_TEMP/lighthouse-pages/artifact.tar" -C _site
+      - uses: ./.github/actions/lighthouse
+        id: audit
+        with:
+          mode: local
+          record: 'true'
+        env:
+          SITE_BASE: ${{ needs.build.outputs.base_path }}/
+          LHCI_COMMIT_SHA: ${{ needs.build.outputs.commit_sha }}
+          LHCI_CHECK_BUILD: 'true'
+          LHCI_MAP_CONFIGURED: ${{ needs.build.outputs.map_configured }}
+      - name: Summarize audit setup failure
+        if: ${{ failure() && steps.audit.outcome == 'skipped' }}
+        run: echo '## Lighthouse CI — 测试环境准备失败，请检查前序步骤。' >> "$GITHUB_STEP_SUMMARY"
+
+  lighthouse-history:
+    needs: lighthouse
+    if: needs.lighthouse.outputs.snapshot != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/lighthouse-history.yml
+    with:
+      snapshot: ${{ needs.lighthouse.outputs.snapshot }}

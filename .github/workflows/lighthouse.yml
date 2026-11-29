@@ -1,13 +1,30 @@
 name: Lighthouse CI
 
-on: [push, pull_request, workflow_dispatch]
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Audit a build of the selected ref or the deployed Pages site
+        type: choice
+        options: [local, online]
+        default: local
+  schedule:
+    - cron: '17 18 * * 1'
 
 permissions:
   contents: read
   pages: read
 
+concurrency:
+  group: lighthouse-${{ github.event.pull_request.number || github.ref }}-${{ inputs.mode || (github.event_name == 'schedule' && 'online' || 'local') }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  audit:
+  local:
+    name: Lighthouse on candidate code
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'local')
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -19,12 +36,12 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: rank/package-lock.json
+          cache-dependency-path: |
+            rank/package-lock.json
+            scripts/lighthouse/package-lock.json
       - name: Configure Pages paths
         id: pages
         uses: actions/configure-pages@v6
-        with:
-          enablement: false
       - run: npm ci
         working-directory: rank
       - name: Build ranking
@@ -40,30 +57,55 @@ jobs:
           restore-keys: activities-v1-${{ runner.os }}-
       - name: Assemble Pages site
         run: node scripts/assemble-site.mjs
-      - name: Install Lighthouse CI
-        run: npm install --prefix "$RUNNER_TEMP/lhci" --no-audit --no-fund @lhci/cli@0.16.0
-      - name: Audit mobile and desktop
+      - uses: ./.github/actions/lighthouse
         id: audit
-        run: |
-          export CHROME_PATH="$(command -v google-chrome)"
-          test -x "$CHROME_PATH"
-          node scripts/lighthouse/run.mjs
+        with:
+          mode: local
         env:
           SITE_BASE: ${{ steps.pages.outputs.base_path }}/
-          LHCI_TOOLS_DIR: ${{ runner.temp }}/lhci
-      - name: Summarize setup failure
+          LHCI_PR_BASE: ${{ github.event.pull_request.base.sha }}
+      - name: Summarize audit setup failure
         if: ${{ failure() && steps.audit.outcome == 'skipped' }}
-        run: |
-          {
-            echo '## Lighthouse CI'
-            echo
-            echo '构建或测试环境准备失败。查看前序步骤日志。本次没有可判定的性能指标。'
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Save Lighthouse reports
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
+        run: echo '## Lighthouse CI — 构建或测试环境准备失败，请检查前序步骤。' >> "$GITHUB_STEP_SUMMARY"
+
+  online:
+    name: Lighthouse on live Pages
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'online')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      snapshot: ${{ steps.audit.outputs.snapshot }}
+    steps:
+      - uses: actions/checkout@v7
         with:
-          name: lighthouse-reports
-          path: test-results/lighthouse/
-          retention-days: 14
-          if-no-files-found: ignore
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions/lighthouse
+            scripts/lighthouse
+            assets/js
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: scripts/lighthouse/package-lock.json
+      - name: Read the deployed Pages URL
+        id: pages
+        uses: actions/configure-pages@v6
+      - uses: ./.github/actions/lighthouse
+        id: audit
+        with:
+          mode: online
+          url: ${{ steps.pages.outputs.base_url }}
+          record: ${{ github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch }}
+      - name: Summarize audit setup failure
+        if: ${{ failure() && steps.audit.outcome == 'skipped' }}
+        run: echo '## Lighthouse CI — 测试环境准备失败，请检查前序步骤。' >> "$GITHUB_STEP_SUMMARY"
+
+  online-history:
+    needs: online
+    if: needs.online.outputs.snapshot != '' && github.ref_name == github.event.repository.default_branch
+    permissions:
+      contents: write
+    uses: ./.github/workflows/lighthouse-history.yml
+    with:
+      snapshot: ${{ needs.online.outputs.snapshot }}
