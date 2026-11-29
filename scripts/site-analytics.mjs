@@ -1,6 +1,5 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve, relative } from 'node:path'
-import { analyticsBase, analyticsOrigin } from '../assets/js/analytics.js'
 
 // Legacy redirects and the pilgrimage demo have no independent public pageview.
 const excludedPages = new Set(['art.html', 'sports.html', 'pilgrimage.html', 'rank/route/index.html'])
@@ -18,8 +17,7 @@ function entries(siteRoot, homeBase) {
   return files.map(file => {
     const path = homeBase + file.replace(/(^|\/)index\.html$/, '$1').split('/').map(encodeURIComponent).join('/')
     const places = ['rank/index.html', 'rank/guide/index.html'].includes(file) ? placeIds.join(' ') : ''
-    const afterLoad = `if(location.origin===${JSON.stringify(analyticsOrigin)}&&location.pathname.startsWith(${JSON.stringify(analyticsBase)})){addEventListener('load',()=>{import(${JSON.stringify(homeBase + 'assets/js/analytics.js')}).catch(()=>{})},{once:true})}`
-    const tag = `<script data-site-analytics="${path}"${places ? ` data-analytics-places="${places}"` : ''}>${afterLoad}</script>`
+    const tag = `<script type="module" async src="${homeBase}assets/js/analytics.js" data-site-analytics="${path}"${places ? ` data-analytics-places="${places}"` : ''}></script>`
     const target = resolve(siteRoot, file)
     const html = readFileSync(target, 'utf8')
     return { file, target, html, tag, excluded: excludedPages.has(file) || optedOut.test(html) }
