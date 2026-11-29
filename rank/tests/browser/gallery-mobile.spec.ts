@@ -86,17 +86,22 @@ test('pinch zoom pans without navigation, stays within limits and resets for the
   await page.screenshot({ path: 'test-results/evidence/gallery-mobile-photo.png' })
 })
 
-test('only neighbouring display photos preload and originals remain opt-in', async ({ page }) => {
+test('gallery warms the next display photo after turning and leaves originals opt-in', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { effectiveType: '4g', saveData: false }, configurable: true }))
   const requests: string[] = []
   page.on('request', request => requests.push(request.url()))
   await page.goto(`${base}guide/#/place/${photos.id}`)
   const displays = photos.gallery.map((g: any) => mediaUrl(previews[g.src].display))
-  expect(requests.filter(url => displays.includes(url))).toEqual([])
+  const requestedDisplays = () => [...new Set(requests.filter(url => displays.includes(url)))].sort()
+  await expect(page.locator('.place-gallery-image-preview').first()).toBeVisible()
+  expect(requestedDisplays()).toEqual([])
   await page.locator('.place-gallery-image-preview').first().click()
-  const expected = [displays[0], displays[1], displays.at(-1)]
-  await expect.poll(() => [...new Set(requests.filter(url => displays.includes(url)))].sort()).toEqual(expected.sort())
-  expect(requests.some(url => photos.gallery.some((g: any) => url === mediaUrl(g.src)))).toBe(false)
+  await expect(page.locator('.full-image-original')).toHaveClass(/is-ready/)
+  expect(requestedDisplays()).toEqual([displays[0]])
   await expect(page.getByRole('link', { name: '打开原图' })).toHaveAttribute('href', originals[photos.gallery[0].src] || new URL(mediaUrl(photos.gallery[0].src)).pathname)
+  await page.getByRole('button', { name: '下一个素材' }).click()
+  await expect.poll(requestedDisplays).toEqual(displays.slice(0, 3).sort())
+  expect(requests.some(url => photos.gallery.some((g: any) => url === mediaUrl(g.src)))).toBe(false)
 })
 
 test('mobile controls fit at small widths and in landscape with at least 44px targets', async ({ page }) => {

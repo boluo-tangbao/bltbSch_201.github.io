@@ -10,7 +10,7 @@ export function previewServer(port=4180) {
  const server=createServer((req,res)=>{
   let pathname
   try{pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname)}catch{res.writeHead(400);res.end();return}
-  if(pathname==='/'){res.writeHead(302,{Location:base+'index.html'});res.end();return}
+  if(pathname==='/'&&base!=='/'){res.writeHead(302,{Location:base+'index.html'});res.end();return}
   if(!pathname.startsWith(base)){res.writeHead(404);res.end();return}
   let file=resolve(root,pathname.slice(base.length)||'index.html'),rel=relative(root,file)
   if(rel.startsWith('..')||isAbsolute(rel)||!existsSync(file)){res.writeHead(404);res.end();return}

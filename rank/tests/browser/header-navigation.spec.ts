@@ -58,7 +58,7 @@ test('compact navigation keeps the adaptive brand and two-line links in a single
       expect(box!.x + box!.width).toBeLessThanOrEqual(width)
       expect(await link.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
     }
-    const labels = [['图片', '榜单'], ['地图', '找店'], ['QA与', '建议']]
+    const labels = [['逛店', '榜单'], ['地图', '找店'], ['QA与', '建议']]
     for (const [i, lines] of labels.entries()) {
       const link = nav.getByRole('link', { name: names[i], exact: true })
       const upper = link.locator('.header-label').nth(0)

@@ -115,6 +115,7 @@ function openBoardPlace(event: MouseEvent) {
   history.replaceState({ ...history.state, [positionKey]: position }, '', boardUrl)
   history.pushState({ [returnKey]: target.id }, '', link.href)
   syncRoute()
+  window.dispatchEvent(new Event('site:analytics-navigation'))
 }
 function returnToBoard(event: MouseEvent) {
   if (!plainClick(event) || history.state?.[returnKey] !== currentPlace.value?.id) return

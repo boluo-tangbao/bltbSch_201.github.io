@@ -1,12 +1,9 @@
 import { defineConfig } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { visitNotices } from './src/utils/visitNotices'
-import { visitNoticeStorageKey } from './src/utils/visitNoticeSeen'
+import { analyticsLaunchOptions } from './tests/isolate-analytics'
+import { seenVisitNotices } from './tests/visit-notice-state'
 const siteBase = (process.env.SITE_BASE || '/bltbSch_201.github.io/').replace(/\/?$/, '/')
-const baseURL = `http://127.0.0.1:4190${siteBase}rank/`
-// Existing task flows represent returning visitors; dedicated notice tests start fresh.
-const directories = JSON.parse(readFileSync(new URL('./src/data/shop-directories.json', import.meta.url), 'utf8'))
-const reminderState = { cookies: [], origins: [{ origin: new URL(baseURL).origin, localStorage: Object.entries(directories).map(([id, directory]) => ({ name: visitNoticeStorageKey(id), value: JSON.stringify(visitNotices(directory as Parameters<typeof visitNotices>[0])) })) }] }
+const previewPort = process.env.PREVIEW_PORT || '4190'
+const baseURL = `http://127.0.0.1:${previewPort}${siteBase}rank/`
 export default defineConfig({
   // Three viewport projects run serially; allow slower CI runners to finish the suite.
   // Keep each test bounded to 45 seconds so stalled interactions still fail promptly.
@@ -16,7 +13,8 @@ export default defineConfig({
   reporter: [['list'], ['html', { outputFolder: '../test-results/acceptance/html', open: 'never' }], ['json', { outputFile: '../test-results/acceptance/browser.json' }]],
   use: {
     channel: process.env.PLAYWRIGHT_CHANNEL || (process.platform === 'win32' ? 'msedge' : undefined),
-    baseURL, headless: true, storageState: reminderState,
+    launchOptions: analyticsLaunchOptions,
+    baseURL, headless: true, storageState: seenVisitNotices(baseURL),
     screenshot: 'only-on-failure', trace: 'retain-on-failure', actionTimeout: 10000,
     serviceWorkers: 'block',
   },
@@ -27,7 +25,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'node ../scripts/preview-site.mjs',
-    env: { PREVIEW_PORT: '4190', SITE_BASE: siteBase },
-    url: `http://127.0.0.1:4190${siteBase}rank/`, reuseExistingServer: false, timeout: 15000,
+    env: { PREVIEW_PORT: previewPort, SITE_BASE: siteBase },
+    url: baseURL, reuseExistingServer: false, timeout: 15000,
   },
 })
