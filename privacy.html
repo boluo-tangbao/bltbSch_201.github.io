@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="site-analytics" content="off">
+  <title>隐私与访问统计 · 汤包的生活手记</title>
+  <link rel="stylesheet" href="assets/css/style.css?v=10">
+</head>
+<body>
+  <main class="detail-main">
+    <p><a href="./">← 返回个人主页</a></p>
+    <h1>隐私与访问统计</h1>
+    <p>本站使用 Umami Cloud 统计公开页面的访问量，用于了解各栏目使用情况和改进网站。</p>
+    <ul>
+      <li>本站只传送预先确定的公开页面路径及网站标识。网址参数、片段、页面标题、来源页和搜索词都不进入 Umami 记录。</li>
+      <li>Umami Cloud 接收请求时会收到访问所需的网络信息，例如 IP 地址和浏览器标头。本站未启用会话录像或访客身份识别。</li>
+      <li>本机行程、口令、加密密钥、私密地址和自填备注不会发送到 Umami。公开路线分享页同样不加载 Umami。</li>
+      <li>榜单部分页面展示的不蒜子累计次数由独立服务提供。</li>
+    </ul>
+    <h2>退出 Umami 统计</h2>
+    <p>设置只适用于当前浏览器，也可以通过浏览器可用的 Do Not Track 或 Global Privacy Control 偏好退出。</p>
+    <p><button type="button" id="disable-analytics">退出统计</button> <button type="button" id="enable-analytics">恢复统计</button></p>
+    <p id="analytics-status" role="status"></p>
+    <script>
+      const preference = 'umami.disabled'
+      const preferenceStatus = document.getElementById('analytics-status')
+      function updatePreference(disabled) {
+        try {
+          if (disabled === true) localStorage.setItem(preference, '1')
+          if (disabled === false) localStorage.removeItem(preference)
+          preferenceStatus.textContent = localStorage.getItem(preference) ? '此浏览器已退出 Umami 统计。' : '此浏览器未设置单独退出。'
+        } catch {
+          preferenceStatus.textContent = '浏览器禁止保存设置。可使用浏览器隐私偏好或内容拦截功能退出。'
+        }
+      }
+      document.getElementById('disable-analytics').onclick = () => updatePreference(true)
+      document.getElementById('enable-analytics').onclick = () => updatePreference(false)
+      updatePreference()
+    </script>
+  </main>
+</body>
+</html>

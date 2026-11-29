@@ -3,6 +3,7 @@ import { resolve, relative, dirname, extname, isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { publishedRankAssets } from '../rank/scripts/published-assets.mjs'
 import { shopSourceUrl } from '../rank/src/utils/shopSourceUrl.ts'
+import { verifySiteAnalytics } from './site-analytics.mjs'
 
 export function validatePublishedSite({ siteRoot, siteBase = '/bltbSch_201.github.io/', rankAssets = [], sourceUrls = [], originalLinks = {}, budget = 900 * 1024 ** 2 }) {
   siteRoot = resolve(siteRoot)
@@ -82,6 +83,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   let result
   try {
     const json = path => JSON.parse(readFileSync(resolve(root, path), 'utf8'))
+    const analytics = verifySiteAnalytics(resolve(root, '_site'), process.env.SITE_BASE || '/bltbSch_201.github.io/')
+    console.log(`Umami 发布配置通过：${analytics.tracked} 个公开页面，${analytics.excluded.length} 个免统计页面。`)
     const originalLinks = json('rank/src/data/original-links.json')
     result = validatePublishedSite({ siteRoot: resolve(root, '_site'), siteBase: process.env.SITE_BASE || '/bltbSch_201.github.io/', originalLinks,
       rankAssets: publishedRankAssets({ places: json('rank/src/data/places.json'), mediaPreviews: json('rank/src/data/media-previews.json'), portraitPreviews: json('rank/src/data/portrait-previews.json'), characters: json('rank/public/characters.json'), originalLinks }),

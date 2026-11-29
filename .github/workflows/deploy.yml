@@ -107,6 +107,11 @@ jobs:
         env:
           PLAYWRIGHT_CHANNEL: chromium
           SITE_BASE: ${{ steps.pages.outputs.base_path }}/
+      - name: Verify analytics isolation and payloads
+        run: node scripts/verify-analytics.mjs
+        env:
+          PLAYWRIGHT_CHANNEL: chromium
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}/
       - name: Verify ranking on desktop and mobile
         id: acceptance
         run: npm run test:acceptance
@@ -164,6 +169,7 @@ jobs:
           sparse-checkout: |
             .github/actions/lighthouse
             scripts
+            assets/js
       - uses: actions/setup-node@v7
         with:
           node-version: '24'

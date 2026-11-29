@@ -9,7 +9,7 @@
 | 手动运行 | Actions → **Lighthouse CI** → **Run workflow**。`local` 构建选定分支，`online` 审计当前部署。 | 对应运行的 **Summary** |
 | 每周一 18:17 UTC | 对 `configure-pages` 返回的 HTTPS 基址运行线上审计。 | **Lighthouse CI** → **Lighthouse on live Pages** |
 
-工作流沿用实际 Pages 子路径、榜单构建和站点组装。主分支复用已打包文件，避免二次构建。线上审计包含 Pages 的 CDN、响应压缩及第三方请求。本地模式用同一预览服务器，通过 Chrome 的解析规则屏蔽外部域名并禁用代理，减少外部域名带来的波动。候选构建使用公开站点资源，百度地图部署配置由正式构建注入。
+工作流沿用实际 Pages 子路径、榜单构建和站点组装。主分支复用已打包文件，避免二次构建。线上审计包含 Pages 的 CDN、响应压缩及第三方请求，其中 Umami SDK 保持加载和执行，收集请求由 Lighthouse 拦截。本地模式用同一预览服务器，通过 Chrome 的解析规则屏蔽外部域名并禁用代理，减少外部域名带来的波动。候选构建使用公开站点资源，百度地图部署配置由正式构建注入。 [Umami 性能对比与隔离说明](analytics.md)
 
 每个页面分别以 Lighthouse 的移动默认配置和桌面节流配置冷加载三次。每项指标与每类资源独立取中位数，LCP 元素、资源 URL 和诊断选用 LCP 居中的那次运行。报告中的 `site-lcp-resource` 从 Lighthouse 追踪提取对应图片 URL，文字 LCP 的资源栏可以为空。`diagnostics.json` 还记录三次独立测量、主要请求以及线上外部请求的状态和传输量。
 

@@ -69,10 +69,18 @@ try{
   assert.deepEqual(listingRequests.filter(url=>url.includes('/media/')),[]);
   await listing.locator('[data-view="records"]').click();
   await expect(listing.locator('#j-grid .j-card')).toHaveCount(Math.min(5,data.records.length));
-  await expect.poll(()=>listingRequests.filter(url=>url.includes('/media/'))).toEqual([base+firstRecordCover]);
+  const covers=listing.locator('#j-grid .j-cover');
+  await expect(covers.first()).toHaveAttribute('fetchpriority','high');
+  await expect(covers.nth(1)).toHaveAttribute('fetchpriority','low');
+  await expect.poll(()=>listingRequests.filter(url=>url.includes('/media/'))).toEqual(expect.arrayContaining([base+firstRecordCover,base+data.records[1].cover]));
+  const nearCovers=await covers.evaluateAll(images=>images.filter(img=>{
+    const frame=img.parentElement.getBoundingClientRect();
+    return frame.top<=innerHeight+120&&frame.bottom>=-120;
+  }).map(img=>new URL(img.dataset.src,location.href).href));
+  assert.ok(listingRequests.filter(url=>url.includes('/media/')).every(url=>nearCovers.includes(url)));
   assert.equal(listingRequests.some(url=>url.endsWith('/japan-boundary.geojson')),false);
   releaseCover();
-  await expect(listing.locator('#j-grid .j-cover').nth(1)).toHaveAttribute('src',/\/media\//);
+  await expect.poll(()=>covers.nth(1).evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
   await listing.locator('[data-view="map"]').click();
   await listing.locator('.jm-marker').first().waitFor();
   assert.equal(listingRequests.filter(url=>url.endsWith('/japan-boundary.geojson')).length,1);

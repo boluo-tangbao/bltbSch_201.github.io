@@ -26,7 +26,7 @@ function add() {
   if (merged.length > 120) { message.value = '加入后超过120项，请先整理当前清单。'; return }
   plan.replace(merged.filter((entry, index, all) => all.findIndex(other => tripEntryKey(other) === tripEntryKey(entry)) === index))
   plan.setSelecting(false)
-  message.value = '已加入你的想逛清单，原有选择保留。可从底部查看、调整或保存。'
+  message.value = '已加入你的想逛清单，原有选择保留。可在本页管理想逛清单。'
 }
 </script>
 
@@ -44,9 +44,11 @@ function add() {
       <p class="route-note">打开链接只预览；点击加入后才合并到你的想逛清单。此链接不包含对方的行程名称、自填内容、出行设置或地图轨迹。</p>
     </template>
     <p v-else role="status">路线链接不完整或无法读取，请让朋友重新复制公开路线链接。</p>
-    <button v-if="!plannerOpen" type="button" class="button" @click="plannerOpen = true">管理想逛清单</button>
+    <div class="public-route-actions">
+      <button v-if="!plannerOpen" type="button" class="button" @click="plannerOpen = true">管理想逛清单</button>
+      <a :href="boardUrl">返回逛店榜单 ↗</a>
+    </div>
     <DeferredFeature v-if="plannerOpen" inline :loader="loadPlanner" title="想逛清单" />
-    <a :href="boardUrl">返回逛店榜单 ↗</a>
   </main>
 </template>
 
@@ -58,4 +60,5 @@ p { margin: 12px 0; font-size: 14px; line-height: 1.8; }
 li { margin: 16px 0; padding: 16px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card); background: var(--ui-surface); }
 li p { margin: 4px 0; } a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ui-accent); text-decoration: underline; }
 .route-note { color: var(--ui-muted); font-size: 12px; }
+.public-route-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 </style>

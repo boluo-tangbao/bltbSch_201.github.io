@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+import { umamiCollectorUrl } from '../../assets/js/analytics.js'
 
 export const pages = [
   { name: '首页', path: '' },
@@ -120,8 +121,11 @@ export function lighthouseConfig(urls, mode = 'local') {
     onlyCategories: ['performance'],
     locale: 'en-US',
     configPath: fileURLToPath(new URL('./lighthouse-settings.mjs', import.meta.url)),
-    ...(mode === 'local' && {
+    ...(mode === 'local' ? {
       chromeFlags: '--no-proxy-server --host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"',
+    } : {
+      // Keep the production tracker in the audit, but discard real collection.
+      blockedUrlPatterns: [umamiCollectorUrl + '*'],
     }),
   }
   return {
