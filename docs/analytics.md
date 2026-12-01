@@ -2,7 +2,7 @@
 
 ## 接入与页面范围
 
-在 `rank/` 运行 `npm run build` 生成 Vue 的 Vite 多页面产物。在仓库根目录运行 `node scripts/assemble-site.mjs`，将它与根目录静态页一同复制到 `_site/`，生成城市与地点介绍，然后统一在最终 HTML 加入一个轻量入口。入口按实际发布文件计算公开路径，读取对应详情页的已发布商圈 ID。页面 `load` 后才下载统计模块与 Umami SDK。GitHub Actions 构建验收会检查每页的配置和入口数量。GitHub Pages 继续按原流程部署。
+在 `rank/` 运行 `npm run build` 生成 Vue 的 Vite 多页面产物。在仓库根目录运行 `node scripts/assemble-site.mjs`，将它与根目录静态页一同复制到 `_site/`，生成城市与地点介绍，然后统一在最终 HTML 加入一个异步模块脚本。入口按实际发布文件计算公开路径，读取对应详情页的已发布商圈 ID。模块可在图片等资源仍加载时检查统计条件并启动 Umami SDK。GitHub Actions 构建验收会检查每页的配置和入口数量，并验证延迟图片不会阻塞首条上报。
 
 不蒜子继续向读者展示榜单累计访问次数。Umami 为站长提供按页访问量，两者各自使用服务的计数口径。
 
@@ -25,7 +25,7 @@
 
 ## 数据范围
 
-正式 SDK 在页面 `load` 后异步加载，自动追踪已关闭。站点手动提交首个 Pageview 和已确认的公开视图切换，SDK 的 `before-send` 对每次发送重建请求体。当前仅允许 `website`、`hostname` 和公开 `url`。路径来自构建产物和公开地点白名单，去掉所有查询参数和原始 hash。拒绝身份识别、性能和错误遥测等其他类型。没有上报页面标题、浏览器来源页、语言、屏幕尺寸或业务存储。SDK 下载不发 Referer，收集请求的跨站 Referer 最多包含站点源地址。服务仍可从网络请求获得 IP 和浏览器标头等连接信息。 [Umami Tracker 配置](https://docs.umami.is/docs/tracker-configuration) · [指标定义](https://docs.umami.is/docs/metric-definitions)
+正式 SDK 在生产网址、公开路径和隐私偏好检查通过后异步加载，自动追踪已关闭。站点手动提交首个 Pageview 和已确认的公开视图切换，SDK 的 `before-send` 对每次发送重建请求体。当前仅允许 `website`、`hostname` 和公开 `url`。路径来自构建产物和公开地点白名单，去掉所有查询参数和原始 hash。拒绝身份识别、性能和错误遥测等其他类型。没有上报页面标题、浏览器来源页、语言、屏幕尺寸或业务存储。SDK 下载不发 Referer，收集请求的跨站 Referer 最多包含站点源地址。服务仍可从网络请求获得 IP 和浏览器标头等连接信息。 [Umami Tracker 配置](https://docs.umami.is/docs/tracker-configuration) · [指标定义](https://docs.umami.is/docs/metric-definitions)
 
 本机行程功能是榜单和地图上的独立交互。统计入口不读取行程状态、表单、密码、坐标、备注和加密存档，退出设置只检查 `umami.disabled`。公开旅行手记按静态页面记录，路线分享页完全免统计。SDK 属于页面第三方脚本的运行时信任边界，相关保护见 [行程隐私与本机保存](trip-privacy.md)。
 

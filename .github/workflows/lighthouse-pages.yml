@@ -1,0 +1,91 @@
+name: Lighthouse after Pages deployment
+
+on:
+  workflow_run:
+    workflows: [Deploy personal site and ranking to Pages]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Lighthouse on the Pages build
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      snapshot: ${{ steps.audit.outputs.snapshot }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions/lighthouse
+            scripts
+            assets/js
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: scripts/lighthouse/package-lock.json
+      - name: Download metadata from the successful deployment
+        uses: actions/download-artifact@v8
+        with:
+          name: lighthouse-build-${{ github.event.workflow_run.run_attempt }}
+          path: ${{ runner.temp }}/lighthouse-build
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Read Pages build metadata
+        id: build
+        run: |
+          mapfile -t build < "$RUNNER_TEMP/lighthouse-build/lighthouse-build.txt"
+          if [[ ${#build[@]} != 4 || ! ${build[0]} =~ ^[1-9][0-9]*$ || ! ${build[1]} =~ ^[a-f0-9]{40}$ || ! ${build[2]} =~ ^/([[:alnum:]_.%~-]+/)*$ || ! ${build[3]} =~ ^(true|false)$ ]]; then
+            echo '::error::Pages build metadata is invalid.'
+            exit 1
+          fi
+          printf 'artifact_id=%s\ncommit=%s\nbase=%s\nmap_configured=%s\n' "${build[@]}" >> "$GITHUB_OUTPUT"
+      - name: Download the artifact deployed to Pages
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ steps.build.outputs.artifact_id }}
+          path: ${{ runner.temp }}/lighthouse-pages
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Extract the existing Pages artifact
+        run: |
+          mkdir -p _site
+          tar -xf "$RUNNER_TEMP/lighthouse-pages/artifact.tar" -C _site
+      - uses: ./.github/actions/lighthouse
+        id: audit
+        with:
+          mode: local
+          record: 'true'
+        env:
+          SITE_BASE: ${{ steps.build.outputs.base }}
+          LHCI_COMMIT_SHA: ${{ steps.build.outputs.commit }}
+          LHCI_DEPLOY_RUN_ID: ${{ github.event.workflow_run.id }}
+          LHCI_DEPLOY_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          LHCI_WORKFLOW_COMMIT: ${{ github.event.workflow_run.head_sha }}
+          LHCI_CHECK_BUILD: 'true'
+          LHCI_MAP_CONFIGURED: ${{ steps.build.outputs.map_configured }}
+      - name: Summarize audit setup failure
+        if: ${{ failure() && steps.audit.outcome == 'skipped' }}
+        run: echo '## Lighthouse CI — 测试环境准备失败，请检查前序步骤。' >> "$GITHUB_STEP_SUMMARY"
+
+  history:
+    needs: audit
+    if: needs.audit.outputs.snapshot != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/lighthouse-history.yml
+    with:
+      snapshot: ${{ needs.audit.outputs.snapshot }}
