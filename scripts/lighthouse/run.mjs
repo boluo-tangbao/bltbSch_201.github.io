@@ -18,8 +18,10 @@ const output = process.env.LHCI_OUTPUT_DIR ? resolve(process.env.LHCI_OUTPUT_DIR
 if (process.env.LHCI_OUTPUT_DIR) await mkdir(output, { recursive: true })
 const startedAt = new Date().toISOString()
 const metadata = {
-  mode, startedAt, runId: process.env.GITHUB_RUN_ID ?? startedAt,
-  runAttempt: Number(process.env.GITHUB_RUN_ATTEMPT ?? 1), workflowCommit: process.env.GITHUB_SHA,
+  mode, startedAt,
+  runId: process.env.LHCI_DEPLOY_RUN_ID ?? process.env.GITHUB_RUN_ID ?? startedAt,
+  runAttempt: Number(process.env.LHCI_DEPLOY_RUN_ATTEMPT ?? process.env.GITHUB_RUN_ATTEMPT ?? 1),
+  workflowCommit: process.env.LHCI_WORKFLOW_COMMIT ?? process.env.GITHUB_SHA,
   runner: (process.env.ImageOS ?? process.platform) + '-' + process.arch,
   chrome: process.env.LHCI_BROWSER_VERSION || 'Chrome（版本见原始报告）',
   network: mode === 'local' ? 'loopback-only-v1' : 'public-network-v1',
