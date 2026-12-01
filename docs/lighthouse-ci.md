@@ -5,11 +5,13 @@
 | 触发 | 测试内容 | 报告位置 |
 | --- | --- | --- |
 | 向 `main` 发起或更新 Pull Request | 构建 PR 合并候选提交，组装 `_site/` 后审计。 | PR 的 **Checks** → **Lighthouse CI** |
-| 推送 `main` | 独立作业下载发布流程刚生成的 `github-pages` 产物，核对实际构建 SHA 后审计。部署和审计从同一个 `build` 作业并行继续。 | **Deploy personal site and ranking to Pages** → **Lighthouse on the Pages build** |
+| 推送 `main` | 部署成功后启动独立工作流，按原运行的产物 ID 取得实际发布包，核对构建 SHA 后审计。 | **Lighthouse after Pages deployment** → **Lighthouse on the Pages build** |
 | 手动运行 | Actions → **Lighthouse CI** → **Run workflow**。`local` 构建选定分支，`online` 审计当前部署。 | 对应运行的 **Summary** |
 | 每周一 18:17 UTC | 对 `configure-pages` 返回的 HTTPS 基址运行线上审计。 | **Lighthouse CI** → **Lighthouse on live Pages** |
 
 工作流沿用实际 Pages 子路径、榜单构建和站点组装。主分支复用已打包文件，避免二次构建。线上审计包含 Pages 的 CDN、响应压缩及第三方请求，其中 Umami SDK 保持加载和执行，收集请求由 Lighthouse 拦截。本地模式用同一预览服务器，通过 Chrome 的解析规则屏蔽外部域名并禁用代理，减少外部域名带来的波动。候选构建使用公开站点资源，百度地图部署配置由正式构建注入。 [Umami 性能对比与隔离说明](analytics.md)
+
+发布工作流在榜单构建前恢复按素材及编码配置保存的预览缓存。素材内容变化时生成新的预览，发布包沿用当前素材清单。1440／390／320px 的发布前验收使用两个 Playwright worker。Lighthouse 所需的产物 ID、构建 SHA、Pages 基址和地图配置标志单独存入 Actions 附件。
 
 每个页面分别以 Lighthouse 的移动默认配置和桌面节流配置冷加载三次。每项指标与每类资源独立取中位数，LCP 元素、资源 URL 和诊断选用 LCP 居中的那次运行。报告中的 `site-lcp-resource` 从 Lighthouse 追踪提取对应图片 URL，文字 LCP 的资源栏可以为空。`diagnostics.json` 还记录三次独立测量、主要请求以及线上外部请求的状态和传输量。
 

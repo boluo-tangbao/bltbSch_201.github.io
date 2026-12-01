@@ -23,6 +23,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /rank/scripts/generate-rank-updates.mjs
+            /rank/src/data/places.json
+            /rank/src/data/updates.json
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -50,6 +55,7 @@ jobs:
       base_path: ${{ steps.pages.outputs.base_path }}
       commit_sha: ${{ needs.rank-updates.outputs.commit_sha }}
       map_configured: ${{ steps.version.outputs.map_configured }}
+      pages_artifact_id: ${{ steps.pages-artifact.outputs.artifact_id }}
     permissions:
       contents: read
       pages: read
@@ -70,6 +76,24 @@ jobs:
         working-directory: rank
       - run: npm test
         working-directory: rank
+      - name: Identify ranking media inputs
+        id: rank-media
+        env:
+          ENCODER_HASH: ${{ hashFiles('rank/scripts/prepare-media.mjs', 'scripts/video-copies.mjs', 'rank/package-lock.json') }}
+          MEDIA_DATA_HASH: ${{ hashFiles('rank/src/data/places.json', 'rank/src/data/mascots.ts') }}
+        run: |
+          scope="rank-previews-v1-$RUNNER_OS-$RUNNER_ARCH-$ENCODER_HASH"
+          images=$(git rev-parse HEAD:rank/public/images)
+          echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          echo "key=$scope-$images-$MEDIA_DATA_HASH" >> "$GITHUB_OUTPUT"
+      - name: Restore generated ranking media cache
+        id: rank-media-cache
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: rank/public/images/previews
+          key: ${{ steps.rank-media.outputs.key }}
+          restore-keys: ${{ steps.rank-media.outputs.scope }}-
       - name: Validate, typecheck, and build ranking
         run: npm run build
         working-directory: rank
@@ -77,6 +101,13 @@ jobs:
           SITE_BASE: ${{ steps.pages.outputs.base_path }}/rank/
           VITE_BAIDU_MAP_AK: ${{ secrets.BAIDU_MAP_AK }}
           VITE_BAIDU_MAP_PROXY_URL: ${{ secrets.BAIDU_MAP_PROXY_URL }}
+      - name: Save generated ranking media cache
+        if: steps.rank-media-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: rank/public/images/previews
+          key: ${{ steps.rank-media.outputs.key }}
       - name: Restore generated activity media cache
         uses: actions/cache@v4
         with:
@@ -114,7 +145,7 @@ jobs:
           SITE_BASE: ${{ steps.pages.outputs.base_path }}/
       - name: Verify ranking on desktop and mobile
         id: acceptance
-        run: npm run test:acceptance
+        run: npm run test:acceptance -- --workers=2
         working-directory: rank
         env:
           SITE_BASE: ${{ steps.pages.outputs.base_path }}/
@@ -137,6 +168,7 @@ jobs:
       - name: Free disposable build copies and check archive space
         run: node scripts/prepare-pages-upload.mjs --apply
       - uses: actions/upload-pages-artifact@v5
+        id: pages-artifact
         with:
           path: _site
   deploy:
@@ -152,56 +184,21 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
-
-  lighthouse:
-    name: Lighthouse on the Pages build
-    if: github.event_name == 'push'
-    needs: build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    outputs:
-      snapshot: ${{ steps.audit.outputs.snapshot }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.build.outputs.commit_sha }}
-          persist-credentials: false
-          sparse-checkout: |
-            .github/actions/lighthouse
-            scripts
-            assets/js
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: scripts/lighthouse/package-lock.json
-      - uses: actions/download-artifact@v8
-        with:
-          name: github-pages
-          path: ${{ runner.temp }}/lighthouse-pages
-      - name: Extract the existing Pages artifact
-        run: |
-          mkdir -p _site
-          tar -xf "$RUNNER_TEMP/lighthouse-pages/artifact.tar" -C _site
-      - uses: ./.github/actions/lighthouse
-        id: audit
-        with:
-          mode: local
-          record: 'true'
+      - name: Describe the deployed artifact for Lighthouse
+        if: github.event_name == 'push'
         env:
+          PAGES_ARTIFACT_ID: ${{ needs.build.outputs.pages_artifact_id }}
+          SITE_COMMIT: ${{ needs.build.outputs.commit_sha }}
           SITE_BASE: ${{ needs.build.outputs.base_path }}/
-          LHCI_COMMIT_SHA: ${{ needs.build.outputs.commit_sha }}
-          LHCI_CHECK_BUILD: 'true'
-          LHCI_MAP_CONFIGURED: ${{ needs.build.outputs.map_configured }}
-      - name: Summarize audit setup failure
-        if: ${{ failure() && steps.audit.outcome == 'skipped' }}
-        run: echo '## Lighthouse CI — 测试环境准备失败，请检查前序步骤。' >> "$GITHUB_STEP_SUMMARY"
-
-  lighthouse-history:
-    needs: lighthouse
-    if: needs.lighthouse.outputs.snapshot != ''
-    permissions:
-      contents: write
-    uses: ./.github/workflows/lighthouse-history.yml
-    with:
-      snapshot: ${{ needs.lighthouse.outputs.snapshot }}
+          MAP_CONFIGURED: ${{ needs.build.outputs.map_configured }}
+        run: |
+          printf '%s\n' "$PAGES_ARTIFACT_ID" "$SITE_COMMIT" "$SITE_BASE" "$MAP_CONFIGURED" > "$RUNNER_TEMP/lighthouse-build.txt"
+      - name: Upload Lighthouse build metadata
+        if: github.event_name == 'push'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-build-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lighthouse-build.txt
+          if-no-files-found: error
+          retention-days: 1

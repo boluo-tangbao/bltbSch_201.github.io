@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { flattenPlaces } from '../../src/utils/model'
 import { placeDetailHash } from '../../src/utils/search'
 
-test('Night panels cover comparison, atlas, directory, detail and dialogs', async ({ page, baseURL }) => {
+test('Night panels cover comparison, atlas, directory, detail and dialogs', async ({ page, baseURL }, info) => {
   const base = baseURL!
   expect(new URL(base).hostname).toBe('127.0.0.1')
   const places = flattenPlaces(JSON.parse(readFileSync('src/data/places.json', 'utf8'))).filter(p => p.published)
@@ -76,7 +76,7 @@ test('Night panels cover comparison, atlas, directory, detail and dialogs', asyn
   await noLightPanels()
   await page.mouse.move(0, 0)
   await expect(page.locator('.sc-panel')).toBeHidden()
-  await page.locator('.detail-heading').screenshot({ path: 'test-results/evidence/night-detail.png' })
+  await page.locator('.detail-heading').screenshot({ path: `test-results/evidence/night-detail-${info.project.name}.png` })
   await page.getByRole('button', { name: '分享地点', exact: true }).click()
   await expect(page.locator('.public-share-dialog')).toBeVisible()
   await noLightPanels()

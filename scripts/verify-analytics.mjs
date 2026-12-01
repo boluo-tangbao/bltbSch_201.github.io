@@ -10,6 +10,7 @@ const { chromium, expect } = require('@playwright/test')
 const hostname = new URL(analyticsOrigin).hostname
 const site = analyticsOrigin + analyticsBase
 const marker = 'private-test-value_937'
+const slowImageUrl = site + 'analytics-test-pending.png'
 const trackerFile = process.env.UMAMI_TRACKER_FILE
 const tracker = trackerFile ? readFileSync(trackerFile, 'utf8') : `
   const script = document.currentScript;
@@ -44,6 +45,7 @@ const server = await previewServer(0)
 const local = `http://127.0.0.1:${server.address().port}`
 const context = await browser.newContext({ serviceWorkers: 'block' })
 const pageviews = [], collectionHeaders = [], sdkRequests = []
+const { promise: slowImage, resolve: releaseSlowImage } = Promise.withResolvers()
 let abortTracker = false
 try {
   await context.route('**/*', async route => {
@@ -58,11 +60,19 @@ try {
       collectionHeaders.push(await request.allHeaders())
       return route.fulfill({ json: {}, headers: { 'Access-Control-Allow-Origin': '*' } })
     }
+    if (url.href === slowImageUrl) {
+      await slowImage
+      return route.fulfill({ status: 204 })
+    }
     if (url.origin === local) return route.continue()
     if ([analyticsOrigin, 'https://preview.example'].includes(url.origin)) {
       const path = url.pathname.replace(/^\/preview\//, analyticsBase)
       if (!path.startsWith(analyticsBase)) return route.abort()
       const response = await route.fetch({ url: local + previewBase + path.slice(analyticsBase.length) + url.search })
+      if (url.origin === analyticsOrigin && path === analyticsBase + 'index.html' && url.searchParams.get('utm_source') === marker) {
+        const html = await response.text()
+        return route.fulfill({ response, body: html.replace('</body>', `<img src="${slowImageUrl}" alt=""></body>`) })
+      }
       return route.fulfill({ response })
     }
     return route.abort()
@@ -72,10 +82,16 @@ try {
     type: 'event', payload: { website: umamiWebsiteId, hostname, url: analyticsBase + path },
   })))
 
-  await page.goto(site + 'index.html?utm_source=' + marker + '#' + marker, {
-    referer: site + 'private/' + marker + '?key=' + marker,
-  })
-  await assertViews([''])
+  try {
+    await page.goto(site + 'index.html?utm_source=' + marker + '#' + marker, {
+      referer: site + 'private/' + marker + '?key=' + marker,
+      waitUntil: 'domcontentloaded',
+    })
+    await assertViews([''])
+    assert.notEqual(await page.evaluate(() => document.readyState), 'complete')
+  } finally {
+    releaseSlowImage()
+  }
   await expect(page.locator(`script[src="${umamiScriptUrl}"]`)).toHaveCount(1)
   await page.goto(site + 'activities.html')
   await expect(page.locator('.event-card').first()).toBeVisible()
