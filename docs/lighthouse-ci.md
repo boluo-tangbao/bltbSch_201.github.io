@@ -9,7 +9,7 @@
 | 手动运行 | Actions → **Lighthouse CI** → **Run workflow**。`local` 构建选定分支，`online` 审计当前部署。 | 对应运行的 **Summary** |
 | 每周一 18:17 UTC | 对 `configure-pages` 返回的 HTTPS 基址运行线上审计。 | **Lighthouse CI** → **Lighthouse on live Pages** |
 
-工作流沿用实际 Pages 子路径、榜单构建和站点组装。主分支复用已打包文件，避免二次构建。线上审计包含 Pages 的 CDN、响应压缩及第三方请求，其中 Umami SDK 保持加载和执行，收集请求由 Lighthouse 拦截。本地模式用同一预览服务器，通过 Chrome 的解析规则屏蔽外部域名并禁用代理，减少外部域名带来的波动。候选构建使用公开站点资源，百度地图部署配置由正式构建注入。 [Umami 性能对比与隔离说明](analytics.md)
+工作流沿用实际 Pages 子路径、榜单构建和站点组装。主分支复用已打包文件，避免二次构建。线上审计包含 Pages 的 CDN、响应压缩及第三方请求，其中 Umami SDK 保持加载和执行，收集请求由 Lighthouse 拦截。本地模式用同一预览服务器，通过 Chrome 的解析规则屏蔽外部域名并禁用代理，减少外部域名带来的波动。候选构建使用公开站点资源，百度地图部署配置由正式构建注入。 [Umami 性能对比与隔离说明](community.md)
 
 发布工作流在榜单构建前恢复按素材及编码配置保存的预览缓存。素材内容变化时生成新的预览，发布包沿用当前素材清单。1440／390／320px 的发布前验收使用两个 Playwright worker。Lighthouse 所需的产物 ID、构建 SHA、Pages 基址和地图配置标志单独存入 Actions 附件。
 

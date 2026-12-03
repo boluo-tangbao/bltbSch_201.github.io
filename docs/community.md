@@ -1,20 +1,88 @@
 # 访问统计、QA 与留言
 
+不蒜子向读者展示旧累计，Umami 为站长提供按页访问量。Rank 页脚接续首页打开和显示近期站点访客的流程见 [Rank 访问统计交接](rank-visit-handoff.md)。
+
 ## 已接入的位置
 
 - 图片总榜与页底留言：`/bltbSch_201.github.io/rank/`，留言锚点 `#guestbook`。
 - QA 与建议：`/bltbSch_201.github.io/rank/qa/`。与原有 `guide/` 一样是独立 HTML 入口，可直接访问和刷新。
-- 三个页面的页脚都显示累计访问次数。
+- 榜单、地图、QA 与全部更新页的页脚显示访问累计。
 
-## 访问统计
+## 不蒜子访问统计
 
-使用 [不蒜子官方服务](https://busuanzi.ibruce.info/)，无需额外账号或自建后端。使用 `site_pv`，不是独立访客数。每个完整页面打开/刷新请求一次；页面内筛选、导出、切换店铺不会再次计数。按用户最新要求不做 IP 或浏览器去重。
+旧页脚使用不蒜子同域名累计。迁移后接续榜单首页读数，完整打开或刷新记一次。详见 [Rank 访问统计交接](rank-visit-handoff.md)。
 
-这是服务按域名聚合的访问次数。目前仅榜单、地图和 QA 引入统计，原个人站未引入。如果未来在同一域名其他页面引入同一服务，数字会合并，不是按 `/rank/` 独立命名空间。初始数字包含接口上线验证的访问，不修改、伪造或重置服务数据。
+本地验收只使用本地 Pages 产物或模拟正式响应，拦截统计收集请求且禁用 Service Worker。
 
-仅 `boluo-tangbao.github.io` 正式域名加载服务，localhost 预览和普通浏览器测试不会污染计数。改域名时应同步修改 `src/components/VisitCounter.vue` 的域名条件。12 秒超时或请求失败显示“访问统计暂不可用”，不把失败当成 0；不自动重试计数请求以免多计。第三方不可用或被浏览器拦截时可能漏计，不能当作精确人数或审计数据。
+## Umami Cloud 访问统计
 
-2026-11-02自动验收隔离：发布前验收仅打开本地 `_site` 副本，不访问线上站点；核心浏览器验收在整个浏览器上下文拦截不蒜子请求并禁用 Service Worker，主站／活动验收也单独拦截计数请求。发现任何统计请求尝试或统计脚本标签即判验收失败，拦截发生在请求发出之前。新增回归检查覆盖榜单、地图、QA、更新页的进入／刷新与地点切换。正式域名计数逻辑的旧测试使用模拟脚本返回测试数字，不请求真实计数接口，不修改服务端累计数。
+### 接入与页面范围
+
+在 `rank/` 运行 `npm run build` 生成 Vue 的 Vite 多页面产物。在仓库根目录运行 `node scripts/assemble-site.mjs`，将它与根目录静态页一同复制到 `_site/`，生成城市与地点介绍，然后统一在最终 HTML 加入一个异步模块脚本。入口按实际发布文件计算公开路径，读取对应详情页的已发布商圈 ID。模块可在图片等资源仍加载时检查统计条件并启动 Umami SDK。GitHub Actions 构建验收会检查每页的配置和入口数量，并验证延迟图片不会阻塞首条上报。
+
+| 页面 | Pageview |
+| --- | --- |
+| 首页、文体、二次元、活动、旅行及各独立手记 | 每次打开页面记录其公开路径 |
+| 榜单、地图、问答、更新、城市指南、城市与地点介绍 | 每次打开页面记录其公开路径 |
+| Vue 榜单／地图内打开已发布商圈 | 记录对应 `rank/places/<id>/` 路径。返回列表时记录列表路径，重复的路由信号合并为一次 |
+| 查询、筛选、滚动锚点和同一地点的搜索定位 | 沿用当前 Pageview |
+| 路线分享页、隐私说明页、巡礼演示及旧重定向入口 | 不加载 SDK。重定向后的正式目标页按自身规则记录 |
+
+目前最终产物有 49 个公开追踪页和 5 个免统计页。新增正式静态页应进入现有 Pages 组装流程并包含完整的 `<head>`。新增 Vite 页面先登记入口，新增生成页继续由组装脚本输出。三类页面均自动接入。对于私密、测试或仅执行跳转的页面，在 `<head>` 声明 `<meta name="site-analytics" content="off">`。新增需要计数的页内视图时，应明确它的公开路径，并核查初次进入、返回和重复信号。
+
+### 隔离与退出
+
+- SDK 只在 `https://boluo-tangbao.github.io/bltbSch_201.github.io/` 的匹配公开路径加载。localhost、Vite 开发、其他域名和同域其他路径的预览均不加载第三方 SDK。将来改正式域名或 Pages 基址时，需同步修改 [analytics.js](../assets/js/analytics.js)、Pages 设置及 Umami 网站配置。
+- 两套 Playwright 配置都拦截 Umami 收集域名的浏览器网络解析，适用于直接打开线上页面以及测试自行新建的浏览器上下文。专门的验收使用本地 Pages 产物模拟生产网址，并拦截、检查和应答收集请求。
+- 现有本地 Lighthouse CI 使用隔离网络的本机预览。线上 Lighthouse 保留对真实 SDK 的下载和执行，仅拦截 `gateway.umami.is/api/send` 收集端点。
+- 在站点首页页脚打开「隐私与访问统计」，点击「退出统计」。也可在正式站点同源控制台执行 `localStorage.setItem('umami.disabled', '1')`。需要恢复时点击「恢复统计」，或执行 `localStorage.removeItem('umami.disabled')` 并刷新。按浏览器配置文件分别设置，同源下的 Umami 页面共享此设置。支持浏览器提供的 Do Not Track 和 Global Privacy Control。设置从后续访问或发送生效，已记录的访问不受影响。 [Umami 排除自己的访问](https://docs.umami.is/docs/exclude-my-own-visits)
+
+### 数据范围
+
+正式 SDK 在生产网址、公开路径和隐私偏好检查通过后异步加载，自动追踪已关闭。站点手动提交首个 Pageview 和已确认的公开视图切换，SDK 的 `before-send` 对每次发送重建请求体。当前仅允许 `website`、`hostname` 和公开 `url`。路径来自构建产物和公开地点白名单，去掉所有查询参数和原始 hash。拒绝身份识别、性能和错误遥测等其他类型。没有上报页面标题、浏览器来源页、语言、屏幕尺寸或业务存储。SDK 下载不发 Referer，收集请求的跨站 Referer 最多包含站点源地址。服务仍可从网络请求获得 IP 和浏览器标头等连接信息。 [Umami Tracker 配置](https://docs.umami.is/docs/tracker-configuration) · [指标定义](https://docs.umami.is/docs/metric-definitions)
+
+本机行程功能是榜单和地图上的独立交互。统计入口不读取行程状态、表单、密码、坐标、备注和加密存档，退出设置只检查 `umami.disabled`。公开旅行手记按静态页面记录，路线分享页完全免统计。SDK 属于页面第三方脚本的运行时信任边界，相关保护见 [本机保存与隐私](trip-planner.md#本机保存与隐私)。
+
+此阶段舍弃 UTM 和广告点击参数，后台不会得到基于它们的渠道归因。若后续需要渠道统计，可先定义固定的来源枚举，按允许的键和值映射。所有自由文本、完整来源页与其余 URL 参数继续排除。
+
+### 业务事件服务
+
+Vue／TypeScript 可从 `rank/src/utils/analytics.ts` 导入服务。静态页在有入口时可使用 `window.siteAnalytics?.track(...)`。`isEnabled()` 表示当前允许发送且 SDK 已加载。SDK 不可用、被拦截或尚未加载时，调用直接返回，无需等待或重试。
+
+```ts
+import { analytics } from './utils/analytics'
+
+// 未来在事件白名单登记后，由对应业务交互调用。
+analytics.track('city_selected', { city: 'shanghai' })
+const available = analytics.isEnabled()
+```
+
+业务事件白名单为空。待发布的 `rank_home_open` 由排行首页文档的统计入口提交一次，只带固定事件名和公开路径。扩展时先在 [事件字典](governance/METRICS.md) 登记，再在 [analytics.js](../assets/js/analytics.js) 配置有限字段值。事件字段仅使用公开 ID 或离散枚举，行程和反馈只使用操作类型。
+
+### 性能对比
+
+在同一台 Windows 主机上交替测试接入前和接入后的 Pages 产物。每个页面两轮各做三次移动端冷加载，表中给出六次中位数。使用 Lighthouse 13.6.0 和 Edge 137，以本机 HTTPS 模拟正式域名，文本使用 gzip，真实 Cloud SDK 在浏览器中执行，收集的 CORS 预检和 POST 在本机应答。两组使用相同节流和 1.5 秒静默窗口。SDK 响应与收集响应分别设定 120 ms 和 80 ms 延迟。实际 Cloud 网络延迟仍随地区和网络运营商变化。
+
+| 页面 | Performance | FCP / SI（ms） | LCP（ms） | TBT（ms） | CLS | 请求数 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 首页 | 100 → 100 | 1359 → 1360 | 1359 → 1360 | 10 → 1 | 0.009 → 0.009 | 25 → 32 |
+| 逛店榜单 | 76 → 79.5 | 3156 → 3167 | 4243 → 3902 | 103 → 190 | <0.001 → <0.001 | 47 → 51 |
+| 商圈地图 | 87 → 85.5 | 3150 → 3011 | 3150 → 3033 | 21 → 25 | <0.001 → <0.001 | 32 → 36 |
+| 日本旅行 | 99 → 99 | 1514 → 1503 | 1725 → 1604 | 45 → 33 | 0.003 → 0.003 | 17 → 21 |
+
+每个冷启动新增站内统计模块、SDK、CORS 预检与 Pageview POST 四个请求。这四项在 Lighthouse 中记录的响应传输合计约 6.9 KiB。首页的部分接入后样本还捕获了原有的三张个人切片预览图，首页总传输中位数从约 546 KiB 增至 671 KiB。未调整媒体加载策略。较快离开页面或拦截脚本的访问可能缺失。
+
+榜单在合并样本里的 TBT 超过现有回退阈值。结束并行浏览器回归后，单独用同配置复测三次，中位数为 Performance 79 → 80、LCP 4204 → 4203 ms、TBT 41 → 50 ms，差值低于阈值。带长任务明细的样本未发现由站内统计模块或 Cloud SDK 发起的长任务。
+
+### 验收与上线核查
+
+- 构建后从仓库根目录运行 `node scripts/verify-published-site.mjs` 和 `node scripts/verify-analytics.mjs`。第二项默认使用模拟 SDK。设定 `UMAMI_TRACKER_FILE` 为从 Cloud 下载的实际 `script.js`，即可用相同的请求拦截验证实际脚本及请求体。
+- 首次发布后，核对 Umami Cloud 的网站记录对应 `boluo-tangbao.github.io` 及代码中的 Website ID。用一个未退出统计的浏览器窗口打开站点首页，再打开一个公开页面。开发者工具 Network 中检查 `script.js` 和 `api/send` 的响应，确认 Overview／Realtime 出现这两个公开路径。核验后，站长日常使用的浏览器可恢复退出设置。已有对应网站记录时无需另建网站或增设 GitHub Secret。 [Umami 收集数据说明](https://docs.umami.is/docs/collect-data)
+- 本轮验证拦截了 Cloud 收集请求。实际发布、后台入库和中国大陆网络可达性待上线后确认。
+
+本地 Node 24 构建、类型检查、最终发布资源检查、154 项单元测试、5 项 Lighthouse 比较测试和活动专项均通过。Umami 模拟 SDK 与真实 SDK 各捕获 10 次受控收集，并验证筛选、返回、敏感字段、退出统计及 SDK 拦截。
+
+发布验收三个视口合计 119 项通过、7 项按用例条件跳过。本机合跑在浏览器清理阶段触及总时限，窄屏用例已单独跑完。旧版浏览器套件分批执行合计 70 项通过、30 项失败、1 项跳过。接入前后的 B 站店单用例都显示 17 条，对照旧断言预期的 19 条。日本旅行专项的原图请求断言在接入前后都额外捕获了相同的三张原图。其余旧用例失败未逐项做基线复测。
 
 ## 建议与留言
 
@@ -34,3 +102,4 @@
 建议表单采用 **GitHub 登录后提交**，不是匿名投稿，也没有内嵌 OAuth 登录窗口；日常交流使用 B 站私信。未来需要匿名或站内直接提交建议，应接入带服务端校验、存储和管理能力的后端，不能把管理令牌放到网页。
 
 GitHub 官方参考：[从 URL 创建 Issue 与参数权限](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue#creating-an-issue-from-a-url-query)、[公开评论 API](https://docs.github.com/en/rest/issues/comments)。
+

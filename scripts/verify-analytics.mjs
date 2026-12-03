@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
 import { previewServer, previewBase } from './preview-site.mjs'
-import { analyticsBase, analyticsOrigin, filterAnalyticsEvent, umamiCollectorUrl, umamiScriptUrl, umamiWebsiteId } from '../assets/js/analytics.js'
+import { analyticsBase, analyticsOrigin, filterAnalyticsEvent, rankHomeOpenEvent, rankHomePath, umamiCollectorUrl, umamiScriptUrl, umamiWebsiteId } from '../assets/js/analytics.js'
 import { analytics } from '../rank/src/utils/analytics.ts'
 
 const require = createRequire(new URL('../rank/package.json', import.meta.url))
@@ -44,7 +44,7 @@ const browser = await chromium.launch({
 const server = await previewServer(0)
 const local = `http://127.0.0.1:${server.address().port}`
 const context = await browser.newContext({ serviceWorkers: 'block' })
-const pageviews = [], collectionHeaders = [], sdkRequests = []
+const pageviews = [], rankOpens = [], collectionHeaders = [], sdkRequests = []
 const { promise: slowImage, resolve: releaseSlowImage } = Promise.withResolvers()
 let abortTracker = false
 try {
@@ -56,7 +56,9 @@ try {
       return abortTracker ? route.abort() : route.fulfill({ contentType: 'text/javascript', body: tracker })
     }
     if (url.href === umamiCollectorUrl && request.method() === 'POST') {
-      pageviews.push(request.postDataJSON())
+      const body = request.postDataJSON()
+      if (body.payload?.name === rankHomeOpenEvent) rankOpens.push(body)
+      else pageviews.push(body)
       collectionHeaders.push(await request.allHeaders())
       return route.fulfill({ json: {}, headers: { 'Access-Control-Allow-Origin': '*' } })
     }
@@ -81,6 +83,9 @@ try {
   const assertViews = paths => expect.poll(() => pageviews).toEqual(paths.map(path => ({
     type: 'event', payload: { website: umamiWebsiteId, hostname, url: analyticsBase + path },
   })))
+  const assertOpens = count => expect.poll(() => rankOpens).toEqual(Array.from({ length: count }, () => ({
+    type: 'event', payload: { website: umamiWebsiteId, hostname, url: rankHomePath, name: rankHomeOpenEvent },
+  })))
 
   try {
     await page.goto(site + 'index.html?utm_source=' + marker + '#' + marker, {
@@ -104,6 +109,7 @@ try {
   const place = `rank/places/${id}/`
   const paths = ['', 'activities.html', 'rank/cities/', 'rank/']
   await assertViews(paths)
+  await assertOpens(1)
   const tripEntry = page.locator('.trip-entry-toggle')
   if (await tripEntry.isVisible() && await tripEntry.getAttribute('aria-expanded') === 'false') await tripEntry.click()
   await page.getByRole('button', { name: '本机行程', exact: true }).click()
@@ -125,21 +131,47 @@ try {
     history.replaceState(history.state, '', '?search=' + secret + location.hash + '?find=' + secret)
     window.dispatchEvent(new Event('site:analytics-navigation'))
     window.siteAnalytics.track('unregistered_event', { address: secret, password: secret })
+    window.siteAnalytics.track('rank_home_open', { address: secret })
     void window.umami.track({ url: location.href, title: secret, referrer: secret })
     void window.umami.identify(secret)
   }, marker)
   await page.goBack()
   paths.push('rank/')
   await assertViews(paths)
+  await assertOpens(1)
   await page.goto(site + 'rank/guide/#/place/' + id + '?find=' + marker)
   paths.push(place)
   await assertViews(paths)
   await page.evaluate(() => { location.hash = '#/' })
   paths.push('rank/guide/')
   await assertViews(paths)
+  await assertOpens(1)
+  await page.goto(site + 'rank/?search=' + marker + '#/place/' + id + '?find=' + marker)
+  paths.push(place)
+  await assertViews(paths)
+  await assertOpens(2)
+  await page.reload()
+  paths.push(place)
+  await assertViews(paths)
+  await assertOpens(3)
+  await page.evaluate(() => { location.hash = '#/' })
+  paths.push('rank/')
+  await assertViews(paths)
+  await page.getByRole('searchbox').fill(marker)
+  await assertOpens(3)
+  await page.getByRole('searchbox').fill('')
+  await page.evaluate(async () => {
+    const app = document.querySelector('#app')
+    const entry = [...document.scripts].find(script => script.type === 'module' && script.src.includes('/rank/assets/main-'))
+    app.__vue_app__.unmount()
+    await import(entry.src + '?remount=1')
+  })
+  await expect(page.getByRole('searchbox')).toBeVisible()
+  await assertOpens(3)
   await page.goto(site + 'japan-travel.html?q=' + marker + '#record/' + marker)
   paths.push('japan-travel.html')
   await assertViews(paths)
+  await assertOpens(3)
   await expect(page.locator('script[data-site-analytics]')).toHaveCount(1)
 
   const requestsBeforeExclusions = sdkRequests.length
@@ -179,8 +211,9 @@ try {
   for (const headers of collectionHeaders) {
     assert.ok(!headers.referer || headers.referer === analyticsOrigin + '/', JSON.stringify(headers))
   }
-  assert.ok(!JSON.stringify(pageviews).includes(marker))
-  console.log(`Umami 检查通过：${pageviews.length} 次模拟收集，URL／请求体／Referer 已检查。SDK：${trackerFile ? 'Umami Cloud 实际脚本' : '接口模拟'}。`)
+  await assertOpens(3)
+  assert.ok(!JSON.stringify([pageviews, rankOpens]).includes(marker))
+  console.log(`Umami 检查通过：${pageviews.length} 个页面浏览、${rankOpens.length} 个首页打开事件，收集请求均已拦截。SDK：${trackerFile ? 'Umami Cloud 实际脚本' : '接口模拟'}。`)
 } finally {
   await browser.close()
   server.close()
