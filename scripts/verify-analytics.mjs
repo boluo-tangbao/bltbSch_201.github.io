@@ -213,8 +213,17 @@ try {
   }
   await assertOpens(3)
   assert.ok(!JSON.stringify([pageviews, rankOpens]).includes(marker))
-  console.log(`Umami 检查通过：${pageviews.length} 个页面浏览、${rankOpens.length} 个首页打开事件，收集请求均已拦截。SDK：${trackerFile ? 'Umami Cloud 实际脚本' : '接口模拟'}。`)
 } finally {
-  await browser.close()
-  server.close()
+  try {
+    // Keep the browser offline once interception is removed, and drain active route handlers.
+    await context.setOffline(true)
+    await context.unrouteAll({ behavior: 'wait' })
+  } finally {
+    try {
+      await browser.close()
+    } finally {
+      await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
+    }
+  }
 }
+console.log(`Umami 检查通过：${pageviews.length} 个页面浏览、${rankOpens.length} 个首页打开事件，收集请求均已拦截。SDK：${trackerFile ? 'Umami Cloud 实际脚本' : '接口模拟'}。`)
