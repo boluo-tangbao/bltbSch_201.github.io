@@ -13,12 +13,12 @@
 
 ## 事件字典
 
-目前 Pageview 是已上线信号。首页打开事件已在本地登记并实现，待发布确认。
+Pageview 和首页打开事件均已部署。已核实 Pageview 查询结果，首页打开事件的入库计数仍待核对。
 
 | 事件名 | 状态 | 触发时机 | 允许字段 | 用途 |
 | --- | --- | --- | --- | --- |
 | （Pageview，SDK 手动提交） | 已上线 | 打开公开页面；Vue 内打开已发布商圈记 `rank/places/<id>/`，返回列表记列表路径，重复路由信号合并 | `website`、`hostname`、公开 `url`（去查询参数与 hash） | 页面与商圈热度 |
-| `rank_home_open` | 本地通过验收，待发布 | 榜单首页文档完整打开或刷新后，SDK 加载时计一次 | `website`、`hostname`、固定首页 `url`、固定 `name` | 接续旧首页打开累计 |
+| `rank_home_open` | 已部署，待核对入库计数 | 榜单首页文档完整打开或刷新后，SDK 加载时计一次 | `website`、`hostname`、固定首页 `url`、固定 `name` | 核对完整打开量及现有页脚自动交接 |
 | `city_selected` 等 | 提案占位 | — | — | 示例见 `docs/community.md`，未登记前不得上报 |
 
 新增事件流程：提出（说明要回答的业务问题） → 本表登记名称/触发/字段 → 在 `assets/js/analytics.js` 白名单与 `rank/src/utils/analytics.ts` 实现 → `node scripts/verify-analytics.mjs` 通过 → 上线后回填“已上线”。事件名小写；属性只允许已发布 ID 或离散 UI 值；禁止用户文本、路线内容、坐标、令牌。
@@ -27,6 +27,7 @@
 
 - **页面触达**：Umami Pageview 数（UV 受服务端识别限制，只作趋势不作精确人数）。同一地点一次停留计一次，不因筛选/滚动追加。
 - **商圈浏览**：`rank/places/<id>/` 路径的 Pageview；Vue 内打开与直达链接同口径。
+- **建站以来累计浏览**：不蒜子实测累计与快照之后的 Umami 同范围 Pageview 接续。缺失的历史明细可参考推算，跨统计服务的访客数分别保留。 [历史总览](../rank-visit-handoff.md#建站以来累计浏览)
 - **计次展示值**：交接前为不蒜子同域累计。交接后为封存的首页 `page_pv` 加交接后 `rank_home_open`。近 7 天人数采用 Umami 在同一次查询中对全站页面浏览计算的 `Visitors`。 [交接与免费版读数](../rank-visit-handoff.md)
 - **免统计范围**：路线分享页、隐私说明、巡礼演示、旧重定向不计入任何分母；比较页面热度时须注明总追踪页数量（当前 49 个公开追踪页 + 5 个免统计页，随构建变化，以 `verify-analytics` 输出为准）。
 
