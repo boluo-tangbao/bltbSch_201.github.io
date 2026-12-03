@@ -4,6 +4,8 @@ export const analyticsBase = '/bltbSch_201.github.io/'
 export const umamiScriptUrl = 'https://cloud.umami.is/script.js'
 export const umamiCollectorUrl = 'https://gateway.umami.is/api/send'
 export const umamiWebsiteId = '10884460-4d7d-4b2d-85a3-0ae0d57a3bf5'
+export const rankHomePath = analyticsBase + 'rank/'
+export const rankHomeOpenEvent = 'rank_home_open'
 
 /** @typedef {string | boolean | number} EventValue */
 /** @typedef {ReadonlyMap<string, Readonly<Record<string, readonly EventValue[]>>>} EventRules */
@@ -58,6 +60,11 @@ function initialize(entry) {
 
   window.beforeSiteAnalyticsSend = (type, payload) => {
     if (type !== 'event' || !permitted()) return false
+    if (payload?.name === rankHomeOpenEvent) {
+      return page === rankHomePath && payload.url === rankHomePath
+        ? { website: umamiWebsiteId, hostname, url: rankHomePath, name: rankHomeOpenEvent }
+        : false
+    }
     const url = publicPath()
     if (!url || payload?.url !== url) return false
     const clean = { website: umamiWebsiteId, hostname, url }
@@ -113,6 +120,10 @@ function initialize(entry) {
       if (typeof window.umami?.track !== 'function') return
       sdk = window.umami
       trackPage()
+      // The SDK loads once per document. Route changes and restored documents only track pageviews.
+      if (page === rankHomePath && isEnabled()) {
+        send({ website: umamiWebsiteId, hostname, url: rankHomePath, name: rankHomeOpenEvent })
+      }
       if (placeIds.size) {
         window.addEventListener('hashchange', trackPage)
         window.addEventListener('popstate', trackPage)

@@ -2,6 +2,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs'
 import { resolve, relative, isAbsolute, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { validateBilibiliCatalog } from '../src/utils/bilibili.ts'
+import { validateManualReports } from '../../scripts/refresh-rank-visits.mjs'
 
 const TIERS = ['hang', 'top', 'above', 'npc', 'bad']
 function validAliases(aliases) {
@@ -250,6 +251,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       catch (error) { throw new Error(`${name}.json 无法解析：${error.message}`) }
     }
     const publicRoot = resolve(root, 'public')
+    const readJson = file => JSON.parse(readFileSync(resolve(root, file), 'utf8'))
+    validateManualReports(readJson('../data/rank-visit-archive.json').manualUmamiReports ?? {}, readJson('visit-handoff.json'))
     const errors = validateData(data.site, data.places, data.updates, path => {
       const target = resolve(publicRoot, path), rel = relative(publicRoot, target)
       return !rel.startsWith('..') && !isAbsolute(rel) && existsSync(target) && statSync(target).isFile() && !!extname(target)

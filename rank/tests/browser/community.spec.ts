@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { readFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, mkdirSync } from 'node:fs'
 import { resolve, extname } from 'node:path'
 const base = 'http://127.0.0.1:4173/bltbSch_201.github.io/rank/'
 const api = 'https://api.github.com/repos/boluo-tangbao/bltbSch_201.github.io'
@@ -68,20 +68,30 @@ test('bottom guestbook supports direct link, latest-first pages, empty state and
 
 test('production counter loads once per page and fails honestly when service is blocked', async ({ page }) => {
   const production = 'https://boluo-tangbao.github.io/bltbSch_201.github.io/rank/'
+  const prefix = new URL(production).pathname
   await page.route('https://boluo-tangbao.github.io/**', route => {
-    let file = decodeURIComponent(new URL(route.request().url()).pathname).replace('/bltbSch_201.github.io/rank/', '')
+    const path = decodeURIComponent(new URL(route.request().url()).pathname)
+    if (!path.startsWith(prefix)) return route.abort()
+    let file = path.slice(prefix.length)
     if (!file || file.endsWith('/')) file += 'index.html'
+    const target = resolve('dist', file)
+    if (!existsSync(target)) return route.abort()
     const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }[extname(file)] || 'application/octet-stream'
-    return route.fulfill({ contentType: mime, body: readFileSync(resolve('dist', file)) })
+    return route.fulfill({ contentType: mime, body: readFileSync(target) })
   })
   await page.route(`${api}/**`, route => route.fulfill({ json: route.request().url().endsWith('/issues/1') ? { comments: 0 } : [] }))
-  let calls = 0, failing = false
+  let calls = 0, failing = false, sealed = false
+  const recentVisitors = { count: 26, startAt: '2026-11-25T00:11:00Z', endAt: '2026-12-02T00:11:00Z' }
+  await page.route(production + 'visits.json', route => route.fulfill({ json: sealed ? {
+    status: 'active', total: 701, updatedAt: '2026-12-02T00:23:00Z', recentVisitors,
+  } : { status: 'pending', recentVisitors } }))
   await page.route('https://busuanzi.ibruce.info/**', route => {
     calls++
     return failing ? route.abort() : route.fulfill({ contentType: 'text/javascript', body: `document.getElementById('busuanzi_value_site_pv').textContent='${calls}'` })
   })
   await page.goto(production)
   await expect(page.locator('.visit-counter')).toContainText('累计访问 1 次')
+  await expect(page.locator('.visit-counter')).toContainText('近 7 天站点访客 26 人')
   await page.getByRole('searchbox').fill('筛选不计数')
   expect(calls).toBe(1)
   await page.reload()
@@ -92,4 +102,15 @@ test('production counter loads once per page and fails honestly when service is 
   await page.reload()
   await expect(page.locator('.visit-counter')).toContainText('访问统计暂不可用')
   await expect(page.getByText('累计访问', { exact: false })).not.toBeVisible()
+  sealed = true
+  const legacyCalls = calls
+  await page.goto(production + 'qa/#visit-history')
+  await page.reload()
+  await expect(page.locator('.visit-counter')).toContainText('榜单首页累计打开 701 次')
+  await expect(page.locator('.visit-counter')).toContainText('近 7 天站点访客 26 人')
+  await expect(page.locator('.visit-counter time').first()).toHaveAttribute('datetime', '2026-12-02T00:23:00Z')
+  await expect(page.locator('.visit-counter time').last()).toHaveAttribute('datetime', recentVisitors.endAt)
+  await expect(page.locator('#visit-history')).toContainText('查询区间从所示截止时间向前推 7 天')
+  await expect(page.locator('script[src*="busuanzi"]')).toHaveCount(0)
+  expect(calls).toBe(legacyCalls)
 })

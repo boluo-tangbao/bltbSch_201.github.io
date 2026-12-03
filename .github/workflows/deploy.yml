@@ -3,7 +3,18 @@ name: Deploy personal site and ranking to Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 0 * * *'
   workflow_dispatch:
+    inputs:
+      verify_umami_share:
+        description: '仅验证 Umami 看板分享读取，不部署'
+        type: boolean
+        default: false
+      verify_rank_visits_from:
+        description: '仅读验证首页打开和访客汇总，填写北京时间 ISO 起点（+08:00）'
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -25,31 +36,60 @@ jobs:
           fetch-depth: 0
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /assets/js/analytics.js
+            /data/rank-visit-archive.json
             /rank/scripts/generate-rank-updates.mjs
             /rank/src/data/places.json
             /rank/src/data/updates.json
+            /rank/public/visits.json
+            /rank/visit-handoff.json
+            /scripts/refresh-rank-visits.mjs
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+      - name: Verify the Umami board share without deploying
+        if: inputs.verify_umami_share == true
+        run: node scripts/refresh-rank-visits.mjs --verify-share
+        env:
+          UMAMI_SHARE_URL: ${{ secrets.UMAMI_SHARE_URL }}
+      - name: Verify Umami opening events and recent visitors without deploying
+        if: inputs.verify_rank_visits_from != ''
+        run: node scripts/refresh-rank-visits.mjs --verify-from "$VERIFY_FROM"
+        env:
+          VERIFY_FROM: ${{ inputs.verify_rank_visits_from }}
+          UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
+          UMAMI_SHARE_URL: ${{ secrets.UMAMI_SHARE_URL }}
       - name: Generate ranking update records
+        if: github.event_name != 'schedule' && inputs.verify_rank_visits_from == '' && inputs.verify_umami_share != true
         run: node scripts/generate-rank-updates.mjs
         working-directory: rank
         env:
           RANK_BASE_SHA: ${{ github.event.before }}
-      - name: Commit generated ranking records
+      - name: Refresh the public Rank visit summary
+        if: inputs.verify_rank_visits_from == '' && inputs.verify_umami_share != true
+        run: node scripts/refresh-rank-visits.mjs
+        env:
+          UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
+          UMAMI_SHARE_URL: ${{ secrets.UMAMI_SHARE_URL }}
+      - name: Commit generated ranking records and visit summary
+        if: inputs.verify_rank_visits_from == '' && inputs.verify_umami_share != true
         id: commit
         run: |
-          if ! git diff --quiet -- rank/src/data/places.json rank/src/data/updates.json; then
+          paths=(rank/src/data/places.json rank/src/data/updates.json rank/public/visits.json data/rank-visit-archive.json)
+          if ! git diff --quiet -- "${paths[@]}"; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add rank/src/data/places.json rank/src/data/updates.json
-            git commit -m "Record automatic ranking updates"
+            git add "${paths[@]}"
+            git commit -m "Refresh ranking records"
             git push origin HEAD:main
+          elif [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            exit 0
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   build:
     needs: rank-updates
+    if: needs.rank-updates.outputs.commit_sha != ''
     runs-on: ubuntu-latest
     outputs:
       base_path: ${{ steps.pages.outputs.base_path }}
