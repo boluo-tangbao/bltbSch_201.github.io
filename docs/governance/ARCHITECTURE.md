@@ -144,6 +144,7 @@ flowchart LR
 | `prepare-japan-travel.mjs` / `prepare-short-trips.mjs` / `prepare-home-images.mjs` / `prepare-personal-snapshots.mjs` | 各栏目素材生成 |
 | `verify-published-site.mjs` | 检查全部发布页、引用、媒体清单、出处与 900 MiB 体积预算 |
 | `verify-analytics.mjs` | 统计配置与入口逐页核查 |
+| `refresh-rank-visits.mjs` | 通过专用看板分享或授权 API 读取汇总，支持手动补录，结合交接配置生成页脚静态汇总 |
 | `prepare-pages-upload.mjs` | 仅在 Actions 运行机器内清理已用完的临时副本，为上传腾空间 |
 | `generate-shop-review.mjs` | 作者待复核清单（不进网站） |
 | `clean-generated.mjs` | 本地生成物清理预览／执行 |
@@ -153,7 +154,7 @@ flowchart LR
 
 | 工作流 | 触发 | 职责 |
 | --- | --- | --- |
-| `deploy.yml` | push main / 手动 | npm ci → 测试 → 校验 → 构建 → 组装 → 验收（verify + Playwright）→ 空间维护 → 上传 Pages；仅部署作业持 `pages: write` |
+| `deploy.yml` | push main / 手动 / 定时 | 排名更新与访问汇总 → npm ci → 测试 → 校验 → 构建 → 组装 → 验收（verify + Playwright）→ 空间维护 → 上传 Pages。定时未生成新汇总时跳过构建；仅部署作业持 `pages: write` |
 | `lighthouse.yml` | PR / 手动 local+online | 合并候选或选定分支的全站审计 |
 | `lighthouse-pages.yml` | 部署成功后 | 对实际发布包审计，核对构建 SHA |
 | `lighthouse-history.yml` | 定时（每周一） | 线上审计并把快照写入 `lighthouse-history` 分支 `history.json` |

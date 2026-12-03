@@ -15,6 +15,10 @@
 | `content/activities/<日期：名称>/event.json` | 每场活动唯一元数据 | Agent／作者（`补齐活动配置.cmd` 可辅助） | `prepare-activities.mjs` → manifest |
 | `content/personal-snapshots/records.json` | 「此刻的我」记录 | 作者 | 首页组装 |
 | `data/video-copies.json`、`data/guangzhou-source-hashes.json` | 视频网页副本与素材哈希台账 | 压缩脚本维护 | 验收与素材核对 |
+| `data/rank-visit-archive.json` | 访问实测快照、模拟档案、免费版手动读数和同步历史 | 作者／Agent、统计汇总脚本 | `rank/scripts/validate-data.mjs`、统计汇总脚本 |
+| `rank/visit-handoff.json`、`rank/public/visits.json` | 封存交接配置与公开的两项统计汇总 | 作者确认交接、统计汇总脚本生成快照 | 统计汇总脚本、页脚仅读公开汇总 |
+
+免费版 `manualUmamiReports` 可分别填 `recentVisitors` 和 `postHandoffOpens`。记录含非负整数 `count`、有依据的 `source`，以及带 `+08:00` 的 `startAt` 和 `endAt`。访客区间为连续七天，首页打开区间起点为封存交接时刻。待取得读数的记录保留 `null`。
 
 ## places.json 核心字段
 

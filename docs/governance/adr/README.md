@@ -26,6 +26,7 @@
 | [0006](0006-media-derivative-strategy.md) | 原件本地归档，Pages 只放网页衍生副本 | 已采纳（迁移进行中） |
 | [0007](0007-lighthouse-regression-governance.md) | Lighthouse CI 中位数基线 + 历史分支回退警告 | 已采纳 |
 | [0008](0008-shop-directory-evidence-model.md) | 店单状态分档 + 证据链强制保留 | 已采纳 |
+| [0009](0009-rank-visit-summary.md) | 免费版以仪表盘实测更新 Rank 公开访问汇总 | 已采纳（待发布） |
 
 ## 何时新增
 
