@@ -87,6 +87,10 @@ Rank 页脚的「历史访问统计」打开按需加载的弹窗，四项数字
 - 各项分别保留上次查询成功值与原更新时间，互不覆盖。网页读取的 `rank/visits.json` 只含这些汇总和状态，历史明细、交接证据与模型保存在仓库档案中。
 - 弹窗的实时同域名浏览与访客读数只在正式域名取。交接前弹窗复用页脚请求，交接后打开弹窗时读取。实时值低于归档值或取不到时按归档值显示。
 
+### 交接前置复核（2026-12-04）
+
+以正式榜单首页为 Referer 读取不蒜子 JSONP（`version` 2.4），得到 `site_pv` **2,280**、`site_uv` **961**、`page_pv` **302**。`page_pv` 已低于 2026-11-30 快照的 670，说明现行首页键与封存时不一致或期间被重置；`site_pv` 低于接续后的全站累计 2,434 属正常（接续值含 Umami 段）。**封存前必须先确认 670 对应的键仍覆盖现行榜单首页**，否则「首页累计」会从 775 回落。同时 `rank_home_open` 的入库计数仍需 `verify_rank_visits_from` 核对，`rank/visit-handoff.json` 保持 `null`。
+
 ## 免费版看板自动同步
 
 1. 在 Umami 的 **Boards** 列表找到当前站点的 Website Board。添加 Metrics bar 和 Events chart，点 **Share**，在无痕窗口确认看板公开内容与可选日期。查询需要域名和事件筛选权限，分享设置如有 **Allow filters**，请开启。 [Umami 看板分享](https://docs.umami.is/docs/add-a-board)
