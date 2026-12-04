@@ -1,1 +1,16 @@
-null
+{
+  "at": "2026-12-04T17:39:05+08:00",
+  "scope": "/bltbSch_201.github.io/rank/",
+  "old": {
+    "metric": "combined_views",
+    "count": 841,
+    "source": "data/rank-visit-archive.json historicalOverview.combinedPageViews.rankHome = 775（截至 2026-12-03T14:43:34+08:00），加 Actions run 47308310322 实测 2026-12-03T14:43:34+08:00 至 2026-12-04T17:39:05+08:00 的 Umami 同范围 Pageview 66",
+    "scopeEvidence": "775 为不蒜子 page_pv 快照 670 与 2026-11-30T00:36:16+08:00 至 2026-12-03T14:43:34+08:00 的 Umami 首页 Pageview 105 之和。rank_home_open 自 2026-12-03 12:06:36+08:00 上线，[12:06:36,14:43:34) 实测 0 次，早于该点无事件，故交接点改到 2026-12-04T17:39:05+08:00，事件区间实测 31 次"
+  },
+  "verified": {
+    "from": "2026-12-03T14:43:34+08:00",
+    "through": "2026-12-04T17:39:05+08:00",
+    "count": 31,
+    "source": "GitHub Actions run 47308310322（Temporary handoff audit，只读看板查询）"
+  }
+}
