@@ -1,6 +1,6 @@
 # 访问统计、QA 与留言
 
-不蒜子向读者展示旧累计，Umami 为站长提供按页访问量。Rank 页脚接续首页打开和显示近期站点访客的流程见 [Rank 访问统计交接](rank-visit-handoff.md)。
+不蒜子提供历史累计快照，Umami 提供正式站的按页访问量。建站以来的总览结合旧快照、历史推算和 Umami 实测。历史总览及独立的页脚同步流程见 [建站以来访问统计与 Rank 页脚交接](rank-visit-handoff.md)。
 
 ## 已接入的位置
 
@@ -57,7 +57,7 @@ analytics.track('city_selected', { city: 'shanghai' })
 const available = analytics.isEnabled()
 ```
 
-业务事件白名单为空。待发布的 `rank_home_open` 由排行首页文档的统计入口提交一次，只带固定事件名和公开路径。扩展时先在 [事件字典](governance/METRICS.md) 登记，再在 [analytics.js](../assets/js/analytics.js) 配置有限字段值。事件字段仅使用公开 ID 或离散枚举，行程和反馈只使用操作类型。
+业务事件白名单目前只含 `rank_home_open`：榜单首页文档完整打开或刷新后由统计入口提交一次，只带固定事件名和公开路径。其余业务事件仍为空。扩展时先在 [事件字典](governance/METRICS.md) 登记，再在 [analytics.js](../assets/js/analytics.js) 配置有限字段值。事件字段仅使用公开 ID 或离散枚举，行程和反馈只使用操作类型。
 
 ### 性能对比
 
@@ -77,6 +77,7 @@ const available = analytics.isEnabled()
 ### 验收与上线核查
 
 - 构建后从仓库根目录运行 `node scripts/verify-published-site.mjs` 和 `node scripts/verify-analytics.mjs`。第二项默认使用模拟 SDK。设定 `UMAMI_TRACKER_FILE` 为从 Cloud 下载的实际 `script.js`，即可用相同的请求拦截验证实际脚本及请求体。
+- 统计验收结束时保留请求拦截，阻止新请求并等待正在处理的请求收尾。旅行页音频等后台请求可以在此阶段完成；浏览器和预览服务器关闭后才报告通过。
 - 首次发布后，核对 Umami Cloud 的网站记录对应 `boluo-tangbao.github.io` 及代码中的 Website ID。用一个未退出统计的浏览器窗口打开站点首页，再打开一个公开页面。开发者工具 Network 中检查 `script.js` 和 `api/send` 的响应，确认 Overview／Realtime 出现这两个公开路径。核验后，站长日常使用的浏览器可恢复退出设置。已有对应网站记录时无需另建网站或增设 GitHub Secret。 [Umami 收集数据说明](https://docs.umami.is/docs/collect-data)
 - 本轮验证拦截了 Cloud 收集请求。实际发布、后台入库和中国大陆网络可达性待上线后确认。
 

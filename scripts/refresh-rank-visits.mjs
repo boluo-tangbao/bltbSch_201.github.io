@@ -41,10 +41,17 @@ function checkSealedHandoff(handoff, previous) {
   }
 }
 
+const recentKeys = ['recentVisitors', 'recentViews']
+
 export function validateManualReports(reports, handoff, now = Date.now()) {
   if (!reports || typeof reports !== 'object' || Array.isArray(reports)
-    || Object.keys(reports).some(key => !['recentVisitors', 'postHandoffOpens'].includes(key))) {
-    throw new Error('manualUmamiReports 须包含近 7 天访客或交接后打开读数')
+    || Object.keys(reports).some(key => !recentKeys.includes(key) && key !== 'postHandoffOpens')) {
+    throw new Error('manualUmamiReports 须包含近 7 天访客、近 7 天浏览或交接后打开读数')
+  }
+  // Both recent readings come from one dashboard reading, so they must share one window.
+  if (reports.recentVisitors && reports.recentViews
+    && (reports.recentVisitors.startAt !== reports.recentViews.startAt || reports.recentVisitors.endAt !== reports.recentViews.endAt)) {
+    throw new Error('近 7 天访客与近 7 天浏览须来自同一次连续七天的查询区间')
   }
   for (const [key, report] of Object.entries(reports)) {
     if (report === null) continue
@@ -53,8 +60,8 @@ export function validateManualReports(reports, handoff, now = Date.now()) {
     }
     const start = beijingTime(report.startAt), end = beijingTime(report.endAt)
     if (end <= start || end > now) throw new Error(`${key} 查询区间无效或包含未来时间`)
-    if (key === 'recentVisitors' && end - start !== recentWindowMs) {
-      throw new Error('近 7 天访客须使用连续 7 天的同一次查询')
+    if (recentKeys.includes(key) && end - start !== recentWindowMs) {
+      throw new Error('近 7 天访客与近 7 天浏览须使用连续 7 天的同一次查询')
     }
     if (key === 'postHandoffOpens') {
       validateHandoff(handoff)
@@ -76,11 +83,14 @@ export function refreshManualVisitSummary({ handoff, previous, reports, now }) {
       total: handoff.old.count + opens.count, daily: previous.daily ?? { before: {}, after: {} },
     }
   }
-  const visitors = reports.recentVisitors
-  if (visitors && (!previous.recentVisitors || beijingTime(visitors.endAt) > Date.parse(previous.recentVisitors.endAt))) {
-    const { count, startAt, endAt } = visitors
-    const recentVisitors = { count, startAt: new Date(beijingTime(startAt)).toISOString(), endAt: new Date(beijingTime(endAt)).toISOString() }
-    summary = { ...summary, recentVisitors }
+  for (const key of recentKeys) {
+    const report = reports[key]
+    if (!report || (previous[key] && beijingTime(report.endAt) <= Date.parse(previous[key].endAt))) continue
+    const { count, startAt, endAt } = report
+    summary = {
+      ...summary,
+      [key]: { count, startAt: new Date(beijingTime(startAt)).toISOString(), endAt: new Date(beijingTime(endAt)).toISOString() },
+    }
   }
   return summary
 }
@@ -108,12 +118,15 @@ function eventQuery(request) {
   })
 }
 
-function visitorQuery(request) {
+// One pageview stats call carries both recent readings, so the pair never needs a second query.
+function recentStatsQuery(request) {
   return async (startAt, endAt) => {
     const stats = await request('stats', startAt, endAt, { eventType: '1' })
-    const count = stats?.visitors
-    if (!Number.isSafeInteger(count) || count < 0) throw new Error('Umami 访客数格式错误')
-    return count
+    const visitors = stats?.visitors
+    if (!Number.isSafeInteger(visitors) || visitors < 0) throw new Error('Umami 访客数格式错误')
+    const views = Number.isSafeInteger(stats?.pageviews) && stats.pageviews >= 0 ? stats.pageviews : undefined
+    if (stats?.pageviews !== undefined && views === undefined) console.warn('::warning::Umami 浏览量读数不可用，本次只更新访客数')
+    return views === undefined ? { visitors } : { visitors, views }
   }
 }
 
@@ -126,8 +139,8 @@ export function cloudQuery(apiKey, fetcher = fetch) {
   return eventQuery(cloudRequest(apiKey, fetcher))
 }
 
-export function cloudVisitorQuery(apiKey, fetcher = fetch) {
-  return visitorQuery(cloudRequest(apiKey, fetcher))
+export function cloudRecentQuery(apiKey, fetcher = fetch) {
+  return recentStatsQuery(cloudRequest(apiKey, fetcher))
 }
 
 async function openSharedBoard(shareUrl, fetcher) {
@@ -159,13 +172,16 @@ async function openSharedBoard(shareUrl, fetcher) {
 export function sharedBoardQueries(shareUrl, fetcher = fetch) {
   let reader
   const request = async (...args) => (await (reader ??= openSharedBoard(shareUrl, fetcher)))(...args)
-  return { query: eventQuery(request), queryVisitors: visitorQuery(request) }
+  return { query: eventQuery(request), queryRecent: recentStatsQuery(request) }
 }
 
-async function readRecentVisitors(queryVisitors, now) {
-  const start = now - recentWindowMs
-  const count = await queryVisitors(start, now)
-  return { count, startAt: new Date(start).toISOString(), endAt: new Date(now).toISOString() }
+async function readRecentSummary(queryRecent, now) {
+  const startAt = new Date(now - recentWindowMs).toISOString(), endAt = new Date(now).toISOString()
+  const { visitors, views } = await queryRecent(now - recentWindowMs, now)
+  return {
+    recentVisitors: { count: visitors, startAt, endAt },
+    ...(views === undefined ? {} : { recentViews: { count: views, startAt, endAt } }),
+  }
 }
 
 async function dailyCounts(query, start, end) {
@@ -234,26 +250,32 @@ export async function refreshRankVisits({ handoff, previous, query, now }) {
   }
 }
 
-export async function refreshPublicVisitSummary({ handoff, previous, query, queryVisitors, now }) {
+export async function refreshPublicVisitSummary({ handoff, previous, query, queryRecent, now }) {
   const cumulative = await refreshRankVisits({ handoff, previous, query, now })
-  let recentVisitors = previous.recentVisitors
-  if (queryVisitors && (!recentVisitors || now > Date.parse(recentVisitors.endAt))) {
+  let { recentVisitors, recentViews } = previous
+  if (queryRecent && (!recentVisitors || now > Date.parse(recentVisitors.endAt))) {
     try {
-      recentVisitors = await readRecentVisitors(queryVisitors, now)
+      const recent = await readRecentSummary(queryRecent, now)
+      recentVisitors = recent.recentVisitors
+      recentViews = recent.recentViews ?? recentViews
     } catch {
-      console.warn('::warning::Umami 近 7 天访客刷新失败，沿用上次成功的访客数及查询区间')
+      console.warn('::warning::Umami 近 7 天汇总刷新失败，沿用上次成功的读数及查询区间')
     }
   }
-  if (recentVisitors === previous.recentVisitors && cumulative === previous) return previous
-  return recentVisitors ? { ...cumulative, recentVisitors } : cumulative
+  if (recentVisitors === previous.recentVisitors && recentViews === previous.recentViews && cumulative === previous) return previous
+  return { ...cumulative, ...(recentVisitors ? { recentVisitors } : {}), ...(recentViews ? { recentViews } : {}) }
 }
 
 export function publicVisitSummary(summary) {
-  const { status, total, updatedAt, recentVisitors } = summary
+  const { status, total, updatedAt, recentVisitors, recentViews } = summary
+  // Publish the recent pair only while both readings still share one seven-day window.
+  const paired = recentViews && recentVisitors
+    && recentViews.startAt === recentVisitors.startAt && recentViews.endAt === recentVisitors.endAt
   return {
     status,
     ...(status === 'active' ? { total, updatedAt } : {}),
     ...(recentVisitors ? { recentVisitors } : {}),
+    ...(paired ? { recentViews } : {}),
   }
 }
 
@@ -271,13 +293,14 @@ async function main() {
   const apiKey = process.env.UMAMI_API_KEY
   const shareUrl = process.env.UMAMI_SHARE_URL?.trim()
   const shareReaders = shareUrl ? sharedBoardQueries(shareUrl) : undefined
-  const readers = apiKey ? { query: cloudQuery(apiKey), queryVisitors: cloudVisitorQuery(apiKey) } : shareReaders
+  const readers = apiKey ? { query: cloudQuery(apiKey), queryRecent: cloudRecentQuery(apiKey) } : shareReaders
   const now = Math.floor(Date.now() / 1000) * 1000
   if (process.argv[2] === '--verify-share') {
     if (!shareReaders) throw new Error('缺少 UMAMI_SHARE_URL')
-    const visitors = await readRecentVisitors(shareReaders.queryVisitors, now)
+    const recent = await readRecentSummary(shareReaders.queryRecent, now)
     const opens = total(await dailyCounts(shareReaders.query, now - recentWindowMs, now))
-    console.log(`看板分享只读验证通过。近 7 天站点访客 ${visitors.count} 人，首页打开事件 ${opens} 次。`)
+    const views = recent.recentViews ? `、浏览 ${recent.recentViews.count} 次` : '（本次未取到浏览量）'
+    console.log(`看板分享只读验证通过。近 7 天站点访客 ${recent.recentVisitors.count} 人${views}，首页打开事件 ${opens} 次。`)
     return
   }
   if (process.argv[2] === '--verify-from') {
@@ -286,8 +309,9 @@ async function main() {
     const count = await verifyRankVisits(readers.query, from, now)
     const through = new Date(now + offset).toISOString().slice(0, 19) + '+08:00'
     console.log(`Umami 榜单首页打开事件 [${from}, ${through}) 共 ${count} 次`)
-    const visitors = await readRecentVisitors(readers.queryVisitors, now)
-    console.log(`Umami 近 7 天站点访客 ${visitors.count} 人，查询截至 ${through}`)
+    const recent = await readRecentSummary(readers.queryRecent, now)
+    const views = recent.recentViews ? `、浏览 ${recent.recentViews.count} 次` : '（本次未取到浏览量）'
+    console.log(`Umami 近 7 天站点访客 ${recent.recentVisitors.count} 人${views}，查询截至 ${through}`)
     return
   }
   const handoff = JSON.parse(await readFile(new URL('../rank/visit-handoff.json', import.meta.url), 'utf8'))
@@ -300,15 +324,15 @@ async function main() {
     throw new Error('访问档案缺少已启用累计的交接记录或逐日汇总')
   }
   const reports = archive.manualUmamiReports ?? {}
-  // In the collection stage, check both aggregate permissions before publishing a first visitor snapshot.
-  const queryVisitors = !apiKey && shareReaders && handoff === null
+  // In the collection stage, check both aggregate permissions before publishing a first recent summary.
+  const queryRecent = !apiKey && shareReaders && handoff === null
     ? async (start, end) => {
       await dailyCounts(shareReaders.query, start, end)
-      return shareReaders.queryVisitors(start, end)
+      return shareReaders.queryRecent(start, end)
     }
-    : readers?.queryVisitors
+    : readers?.queryRecent
   const summary = readers
-    ? await refreshPublicVisitSummary({ handoff, previous, ...readers, queryVisitors, now })
+    ? await refreshPublicVisitSummary({ handoff, previous, ...readers, queryRecent, now })
     : refreshManualVisitSummary({ handoff, previous, reports, now })
   const nextPublic = publicVisitSummary(summary)
   if (summary !== previous || (archive.syncCheckpoint == null && previous.daily)) {

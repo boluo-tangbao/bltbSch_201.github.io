@@ -32,6 +32,28 @@ const directorySummaryPlugin: Plugin = {
   },
 }
 
+const visitHistoryId = 'virtual:visit-history'
+const visitHistoryPlugin: Plugin = {
+  name: 'public-visit-history',
+  resolveId(id) {
+    if (id === visitHistoryId) return '\0' + id
+  },
+  load(id) {
+    if (id !== '\0' + visitHistoryId) return
+    const file = fileURLToPath(new URL('../data/rank-visit-archive.json', import.meta.url))
+    this.addWatchFile(file)
+    const archive = JSON.parse(readFileSync(file, 'utf8')) as typeof import('../data/rank-visit-archive.json')
+    const history = archive.historicalOverview
+    // Readers get five plain totals; the per-source breakdown stays build-side in the archive.
+    return `export default ${JSON.stringify({
+      domainViews: history.combinedPageViews.domain,
+      rankHomeViews: history.combinedPageViews.rankHome,
+      totalVisitors: archive.verifiedSnapshots.busuanziVisitorCount + history.umamiAfterSnapshot.domain.visitors,
+      archivedThrough: history.umamiAfterSnapshot.endAt,
+    })}`
+  },
+}
+
 const rankBase = process.env.SITE_BASE || '/bltbSch_201.github.io/rank/'
 const homeBase = rankBase.replace(/rank\/$/, '')
 const homeRoot = fileURLToPath(new URL('../', import.meta.url))
@@ -178,7 +200,7 @@ const siteConsole = {
 }
 
 export default defineConfig({
-  plugins: [personalSitePreview, criticalPortraits, coverPreviews, vue(), siteConsole, directorySummaryPlugin],
+  plugins: [personalSitePreview, criticalPortraits, coverPreviews, vue(), siteConsole, directorySummaryPlugin, visitHistoryPlugin],
   base: rankBase,
   build: {
     rolldownOptions: {

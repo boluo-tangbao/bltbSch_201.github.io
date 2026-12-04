@@ -1,11 +1,16 @@
-type RecentVisitors = { count: number; startAt: string; endAt: string }
+type RecentWindow = { count: number; startAt: string; endAt: string }
 
 type CumulativeSummary = { status: 'pending' } | {
   status: 'active'
   total: number
   updatedAt: string
 }
-export type VisitSummary = CumulativeSummary & { recentVisitors?: RecentVisitors }
+export type VisitSummary = CumulativeSummary & { recentVisitors?: RecentWindow; recentViews?: RecentWindow }
+
+const recentWindowMs = 7 * 86_400_000
+const isRecentWindow = (window?: RecentWindow) => !!window
+  && Number.isSafeInteger(window.count) && window.count >= 0
+  && Date.parse(window.endAt) - Date.parse(window.startAt) === recentWindowMs
 
 const timeFormat = new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai', dateStyle: 'medium', timeStyle: 'short',
@@ -17,6 +22,10 @@ export function beijingVisitTime(timestamp: string) {
 
 let request: Promise<VisitSummary> | undefined
 
+// The footer and the history dialog only trust the live counter on the published host.
+export const productionOrigin = 'https://boluo-tangbao.github.io'
+export const isProductionHost = () => location.origin === productionOrigin
+
 export function loadVisitSummary() {
   request ??= fetch(import.meta.env.BASE_URL + 'visits.json', { cache: 'no-cache', signal: AbortSignal.timeout(12_000) })
     .then(async response => {
@@ -26,49 +35,66 @@ export function loadVisitSummary() {
         || !Number.isSafeInteger(summary.total) || !Number.isFinite(Date.parse(summary.updatedAt)))) {
         throw new Error('访问汇总格式错误')
       }
-      const recent = summary.recentVisitors
-      if (recent && (!Number.isSafeInteger(recent.count) || recent.count < 0
-        || Date.parse(recent.endAt) - Date.parse(recent.startAt) !== 7 * 86_400_000)) {
-        delete summary.recentVisitors
-      }
+      // Recent visitors and views are published as one pair over one window.
+      if (!isRecentWindow(summary.recentVisitors)) delete summary.recentVisitors
+      if (!isRecentWindow(summary.recentViews)
+        || summary.recentViews?.startAt !== summary.recentVisitors?.startAt
+        || summary.recentViews?.endAt !== summary.recentVisitors?.endAt) delete summary.recentViews
       return summary
     })
     .catch(error => { request = undefined; throw error })
   return request
 }
 
-let legacyRequest: Promise<string> | undefined
+let legacyRequest: Promise<LegacyVisitCounts> | undefined
 
-// Only used while the published summary says the handoff is pending.
-export function loadLegacyVisitCount() {
+export type LegacyVisitCounts = { views?: string; visitors?: string }
+
+// Only used while the published summary says the handoff is pending, and by the history dialog.
+export function loadLegacyVisitCounts() {
   legacyRequest ??= new Promise((resolve, reject) => {
-    const value = document.createElement('span')
-    value.id = 'busuanzi_value_site_pv'
-    value.hidden = true
+    const slots = { views: countSlot('busuanzi_value_site_pv'), visitors: countSlot('busuanzi_value_site_uv') }
     const script = document.createElement('script')
     script.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js'
     script.async = true
+    const digits = (value: string | null) => /^\d+$/.test(value ?? '') ? value as string : undefined
+    const read = (): LegacyVisitCounts => ({ views: digits(slots.views.textContent), visitors: digits(slots.visitors.textContent) })
+    let grace: ReturnType<typeof setTimeout> | undefined
+    const done = (counts: LegacyVisitCounts) => {
+      cleanup()
+      resolve(counts)
+    }
     const observer = new MutationObserver(() => {
-      if (/^\d+$/.test(value.textContent)) {
-        cleanup()
-        resolve(value.textContent)
-      }
+      const counts = read()
+      if (!counts.views && !counts.visitors) return
+      // Either slot may fill first, so a short grace period lets the second write land.
+      if (counts.views && counts.visitors) done(counts)
+      else grace ||= setTimeout(() => { grace = undefined; done(read()) }, 1500)
     })
     function cleanup() {
+      clearTimeout(grace)
       observer.disconnect()
       clearTimeout(timer)
-      value.remove()
+      slots.views.remove()
+      slots.visitors.remove()
       script.remove()
     }
     function fail() {
       cleanup()
-      reject(new Error('不蒜子统计不可用'))
+      reject(new Error('同域名实时读数不可用'))
     }
     const timer = setTimeout(fail, 12_000)
     script.onerror = fail
-    observer.observe(value, { childList: true, subtree: true, characterData: true })
-    document.body.append(value)
+    for (const slot of Object.values(slots)) observer.observe(slot, { childList: true, subtree: true, characterData: true })
+    document.body.append(slots.views, slots.visitors)
     document.head.append(script)
   })
   return legacyRequest
+}
+
+function countSlot(id: string) {
+  const value = document.createElement('span')
+  value.id = id
+  value.hidden = true
+  return value
 }
