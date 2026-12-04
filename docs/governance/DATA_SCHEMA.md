@@ -15,10 +15,12 @@
 | `content/activities/<日期：名称>/event.json` | 每场活动唯一元数据 | Agent／作者（`补齐活动配置.cmd` 可辅助） | `prepare-activities.mjs` → manifest |
 | `content/personal-snapshots/records.json` | 「此刻的我」记录 | 作者 | 首页组装 |
 | `data/video-copies.json`、`data/guangzhou-source-hashes.json` | 视频网页副本与素材哈希台账 | 压缩脚本维护 | 验收与素材核对 |
-| `data/rank-visit-archive.json` | 访问实测快照、模拟档案、免费版手动读数和同步历史 | 作者／Agent、统计汇总脚本 | `rank/scripts/validate-data.mjs`、统计汇总脚本 |
-| `rank/visit-handoff.json`、`rank/public/visits.json` | 封存交接配置与公开的两项统计汇总 | 作者确认交接、统计汇总脚本生成快照 | 统计汇总脚本、页脚仅读公开汇总 |
+| `data/rank-visit-archive.json` | 访问实测快照、历史总览、模拟档案、免费版手动读数和同步历史 | 作者／Agent、统计汇总脚本 | `rank/scripts/validate-data.mjs`、统计汇总脚本 |
+| `rank/visit-handoff.json`、`rank/public/visits.json` | 封存交接配置与公开的统计汇总（累计打开、近 7 天访客、近 7 天浏览） | 作者确认交接、统计汇总脚本生成快照 | 统计汇总脚本、页脚仅读公开汇总 |
 
-免费版 `manualUmamiReports` 可分别填 `recentVisitors` 和 `postHandoffOpens`。记录含非负整数 `count`、有依据的 `source`，以及带 `+08:00` 的 `startAt` 和 `endAt`。访客区间为连续七天，首页打开区间起点为封存交接时刻。待取得读数的记录保留 `null`。
+访问档案中的 `historicalOverview` 保存旧快照时间、Umami 查询区间及同域与首页的实测汇总。`combinedPageViews` 用旧快照加快照后浏览量，同域包含首页，其余路径用差值计算。`pageViewBreakdown` 按相对路径保存旧浏览量、依据、快照后实测和接续值。旧依据为 `measured` 或 `estimated`，缺少旧分配时旧值、依据和接续值为 `null`。无法逐路径归属的旧量保留在 `unallocatedLegacyViews`。原始历史推算保存在 `historicalSimulation`，其中 `visitorBreakdowns` 记录旧模型的估算截至日、基数和各维度分布。
+
+免费版 `manualUmamiReports` 可分别填 `recentVisitors`、`recentViews` 和 `postHandoffOpens`。记录含非负整数 `count`、有依据的 `source`，以及带 `+08:00` 的 `startAt` 和 `endAt`。访客与浏览必须来自仪表盘同一次连续七天选择，起止不一致时浏览量不进入公开汇总；首页打开区间起点为封存交接时刻。待取得读数的记录保留 `null`。
 
 ## places.json 核心字段
 

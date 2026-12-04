@@ -46,9 +46,11 @@ const local = `http://127.0.0.1:${server.address().port}`
 const context = await browser.newContext({ serviceWorkers: 'block' })
 const pageviews = [], rankOpens = [], collectionHeaders = [], sdkRequests = []
 const { promise: slowImage, resolve: releaseSlowImage } = Promise.withResolvers()
+const pendingRoutes = new Set()
 let abortTracker = false
+let finishing = false
 try {
-  await context.route('**/*', async route => {
+  async function handleRoute(route) {
     const request = route.request()
     const url = new URL(request.url())
     if (url.href === umamiScriptUrl) {
@@ -78,6 +80,12 @@ try {
       return route.fulfill({ response })
     }
     return route.abort()
+  }
+  await context.route('**/*', route => {
+    if (finishing) return route.abort()
+    const handling = handleRoute(route)
+    pendingRoutes.add(handling)
+    return handling.finally(() => pendingRoutes.delete(handling))
   })
   const page = await context.newPage()
   const assertViews = paths => expect.poll(() => pageviews).toEqual(paths.map(path => ({
@@ -213,8 +221,17 @@ try {
   }
   await assertOpens(3)
   assert.ok(!JSON.stringify([pageviews, rankOpens]).includes(marker))
-  console.log(`Umami 检查通过：${pageviews.length} 个页面浏览、${rankOpens.length} 个首页打开事件，收集请求均已拦截。SDK：${trackerFile ? 'Umami Cloud 实际脚本' : '接口模拟'}。`)
 } finally {
-  await browser.close()
-  server.close()
+  try {
+    // Keep interception active while existing requests finish and abort new ones.
+    finishing = true
+    await Promise.all(pendingRoutes)
+  } finally {
+    try {
+      await browser.close()
+    } finally {
+      await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
+    }
+  }
 }
+console.log(`Umami 检查通过：${pageviews.length} 个页面浏览、${rankOpens.length} 个首页打开事件，收集请求均已拦截。SDK：${trackerFile ? 'Umami Cloud 实际脚本' : '接口模拟'}。`)

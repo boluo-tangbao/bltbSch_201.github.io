@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "archivedOn": "2026-12-02",
-  "scope": "Rank 迁移参考档案，与公开访问汇总独立",
+  "scope": "建站以来的访问统计档案，保存实测、历史推算和网页汇总同步记录",
   "verifiedSnapshots": {
     "busuanzi": [
       {
@@ -10,7 +10,7 @@
         "label": "同域名累计",
         "metric": "site_pv",
         "count": 2183,
-        "source": "用户于 2026-11-30 提供的不蒜子读数"
+        "source": "2026-11-30 00:36:15（北京时间）的不蒜子 JSONP HTTP 200 响应，正式榜单首页为 Referer，见 Codex 聊天 01a22826-2baa-7213-bc4f-3b91b9bda402"
       },
       {
         "date": "2026-11-30",
@@ -18,15 +18,27 @@
         "label": "榜单首页",
         "metric": "page_pv",
         "count": 670,
-        "source": "用户于 2026-11-30 提供的不蒜子读数"
+        "source": "与同域名累计同一份不蒜子 JSONP 响应"
+      },
+      {
+        "date": "2026-11-30",
+        "scope": "boluo-tangbao.github.io",
+        "label": "同域名访客",
+        "metric": "site_uv",
+        "count": 891,
+        "source": "与同域名累计同一份不蒜子 JSONP 响应"
       }
     ],
-    "busuanziVisitorCount": null,
+    "busuanziVisitorCount": 891,
     "oldestVerifiedBusuanziDeploymentAt": "2026-09-20T10:25:11+08:00",
     "umami": [
       {
         "evidence": "用户提供的 5 张 Umami Cloud 仪表盘截图（This week）",
-        "chartDatesWithActivity": ["2026-11-29", "2026-11-30", "2026-12-01"],
+        "chartDatesWithActivity": [
+          "2026-11-29",
+          "2026-11-30",
+          "2026-12-01"
+        ],
         "capturedAt": null,
         "dashboardTimeZone": null,
         "scope": "Umami 站点属性，包含 Rank 与其他页面",
@@ -39,67 +51,244 @@
         },
         "pathStatistics": {
           "prefix": "/bltbSch_201.github.io/",
-          "columns": ["relativePath", "visitors", "visits", "views"],
+          "columns": [
+            "relativePath",
+            "visitors",
+            "visits",
+            "views"
+          ],
           "rows": [
-            ["rank/", 20, 21, 95],
-            ["rank/places/shanghai-shop-002/", 8, 9, 14],
-            ["rank/places/shanghai-shop-007/", 7, 8, 11],
-            ["rank/places/shanghai-shop-004/", 7, 7, 12],
-            ["rank/places/shanghai-shop-003/", 6, 10, 15],
-            ["rank/places/shanghai-shop-005/", 5, 6, 11],
-            ["rank/places/shanghai-shop-006/", 5, 6, 6],
-            ["rank/places/shanghai-shop-008/", 4, 7, 8],
-            ["rank/places/guangzhou-shop-001/", 4, 4, 6],
-            ["rank/places/shanghai-shop-001/", 4, 4, 6],
-            ["rank/guide/", 4, 4, 4],
-            ["rank/places/shanghai-shop-020/", 3, 3, 3],
-            ["rank/places/shanghai-shop-019/", 2, 5, 5],
-            ["rank/places/shanghai-shop-010/", 2, 4, 5],
-            ["rank/places/shanghai-shop-018/", 2, 3, 4],
-            ["", 2, 2, 2],
-            ["rank/places/shanghai-shop-014/", 2, 2, 2],
-            ["rank/places/shanghai-shop-016/", 2, 2, 2],
-            ["rank/qa/", 2, 2, 2],
-            ["rank/places/shanghai-shop-011/", 2, 2, 2]
+            [
+              "rank/",
+              20,
+              21,
+              95
+            ],
+            [
+              "rank/places/shanghai-shop-002/",
+              8,
+              9,
+              14
+            ],
+            [
+              "rank/places/shanghai-shop-007/",
+              7,
+              8,
+              11
+            ],
+            [
+              "rank/places/shanghai-shop-004/",
+              7,
+              7,
+              12
+            ],
+            [
+              "rank/places/shanghai-shop-003/",
+              6,
+              10,
+              15
+            ],
+            [
+              "rank/places/shanghai-shop-005/",
+              5,
+              6,
+              11
+            ],
+            [
+              "rank/places/shanghai-shop-006/",
+              5,
+              6,
+              6
+            ],
+            [
+              "rank/places/shanghai-shop-008/",
+              4,
+              7,
+              8
+            ],
+            [
+              "rank/places/guangzhou-shop-001/",
+              4,
+              4,
+              6
+            ],
+            [
+              "rank/places/shanghai-shop-001/",
+              4,
+              4,
+              6
+            ],
+            [
+              "rank/guide/",
+              4,
+              4,
+              4
+            ],
+            [
+              "rank/places/shanghai-shop-020/",
+              3,
+              3,
+              3
+            ],
+            [
+              "rank/places/shanghai-shop-019/",
+              2,
+              5,
+              5
+            ],
+            [
+              "rank/places/shanghai-shop-010/",
+              2,
+              4,
+              5
+            ],
+            [
+              "rank/places/shanghai-shop-018/",
+              2,
+              3,
+              4
+            ],
+            [
+              "",
+              2,
+              2,
+              2
+            ],
+            [
+              "rank/places/shanghai-shop-014/",
+              2,
+              2,
+              2
+            ],
+            [
+              "rank/places/shanghai-shop-016/",
+              2,
+              2,
+              2
+            ],
+            [
+              "rank/qa/",
+              2,
+              2,
+              2
+            ],
+            [
+              "rank/places/shanghai-shop-011/",
+              2,
+              2,
+              2
+            ]
           ],
           "unlistedViews": 5
         },
         "visitorBreakdowns": {
-          "columns": ["label", "visitors"],
+          "columns": [
+            "label",
+            "visitors"
+          ],
           "browsers": [
-            ["Edge (Chromium)", 11],
-            ["Chrome", 8],
-            ["iOS", 5],
-            ["Firefox", 2]
+            [
+              "Edge (Chromium)",
+              11
+            ],
+            [
+              "Chrome",
+              8
+            ],
+            [
+              "iOS",
+              5
+            ],
+            [
+              "Firefox",
+              2
+            ]
           ],
           "operatingSystems": [
-            ["Android", 14],
-            ["Windows 10/11", 7],
-            ["iOS", 5]
+            [
+              "Android",
+              14
+            ],
+            [
+              "Windows 10/11",
+              7
+            ],
+            [
+              "iOS",
+              5
+            ]
           ],
           "devices": [
-            ["Mobile", 19],
-            ["Desktop", 7]
+            [
+              "Mobile",
+              19
+            ],
+            [
+              "Desktop",
+              7
+            ]
           ],
           "countries": [
-            ["China", 20],
-            ["Hong Kong SAR China", 3],
-            ["United States", 2],
-            ["United Kingdom", 1]
+            [
+              "China",
+              20
+            ],
+            [
+              "Hong Kong SAR China",
+              3
+            ],
+            [
+              "United States",
+              2
+            ],
+            [
+              "United Kingdom",
+              1
+            ]
           ],
           "listedRegions": [
-            ["Shanghai, China", 8],
-            ["Hubei, China", 1],
-            ["Guangdong, China", 1],
-            ["Fujian, China", 1],
-            ["California, United States", 1]
+            [
+              "Shanghai, China",
+              8
+            ],
+            [
+              "Hubei, China",
+              1
+            ],
+            [
+              "Guangdong, China",
+              1
+            ],
+            [
+              "Fujian, China",
+              1
+            ],
+            [
+              "California, United States",
+              1
+            ]
           ],
           "listedCities": [
-            ["Shanghai, China", 8],
-            ["Suizhou, China", 1],
-            ["Shenzhen, China", 1],
-            ["Xiamen, China", 1],
-            ["Los Angeles, United States", 1]
+            [
+              "Shanghai, China",
+              8
+            ],
+            [
+              "Suizhou, China",
+              1
+            ],
+            [
+              "Shenzhen, China",
+              1
+            ],
+            [
+              "Xiamen, China",
+              1
+            ],
+            [
+              "Los Angeles, United States",
+              1
+            ]
           ]
         },
         "notes": [
@@ -110,7 +299,313 @@
       }
     ]
   },
-  "syncCheckpoint": null,
+  "historicalOverview": {
+    "oldReadAt": "2026-11-30T00:36:15+08:00",
+    "umamiAfterSnapshot": {
+      "startAt": "2026-11-30T00:36:16+08:00",
+      "endAt": "2026-12-03T14:43:34.375+08:00",
+      "source": "Umami Cloud 只读看板网站汇总。正式主机，限页面浏览。首页另按精确路径筛选。",
+      "hostname": "boluo-tangbao.github.io",
+      "domain": {
+        "views": 251,
+        "visits": 34,
+        "visitors": 25
+      },
+      "rankHome": {
+        "path": "/bltbSch_201.github.io/rank/",
+        "views": 105,
+        "visits": 23,
+        "visitors": 22
+      }
+    },
+    "umamiSinceNovember29": {
+      "startAt": "2026-11-29T00:00:00+08:00",
+      "endAt": "2026-12-03T14:43:34.375+08:00",
+      "domain": {
+        "views": 282,
+        "visits": 42,
+        "visitors": 32
+      },
+      "rankHome": {
+        "views": 122,
+        "visits": 28,
+        "visitors": 26
+      }
+    },
+    "pageViewBreakdown": {
+      "prefix": "/bltbSch_201.github.io/",
+      "source": "历史分配模型及 Umami Cloud 路径分组的 Pageview，复用 umamiAfterSnapshot 的查询区间。",
+      "columns": [
+        "relativePath",
+        "label",
+        "legacyViews",
+        "legacySource",
+        "umamiViews",
+        "combinedViews"
+      ],
+      "rows": [
+        [
+          "rank/",
+          "榜单首页",
+          670,
+          "measured",
+          105,
+          775
+        ],
+        [
+          "rank/places/shanghai-shop-003/",
+          "新世界城",
+          181,
+          "estimated",
+          17,
+          198
+        ],
+        [
+          "rank/places/shanghai-shop-002/",
+          "南京路百联",
+          169,
+          "estimated",
+          14,
+          183
+        ],
+        [
+          "rank/places/shanghai-shop-004/",
+          "华盛小亭",
+          145,
+          "estimated",
+          18,
+          163
+        ],
+        [
+          "rank/places/shanghai-shop-007/",
+          "迪美",
+          133,
+          "estimated",
+          12,
+          145
+        ],
+        [
+          "rank/places/shanghai-shop-005/",
+          "百米香榭",
+          133,
+          "estimated",
+          11,
+          144
+        ],
+        [
+          "rank/places/shanghai-shop-008/",
+          "静安大悦城",
+          97,
+          "estimated",
+          8,
+          105
+        ],
+        [
+          "rank/places/shanghai-shop-001/",
+          "第一百货",
+          73,
+          "estimated",
+          10,
+          83
+        ],
+        [
+          "rank/places/shanghai-shop-006/",
+          "五角场百联",
+          72,
+          "estimated",
+          8,
+          80
+        ],
+        [
+          "rank/places/guangzhou-shop-001/",
+          "广州地王广场",
+          72,
+          "estimated",
+          7,
+          79
+        ],
+        [
+          "rank/places/shanghai-shop-010/",
+          "外文书店",
+          60,
+          "estimated",
+          5,
+          65
+        ],
+        [
+          "rank/places/shanghai-shop-019/",
+          "悦沢书店",
+          60,
+          "estimated",
+          5,
+          65
+        ],
+        [
+          "rank/places/shanghai-shop-018/",
+          "环球港",
+          48,
+          "estimated",
+          6,
+          54
+        ],
+        [
+          "rank/guide/",
+          "地图找店",
+          48,
+          "estimated",
+          5,
+          53
+        ],
+        [
+          "rank/places/shanghai-shop-020/",
+          "南方百联 Lab",
+          36,
+          "estimated",
+          3,
+          39
+        ],
+        [
+          "rank/places/shanghai-shop-011/",
+          "悦荟广场",
+          24,
+          "estimated",
+          2,
+          26
+        ],
+        [
+          "rank/places/shanghai-shop-014/",
+          "金桥 LaLaport",
+          24,
+          "estimated",
+          2,
+          26
+        ],
+        [
+          "rank/places/shanghai-shop-016/",
+          "长宁龙之梦",
+          24,
+          "estimated",
+          2,
+          26
+        ],
+        [
+          "rank/qa/",
+          "QA 与建议",
+          24,
+          "estimated",
+          2,
+          26
+        ],
+        [
+          "",
+          "个人主页",
+          20,
+          "estimated",
+          0,
+          20
+        ],
+        [
+          "activities.html",
+          "活动",
+          4,
+          "estimated",
+          0,
+          4
+        ],
+        [
+          "anime.html",
+          "二次元",
+          3,
+          "estimated",
+          0,
+          3
+        ],
+        [
+          "rank/places/guangzhou-shop-002/",
+          "动漫星城（西区）",
+          null,
+          null,
+          3,
+          null
+        ],
+        [
+          "rank/places/shanghai-shop-009/",
+          "五角场万达广场",
+          null,
+          null,
+          2,
+          null
+        ],
+        [
+          "travel.html",
+          "旅行",
+          2,
+          "estimated",
+          0,
+          2
+        ],
+        [
+          "culture.html",
+          "文体",
+          1,
+          "estimated",
+          0,
+          1
+        ],
+        [
+          "rank/places/shanghai-shop-012/",
+          "TPY中心",
+          null,
+          null,
+          1,
+          null
+        ],
+        [
+          "rank/places/shanghai-shop-015/",
+          "美罗城",
+          null,
+          null,
+          1,
+          null
+        ],
+        [
+          "rank/places/suzhou-shop-001/",
+          "龙湖相城天街",
+          null,
+          null,
+          1,
+          null
+        ],
+        [
+          "rank/places/suzhou-shop-002/",
+          "星悦汇",
+          null,
+          null,
+          1,
+          null
+        ]
+      ],
+      "unallocatedLegacyViews": 60
+    },
+    "combinedPageViews": {
+      "domain": 2434,
+      "rankHome": 775,
+      "outsideRankHome": 1659
+    }
+  },
+  "syncCheckpoint": {
+    "status": "pending",
+    "recentVisitors": {
+      "count": 37,
+      "startAt": "2026-11-27T04:26:24.000Z",
+      "endAt": "2026-12-04T04:26:24.000Z"
+    },
+    "recentViews": {
+      "count": 303,
+      "startAt": "2026-11-27T04:26:24.000Z",
+      "endAt": "2026-12-04T04:26:24.000Z"
+    }
+  },
   "manualUmamiReports": {
     "recentVisitors": null,
     "postHandoffOpens": null
@@ -161,157 +656,825 @@
       }
     ],
     "daily": {
-      "columns": ["date", "legacySitePageViews", "legacyHomePageViews", "legacyFirstVisitors", "projectedUmamiHomeOpens"],
+      "columns": [
+        "date",
+        "legacySitePageViews",
+        "legacyHomePageViews",
+        "legacyFirstVisitors",
+        "projectedUmamiHomeOpens"
+      ],
       "rows": [
-        ["2026-09-20", 61, null, 39, null],
-        ["2026-09-21", 74, null, 47, null],
-        ["2026-09-22", 53, null, 34, null],
-        ["2026-09-23", 99, 34, 64, null],
-        ["2026-09-24", 116, 40, 74, null],
-        ["2026-09-25", 112, 39, 72, null],
-        ["2026-09-26", 144, 50, 92, null],
-        ["2026-09-27", 92, 32, 59, null],
-        ["2026-09-28", 91, 32, 58, null],
-        ["2026-09-29", 66, 23, 42, null],
-        ["2026-09-30", 81, 28, 52, null],
-        ["2026-10-01", 80, 28, 51, null],
-        ["2026-10-02", 93, 32, 60, null],
-        ["2026-10-03", 103, 36, 66, null],
-        ["2026-10-04", 76, 26, 49, null],
-        ["2026-10-05", 76, 26, 49, null],
-        ["2026-10-06", 47, 16, 30, null],
-        ["2026-10-07", 48, 16, 31, null],
-        ["2026-10-08", 29, 10, 19, null],
-        ["2026-10-09", 32, 11, 21, null],
-        ["2026-10-10", 21, 7, 14, null],
-        ["2026-10-11", 24, 8, 15, null],
-        ["2026-10-12", 25, 8, 16, null],
-        ["2026-10-13", 18, 6, 12, null],
-        ["2026-10-14", 21, 7, 13, null],
-        ["2026-10-15", 15, 5, 10, null],
-        ["2026-10-16", 16, 5, 10, null],
-        ["2026-10-17", 12, 4, 8, null],
-        ["2026-10-18", 13, 4, 8, null],
-        ["2026-10-19", 10, 3, 6, null],
-        ["2026-10-20", 12, 4, 8, null],
-        ["2026-10-21", 14, 4, 9, null],
-        ["2026-10-22", 10, 3, 6, null],
-        ["2026-10-23", 13, 4, 8, null],
-        ["2026-10-24", 14, 4, 9, null],
-        ["2026-10-25", 12, 4, 8, null],
-        ["2026-10-26", 9, 3, 6, null],
-        ["2026-10-27", 10, 3, 6, null],
-        ["2026-10-28", 7, 2, 5, null],
-        ["2026-10-29", 10, 3, 6, null],
-        ["2026-10-30", 12, 4, 8, null],
-        ["2026-10-31", 10, 3, 6, null],
-        ["2026-11-01", 12, 4, 8, null],
-        ["2026-11-02", 9, 3, 6, null],
-        ["2026-11-03", 11, 3, 7, null],
-        ["2026-11-04", 9, 3, 6, null],
-        ["2026-11-05", 10, 3, 6, null],
-        ["2026-11-06", 7, 2, 5, null],
-        ["2026-11-07", 10, 3, 6, null],
-        ["2026-11-08", 12, 4, 8, null],
-        ["2026-11-09", 9, 3, 6, null],
-        ["2026-11-10", 11, 3, 7, null],
-        ["2026-11-11", 9, 3, 6, null],
-        ["2026-11-12", 10, 3, 6, null],
-        ["2026-11-13", 8, 2, 5, null],
-        ["2026-11-14", 16, 5, 10, null],
-        ["2026-11-15", 7, 2, 5, null],
-        ["2026-11-16", 10, 3, 6, null],
-        ["2026-11-17", 12, 4, 8, null],
-        ["2026-11-18", 9, 3, 6, null],
-        ["2026-11-19", 11, 3, 7, null],
-        ["2026-11-20", 9, 3, 6, null],
-        ["2026-11-21", 10, 3, 6, null],
-        ["2026-11-22", 8, 2, 5, null],
-        ["2026-11-23", 10, 3, 6, null],
-        ["2026-11-24", 7, 2, 5, null],
-        ["2026-11-25", 10, 3, 6, null],
-        ["2026-11-26", 12, 4, 8, null],
-        ["2026-11-27", 9, 3, 6, null],
-        ["2026-11-28", 16, 5, 10, null],
-        ["2026-11-29", 9, 3, 6, null],
-        ["2026-11-30", 10, 3, 6, null],
-        ["2026-12-01", null, null, null, 2],
-        ["2026-12-02", null, null, null, 3],
-        ["2026-12-03", null, null, null, 2],
-        ["2026-12-04", null, null, null, 3],
-        ["2026-12-05", null, null, null, 4],
-        ["2026-12-06", null, null, null, 3],
-        ["2026-12-07", null, null, null, 3],
-        ["2026-12-08", null, null, null, 3],
-        ["2026-12-09", null, null, null, 3],
-        ["2026-12-10", null, null, null, 2],
-        ["2026-12-11", null, null, null, 3],
-        ["2026-12-12", null, null, null, 6],
-        ["2026-12-13", null, null, null, 3],
-        ["2026-12-14", null, null, null, 4]
+        [
+          "2026-09-20",
+          61,
+          null,
+          39,
+          null
+        ],
+        [
+          "2026-09-21",
+          74,
+          null,
+          47,
+          null
+        ],
+        [
+          "2026-09-22",
+          53,
+          null,
+          34,
+          null
+        ],
+        [
+          "2026-09-23",
+          99,
+          34,
+          64,
+          null
+        ],
+        [
+          "2026-09-24",
+          116,
+          40,
+          74,
+          null
+        ],
+        [
+          "2026-09-25",
+          112,
+          39,
+          72,
+          null
+        ],
+        [
+          "2026-09-26",
+          144,
+          50,
+          92,
+          null
+        ],
+        [
+          "2026-09-27",
+          92,
+          32,
+          59,
+          null
+        ],
+        [
+          "2026-09-28",
+          91,
+          32,
+          58,
+          null
+        ],
+        [
+          "2026-09-29",
+          66,
+          23,
+          42,
+          null
+        ],
+        [
+          "2026-09-30",
+          81,
+          28,
+          52,
+          null
+        ],
+        [
+          "2026-10-01",
+          80,
+          28,
+          51,
+          null
+        ],
+        [
+          "2026-10-02",
+          93,
+          32,
+          60,
+          null
+        ],
+        [
+          "2026-10-03",
+          103,
+          36,
+          66,
+          null
+        ],
+        [
+          "2026-10-04",
+          76,
+          26,
+          49,
+          null
+        ],
+        [
+          "2026-10-05",
+          76,
+          26,
+          49,
+          null
+        ],
+        [
+          "2026-10-06",
+          47,
+          16,
+          30,
+          null
+        ],
+        [
+          "2026-10-07",
+          48,
+          16,
+          31,
+          null
+        ],
+        [
+          "2026-10-08",
+          29,
+          10,
+          19,
+          null
+        ],
+        [
+          "2026-10-09",
+          32,
+          11,
+          21,
+          null
+        ],
+        [
+          "2026-10-10",
+          21,
+          7,
+          14,
+          null
+        ],
+        [
+          "2026-10-11",
+          24,
+          8,
+          15,
+          null
+        ],
+        [
+          "2026-10-12",
+          25,
+          8,
+          16,
+          null
+        ],
+        [
+          "2026-10-13",
+          18,
+          6,
+          12,
+          null
+        ],
+        [
+          "2026-10-14",
+          21,
+          7,
+          13,
+          null
+        ],
+        [
+          "2026-10-15",
+          15,
+          5,
+          10,
+          null
+        ],
+        [
+          "2026-10-16",
+          16,
+          5,
+          10,
+          null
+        ],
+        [
+          "2026-10-17",
+          12,
+          4,
+          8,
+          null
+        ],
+        [
+          "2026-10-18",
+          13,
+          4,
+          8,
+          null
+        ],
+        [
+          "2026-10-19",
+          10,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-10-20",
+          12,
+          4,
+          8,
+          null
+        ],
+        [
+          "2026-10-21",
+          14,
+          4,
+          9,
+          null
+        ],
+        [
+          "2026-10-22",
+          10,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-10-23",
+          13,
+          4,
+          8,
+          null
+        ],
+        [
+          "2026-10-24",
+          14,
+          4,
+          9,
+          null
+        ],
+        [
+          "2026-10-25",
+          12,
+          4,
+          8,
+          null
+        ],
+        [
+          "2026-10-26",
+          9,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-10-27",
+          10,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-10-28",
+          7,
+          2,
+          5,
+          null
+        ],
+        [
+          "2026-10-29",
+          10,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-10-30",
+          12,
+          4,
+          8,
+          null
+        ],
+        [
+          "2026-10-31",
+          10,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-01",
+          12,
+          4,
+          8,
+          null
+        ],
+        [
+          "2026-11-02",
+          9,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-03",
+          11,
+          3,
+          7,
+          null
+        ],
+        [
+          "2026-11-04",
+          9,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-05",
+          10,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-06",
+          7,
+          2,
+          5,
+          null
+        ],
+        [
+          "2026-11-07",
+          10,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-08",
+          12,
+          4,
+          8,
+          null
+        ],
+        [
+          "2026-11-09",
+          9,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-10",
+          11,
+          3,
+          7,
+          null
+        ],
+        [
+          "2026-11-11",
+          9,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-12",
+          10,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-13",
+          8,
+          2,
+          5,
+          null
+        ],
+        [
+          "2026-11-14",
+          16,
+          5,
+          10,
+          null
+        ],
+        [
+          "2026-11-15",
+          7,
+          2,
+          5,
+          null
+        ],
+        [
+          "2026-11-16",
+          10,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-17",
+          12,
+          4,
+          8,
+          null
+        ],
+        [
+          "2026-11-18",
+          9,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-19",
+          11,
+          3,
+          7,
+          null
+        ],
+        [
+          "2026-11-20",
+          9,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-21",
+          10,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-22",
+          8,
+          2,
+          5,
+          null
+        ],
+        [
+          "2026-11-23",
+          10,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-24",
+          7,
+          2,
+          5,
+          null
+        ],
+        [
+          "2026-11-25",
+          10,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-26",
+          12,
+          4,
+          8,
+          null
+        ],
+        [
+          "2026-11-27",
+          9,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-28",
+          16,
+          5,
+          10,
+          null
+        ],
+        [
+          "2026-11-29",
+          9,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-11-30",
+          10,
+          3,
+          6,
+          null
+        ],
+        [
+          "2026-12-01",
+          null,
+          null,
+          null,
+          2
+        ],
+        [
+          "2026-12-02",
+          null,
+          null,
+          null,
+          3
+        ],
+        [
+          "2026-12-03",
+          null,
+          null,
+          null,
+          2
+        ],
+        [
+          "2026-12-04",
+          null,
+          null,
+          null,
+          3
+        ],
+        [
+          "2026-12-05",
+          null,
+          null,
+          null,
+          4
+        ],
+        [
+          "2026-12-06",
+          null,
+          null,
+          null,
+          3
+        ],
+        [
+          "2026-12-07",
+          null,
+          null,
+          null,
+          3
+        ],
+        [
+          "2026-12-08",
+          null,
+          null,
+          null,
+          3
+        ],
+        [
+          "2026-12-09",
+          null,
+          null,
+          null,
+          3
+        ],
+        [
+          "2026-12-10",
+          null,
+          null,
+          null,
+          2
+        ],
+        [
+          "2026-12-11",
+          null,
+          null,
+          null,
+          3
+        ],
+        [
+          "2026-12-12",
+          null,
+          null,
+          null,
+          6
+        ],
+        [
+          "2026-12-13",
+          null,
+          null,
+          null,
+          3
+        ],
+        [
+          "2026-12-14",
+          null,
+          null,
+          null,
+          4
+        ]
       ]
     },
     "allocation": {
       "prefix": "/bltbSch_201.github.io/",
-      "columns": ["relativePath", "label", "pageViews"],
+      "columns": [
+        "relativePath",
+        "label",
+        "pageViews"
+      ],
       "rankHomePageViews": 670,
       "rankOtherPageViews": 1483,
       "rankOther": [
-        ["rank/places/shanghai-shop-002/", "南京路百联", 169],
-        ["rank/places/shanghai-shop-007/", "迪美", 133],
-        ["rank/places/shanghai-shop-004/", "华盛小亭", 145],
-        ["rank/places/shanghai-shop-003/", "新世界城", 181],
-        ["rank/places/shanghai-shop-005/", "百米香榭", 133],
-        ["rank/places/shanghai-shop-006/", "五角场百联", 72],
-        ["rank/places/shanghai-shop-008/", "静安大悦城", 97],
-        ["rank/places/guangzhou-shop-001/", "广州地王广场", 72],
-        ["rank/places/shanghai-shop-001/", "第一百货", 73],
-        ["rank/guide/", "地图找店", 48],
-        ["rank/places/shanghai-shop-020/", "南方百联 Lab", 36],
-        ["rank/places/shanghai-shop-019/", "悦沢书店", 60],
-        ["rank/places/shanghai-shop-010/", "外文书店", 60],
-        ["rank/places/shanghai-shop-018/", "环球港", 48],
-        ["rank/places/shanghai-shop-014/", "金桥 LaLaport", 24],
-        ["rank/places/shanghai-shop-016/", "长宁龙之梦", 24],
-        ["rank/qa/", "QA 与建议", 24],
-        ["rank/places/shanghai-shop-011/", "悦荟广场", 24],
-        [null, "其他 Rank 页面", 60]
+        [
+          "rank/places/shanghai-shop-002/",
+          "南京路百联",
+          169
+        ],
+        [
+          "rank/places/shanghai-shop-007/",
+          "迪美",
+          133
+        ],
+        [
+          "rank/places/shanghai-shop-004/",
+          "华盛小亭",
+          145
+        ],
+        [
+          "rank/places/shanghai-shop-003/",
+          "新世界城",
+          181
+        ],
+        [
+          "rank/places/shanghai-shop-005/",
+          "百米香榭",
+          133
+        ],
+        [
+          "rank/places/shanghai-shop-006/",
+          "五角场百联",
+          72
+        ],
+        [
+          "rank/places/shanghai-shop-008/",
+          "静安大悦城",
+          97
+        ],
+        [
+          "rank/places/guangzhou-shop-001/",
+          "广州地王广场",
+          72
+        ],
+        [
+          "rank/places/shanghai-shop-001/",
+          "第一百货",
+          73
+        ],
+        [
+          "rank/guide/",
+          "地图找店",
+          48
+        ],
+        [
+          "rank/places/shanghai-shop-020/",
+          "南方百联 Lab",
+          36
+        ],
+        [
+          "rank/places/shanghai-shop-019/",
+          "悦沢书店",
+          60
+        ],
+        [
+          "rank/places/shanghai-shop-010/",
+          "外文书店",
+          60
+        ],
+        [
+          "rank/places/shanghai-shop-018/",
+          "环球港",
+          48
+        ],
+        [
+          "rank/places/shanghai-shop-014/",
+          "金桥 LaLaport",
+          24
+        ],
+        [
+          "rank/places/shanghai-shop-016/",
+          "长宁龙之梦",
+          24
+        ],
+        [
+          "rank/qa/",
+          "QA 与建议",
+          24
+        ],
+        [
+          "rank/places/shanghai-shop-011/",
+          "悦荟广场",
+          24
+        ],
+        [
+          null,
+          "其他 Rank 页面",
+          60
+        ]
       ],
       "nonRankPageViews": 30,
       "nonRank": [
-        ["", "个人主页", 20],
-        ["activities.html", "活动", 4],
-        ["anime.html", "二次元", 3],
-        ["travel.html", "旅行", 2],
-        ["culture.html", "文体", 1]
+        [
+          "",
+          "个人主页",
+          20
+        ],
+        [
+          "activities.html",
+          "活动",
+          4
+        ],
+        [
+          "anime.html",
+          "二次元",
+          3
+        ],
+        [
+          "travel.html",
+          "旅行",
+          2
+        ],
+        [
+          "culture.html",
+          "文体",
+          1
+        ]
       ]
     },
     "visitorBreakdowns": {
-      "columns": ["label", "visitors"],
+      "kind": "historical-estimate",
+      "estimatedThrough": "2026-11-30",
+      "sampleSize": 1400,
+      "source": "旧阶段本地历史模型。人数以模型中的 1400 位访客为基数，各维度分别分配。实测不蒜子 site_uv 891 单独保留。",
+      "columns": [
+        "label",
+        "visitors"
+      ],
       "browsers": [
-        ["Edge", 592],
-        ["Chrome", 431],
-        ["iOS", 269],
-        ["Firefox", 108]
+        [
+          "Edge",
+          592
+        ],
+        [
+          "Chrome",
+          431
+        ],
+        [
+          "iOS",
+          269
+        ],
+        [
+          "Firefox",
+          108
+        ]
       ],
       "operatingSystems": [
-        ["Android", 754],
-        ["Windows", 377],
-        ["iOS", 269]
+        [
+          "Android",
+          754
+        ],
+        [
+          "Windows",
+          377
+        ],
+        [
+          "iOS",
+          269
+        ]
       ],
       "devices": [
-        ["手机", 1023],
-        ["桌面", 377]
+        [
+          "手机",
+          1023
+        ],
+        [
+          "桌面",
+          377
+        ]
       ],
       "countries": [
-        ["中国大陆", 1077],
-        ["中国香港", 161],
-        ["美国", 108],
-        ["英国", 54]
+        [
+          "中国大陆",
+          1077
+        ],
+        [
+          "中国香港",
+          161
+        ],
+        [
+          "美国",
+          108
+        ],
+        [
+          "英国",
+          54
+        ]
       ]
     },
     "notes": [
-      "两笔不蒜子 PV 合计取自历史快照。逐日与逐路径分配、独立访客、会话和 Umami 续算均为模拟。",
+      "同域 PV 及其中的首页 PV 分别来自旧快照。逐日与逐路径分配、模型中的访客与会话、未来预测均为模拟。历史汇总优先采用覆盖相同时段和指标的实测值。",
       "旧首页 PV 包含在同域 PV 中。空值对应模拟区间外或未分配的范围。",
       "模拟独立访客按首次出现日分配。模拟交接日期与真实交接分别记录。"
     ]
