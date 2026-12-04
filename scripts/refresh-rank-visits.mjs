@@ -24,10 +24,12 @@ function beijingTime(value) {
 export function validateHandoff(handoff) {
   if (!handoff) throw new Error('请先封存不蒜子首页读数及 Umami 验证依据')
   const { at, scope, old, verified } = handoff
-  if (scope !== rankHomePath || old?.metric !== 'page_pv' || !positiveInteger(old.count)
+  // `page_pv` seals the legacy counter directly; `combined_views` seals the archive total when the
+  // event stream only started after the old snapshot.
+  if (scope !== rankHomePath || !['page_pv', 'combined_views'].includes(old?.metric) || !positiveInteger(old.count)
     || !hasSource(old.source) || !hasSource(old.scopeEvidence)
     || !hasSource(verified?.source) || !positiveInteger(verified.count)) {
-    throw new Error('交接必须记录首页 page_pv、范围依据与已验证的 Umami 事件数')
+    throw new Error('交接必须记录首页 page_pv 或 combined_views、范围依据与已验证的 Umami 事件数')
   }
   if (!(beijingTime(verified.from) < beijingTime(verified.through) && beijingTime(verified.through) <= beijingTime(at))) {
     throw new Error('Umami 验证区间须在交接时刻之前结束')

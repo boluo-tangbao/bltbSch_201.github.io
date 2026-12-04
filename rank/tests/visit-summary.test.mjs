@@ -200,3 +200,20 @@ test('adds only post-handoff events, keeps Beijing-day gaps and retains the last
     handoff: { ...handoff, scope: 'boluo-tangbao.github.io' }, previous: pending, query, now,
   }), /首页 page_pv/)
 })
+
+test('seals an archived combined total when events only start after the old snapshot', async () => {
+  const combined = {
+    ...handoff,
+    old: { ...handoff.old, metric: 'combined_views', count: 841 },
+    verified: { from: '2026-11-30T12:00:00+08:00', through: handoff.at, count: 3, source: 'fixture' },
+  }
+  const query = async start => start === Date.parse(combined.at)
+    ? [row('2026-12-01', 4), row('2026-12-02', 2)]
+    : [row('2026-11-30', 3)]
+  const summary = await refreshRankVisits({ handoff: combined, previous: pending, now, query })
+  assert.equal(summary.total, 847)
+  assert.equal(summary.umamiOpens, 6)
+  await assert.rejects(() => refreshRankVisits({
+    handoff: { ...combined, old: { ...combined.old, metric: '估算' } }, previous: pending, now, query,
+  }), /combined_views/)
+})

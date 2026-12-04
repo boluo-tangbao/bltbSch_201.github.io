@@ -1,13 +1,15 @@
 {
-  "status": "pending",
+  "status": "active",
+  "total": 841,
+  "updatedAt": "2026-12-04T09:49:15.000Z",
   "recentVisitors": {
-    "count": 37,
-    "startAt": "2026-11-27T04:26:24.000Z",
-    "endAt": "2026-12-04T04:26:24.000Z"
+    "count": 43,
+    "startAt": "2026-11-27T09:49:15.000Z",
+    "endAt": "2026-12-04T09:49:15.000Z"
   },
   "recentViews": {
-    "count": 303,
-    "startAt": "2026-11-27T04:26:24.000Z",
-    "endAt": "2026-12-04T04:26:24.000Z"
+    "count": 348,
+    "startAt": "2026-11-27T09:49:15.000Z",
+    "endAt": "2026-12-04T09:49:15.000Z"
   }
 }
