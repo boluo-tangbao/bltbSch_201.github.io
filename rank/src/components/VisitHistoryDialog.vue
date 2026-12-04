@@ -12,17 +12,17 @@ const count = (value: number) => value.toLocaleString('zh-CN')
 // A live reading may only raise an archived total, so a reset counter can never make the numbers go backwards.
 const liveViews = computed(() => (live.value?.views ?? 0) >= archive.domainViews ? live.value?.views : undefined)
 const liveVisitors = computed(() => (live.value?.visitors ?? 0) >= archive.totalVisitors ? live.value?.visitors : undefined)
-const liveLabels = computed(() => [liveViews.value && '同域名累计', liveVisitors.value && '总访客'].filter(Boolean).join('与'))
+const liveLabels = computed(() => [liveViews.value && '全站累计', liveVisitors.value && '总访客'].filter(Boolean).join('与'))
 const cards = computed(() => [
   {
-    label: '同域名累计',
+    label: '全站累计',
     value: count(liveViews.value ?? archive.domainViews),
     unit: '次浏览', note: '整站串门次数', hero: true,
   },
   {
     label: '首页累计',
     value: count(summary.value?.status === 'active' ? summary.value.total : archive.rankHomeViews),
-    unit: '次浏览', note: '榜单首页被打开',
+    unit: '次浏览', note: '榜单被查看',
   },
   {
     label: '总访客',
@@ -63,7 +63,7 @@ onBeforeUnmount(() => dialog.value?.close())
       </div>
       <button type="button" class="history-close" aria-label="关闭网站访问统计" @click="dialog?.close()">关闭</button>
     </header>
-    <p class="history-lede">你来串门的次数，汤包都记在小本本上 ♡</p>
+    <p class="history-lede">你来串门的次数，汤包都记在小本本上！！</p>
     <dl class="history-cards">
       <div v-for="card in cards" :key="card.label" class="history-card" :class="{ 'is-hero': card.hero }">
         <dt>{{ card.label }}</dt>

@@ -42,7 +42,7 @@ test('history dialog refreshes the archived totals only when the live reading is
 
   await trigger.click()
   await expect(panel).toBeVisible()
-  await expect(card(panel, '同域名累计')).toContainText('2,500')
+  await expect(card(panel, '全站累计')).toContainText('2,500')
   await expect(card(panel, '总访客')).toContainText('950')
   await expect(panel.locator('.history-foot time')).toHaveCount(1)
   await expect(panel.locator('.history-foot')).toContainText('最近现读于')
@@ -52,7 +52,7 @@ test('history dialog refreshes the archived totals only when the live reading is
   await page.keyboard.press('Escape')
   await page.reload()
   await trigger.click()
-  await expect(card(panel, '同域名累计')).toContainText(archivedDomain)
+  await expect(card(panel, '全站累计')).toContainText(archivedDomain)
   await expect(card(panel, '总访客')).toContainText(archivedVisitors)
 
   // With no live reading at all the dialog keeps the archived截面 and labels it as such.
@@ -60,7 +60,7 @@ test('history dialog refreshes the archived totals only when the live reading is
   await page.keyboard.press('Escape')
   await page.reload()
   await trigger.click()
-  await expect(card(panel, '同域名累计')).toContainText(archivedDomain)
+  await expect(card(panel, '全站累计')).toContainText(archivedDomain)
   await expect(panel.locator('.history-foot')).toContainText('历史读数统计截至')
   expect(await panel.innerText()).not.toMatch(/不蒜子|Umami|估算/)
 })

@@ -57,7 +57,7 @@ analytics.track('city_selected', { city: 'shanghai' })
 const available = analytics.isEnabled()
 ```
 
-业务事件白名单为空。待发布的 `rank_home_open` 由排行首页文档的统计入口提交一次，只带固定事件名和公开路径。扩展时先在 [事件字典](governance/METRICS.md) 登记，再在 [analytics.js](../assets/js/analytics.js) 配置有限字段值。事件字段仅使用公开 ID 或离散枚举，行程和反馈只使用操作类型。
+业务事件白名单目前只含 `rank_home_open`：榜单首页文档完整打开或刷新后由统计入口提交一次，只带固定事件名和公开路径。其余业务事件仍为空。扩展时先在 [事件字典](governance/METRICS.md) 登记，再在 [analytics.js](../assets/js/analytics.js) 配置有限字段值。事件字段仅使用公开 ID 或离散枚举，行程和反馈只使用操作类型。
 
 ### 性能对比
 

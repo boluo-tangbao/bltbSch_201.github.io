@@ -175,11 +175,12 @@ test('访问统计：进入页面、刷新与切换介绍都不加载计数服�
     await page.goto(entry)
     await page.reload()
     await expect(page.locator('script[src*="busuanzi"]')).toHaveCount(0)
-    if (await page.locator('.visit-counter').count()) await expect(page.locator('.visit-counter')).toContainText('本地预览不计入访问')
+    if (await page.locator('.visit-counter').count()) await expect(page.locator('.visit-counter')).toContainText('总浏览')
   }
   for (const place of places.slice(0, 2)) {
     await page.goto('guide/' + placeDetailHash(place.id))
-    await expect(page.locator('.visit-counter')).toContainText('本地预览不计入访问')
+    await expect(page.locator('.visit-counter')).toContainText('总浏览')
+    await expect(page.locator('script[src*="busuanzi"]')).toHaveCount(0)
   }
 })
 

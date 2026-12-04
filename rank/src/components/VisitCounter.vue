@@ -1,54 +1,50 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import archive from 'virtual:visit-history'
 import DeferredFeature from './DeferredFeature.vue'
-import { beijingVisitTime, isProductionHost, loadLegacyVisitCounts, loadVisitSummary, type VisitSummary } from '../utils/visitSummary'
-const historyUrl = import.meta.env.BASE_URL + 'qa/#visit-history'
+import { beijingVisitTime, isProductionHost, loadLegacyVisitCounts, loadVisitSummary } from '../utils/visitSummary'
 const loadHistory = () => import('./VisitHistoryDialog.vue')
 const showHistory = ref(false)
-const state = ref<'loading' | 'legacy' | 'ready' | 'failed' | 'local'>('loading')
-const summary = ref<Extract<VisitSummary, { status: 'active' }>>()
-const recentVisitors = ref<VisitSummary['recentVisitors']>()
-const legacyCount = ref('')
+const totalViews = ref(archive.domainViews)
+const visitorThrough = ref<string>()
+const footerTime = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+})
 onMounted(async () => {
-  if (!isProductionHost()) { state.value = 'local'; return }
   try {
     const result = await loadVisitSummary()
-    recentVisitors.value = result.recentVisitors
-    if (result.status === 'active') {
-      summary.value = result
-      state.value = 'ready'
-    } else {
-      const legacy = await loadLegacyVisitCounts()
-      legacyCount.value = legacy.views ?? ''
-      state.value = legacyCount.value ? 'legacy' : 'failed'
-    }
-  } catch {
-    state.value = 'failed'
-  }
+    visitorThrough.value = result.recentVisitors?.endAt
+    if (!isProductionHost() || result.status !== 'pending') return
+    const { views } = await loadLegacyVisitCounts()
+    const liveViews = Number(views)
+    if (Number.isSafeInteger(liveViews) && liveViews > totalViews.value) totalViews.value = liveViews
+  } catch { /* Keep the archived total if a live reading is unavailable. */ }
 })
 </script>
 <template>
-  <div class="visit-counter" role="status" aria-live="polite">
-    <span v-if="summary">榜单首页累计打开 <strong>{{ summary.total.toLocaleString('zh-CN') }}</strong> 次</span>
-    <small v-if="summary">累计更新于 <time :datetime="summary.updatedAt">{{ beijingVisitTime(summary.updatedAt) }}</time></small>
-    <span v-if="state === 'legacy'">同域名累计访问 <strong>{{ legacyCount }}</strong> 次</span>
-    <span v-if="state === 'loading'">访问次数加载中…</span>
-    <span v-else-if="state === 'failed'">访问统计暂不可用</span>
-    <span v-else-if="state === 'local'">本地预览不计入访问</span>
-    <span v-if="recentVisitors">近 7 天站点访客 <strong>{{ recentVisitors.count.toLocaleString('zh-CN') }}</strong> 人</span>
-    <small v-if="recentVisitors">访客统计截至 <time :datetime="recentVisitors.endAt">{{ beijingVisitTime(recentVisitors.endAt) }}</time></small>
-    <small v-if="summary">打开或刷新榜单首页计一次 · <a :href="historyUrl">统计说明</a></small>
-    <small v-else-if="state === 'legacy'"><a :href="historyUrl">统计说明</a></small>
+  <div class="visit-counter">
+    <div class="visit-readout">
+      <span role="status">总浏览 <strong>{{ totalViews.toLocaleString('zh-CN') }}</strong> 次</span>
+      <small v-if="visitorThrough">访客统计截至 <time :datetime="visitorThrough" :title="beijingVisitTime(visitorThrough)">{{ footerTime.format(new Date(visitorThrough)) }}</time></small>
+    </div>
     <button type="button" class="history-trigger" aria-haspopup="dialog" @click="showHistory = true">历史访问统计</button>
   </div>
   <DeferredFeature v-if="showHistory" :loader="loadHistory" title="历史访问统计" @close="showHistory = false" />
 </template>
 
 <style scoped>
+.visit-counter {
+  flex-direction: row;
+  align-items: center;
+  gap: 50px;
+  white-space: nowrap;
+}
+.visit-readout { display: grid; line-height: 1.25; }
+.visit-readout small { font-size: .6875rem; }
 .history-trigger {
-  align-self: center;
-  min-height: 44px;
-  padding: 5px 13px;
+  position: relative;
+  min-height: 30px;
+  padding: 4px 8px;
   border: 1px solid currentColor;
   border-radius: 5px;
   background: transparent;
@@ -56,6 +52,8 @@ onMounted(async () => {
   font: 600 .875rem/1.4 var(--ui-font-playful);
   cursor: pointer;
 }
+/* Keep the compact footer button while the pointer target stays at 44px. */
+.history-trigger::after { content: ''; position: absolute; inset: -7px 0; }
 .history-trigger:is(:hover,:focus-visible) { background: #ffffff24; }
 .history-trigger:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 </style>

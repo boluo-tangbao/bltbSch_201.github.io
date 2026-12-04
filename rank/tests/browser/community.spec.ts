@@ -37,7 +37,7 @@ test('QA submission prepares a public GitHub suggestion, lists real API results,
   await expect(page.getByRole('alert')).toContainText('访问较频繁')
   failing = false; await page.getByRole('button', { name: '刷新建议' }).click()
   await expect(page.getByRole('alert')).toHaveCount(0)
-  await expect(page.getByText('本地预览不计入访问')).toBeVisible()
+  await expect(page.locator('.visit-counter')).toContainText('总浏览')
 })
 
 test('bottom guestbook supports direct link, latest-first pages, empty state and retry', async ({ page }) => {
@@ -66,7 +66,7 @@ test('bottom guestbook supports direct link, latest-first pages, empty state and
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
-test('production counter loads once per page and fails honestly when service is blocked', async ({ page }) => {
+test('production footer shows a single browsing total and opens the history dialog', async ({ page }) => {
   const production = 'https://boluo-tangbao.github.io/bltbSch_201.github.io/rank/'
   const prefix = new URL(production).pathname
   await page.route('https://boluo-tangbao.github.io/**', route => {
@@ -88,13 +88,20 @@ test('production counter loads once per page and fails honestly when service is 
   } : { status: 'pending', recentVisitors, recentViews } }))
   await page.route('https://busuanzi.ibruce.info/**', route => {
     calls++
-    return failing ? route.abort() : route.fulfill({ contentType: 'text/javascript', body: `document.getElementById('busuanzi_value_site_pv').textContent='${calls}'` })
+    const views = calls === 2 ? 999999 : 1
+    return failing ? route.abort() : route.fulfill({ contentType: 'text/javascript', body: `
+      document.getElementById('busuanzi_value_site_pv').textContent='${views}'
+      document.getElementById('busuanzi_value_site_uv').textContent='1'
+    ` })
   })
   await page.goto(production)
-  await expect(page.locator('.visit-counter')).toContainText('累计访问 1 次')
-  await expect(page.locator('.visit-counter')).toContainText('近 7 天站点访客 26 人')
   const archive = JSON.parse(readFileSync('../data/rank-visit-archive.json', 'utf8'))
   const history = archive.historicalOverview
+  const footerCounter = page.locator('.visit-counter')
+  const archivedViews = history.combinedPageViews.domain.toLocaleString('zh-CN')
+  await expect(footerCounter.getByRole('status')).toContainText(`总浏览 ${archivedViews} 次`)
+  await expect(footerCounter).not.toContainText('近 7 天')
+  await expect(footerCounter.locator('time')).toHaveAttribute('datetime', recentVisitors.endAt)
   const historyTrigger = page.getByRole('button', { name: '历史访问统计' })
   const panel = page.getByRole('dialog', { name: '网站访问统计' })
   await expect(panel).toHaveCount(0)
@@ -116,25 +123,32 @@ test('production counter loads once per page and fails honestly when service is 
   await page.keyboard.press('Escape')
   await expect(panel).toHaveCount(0)
   await expect(historyTrigger).toBeFocused()
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 740 })
+    expect(await footerCounter.evaluate(node => {
+      const readout = node.querySelector('.visit-readout')!
+      const [count, cutoff] = Array.from(readout.children, child => child.getBoundingClientRect())
+      const button = node.querySelector('button')!.getBoundingClientRect()
+      return count.bottom <= cutoff.top + 1 && readout.getBoundingClientRect().right <= button.left &&
+        count.top < button.bottom && cutoff.bottom > button.top &&
+        node.scrollWidth <= node.clientWidth
+    })).toBe(true)
+  }
   await page.setViewportSize({ width: 1440, height: 1100 })
   await page.getByRole('searchbox').fill('筛选不计数')
   expect(calls).toBe(1)
   await page.reload()
-  await expect(page.locator('.visit-counter')).toContainText('累计访问 2 次')
+  await expect(footerCounter.getByRole('status')).toContainText('总浏览 999,999 次')
   await page.getByRole('link', { name: 'QA 与建议', exact: true }).click()
-  await expect(page.locator('.visit-counter')).toContainText('累计访问 3 次')
+  await expect(footerCounter.getByRole('status')).toContainText(`总浏览 ${archivedViews} 次`)
   failing = true
   await page.reload()
-  await expect(page.locator('.visit-counter')).toContainText('访问统计暂不可用')
-  await expect(page.getByText('累计访问', { exact: false })).not.toBeVisible()
+  await expect(footerCounter.getByRole('status')).toContainText(`总浏览 ${archivedViews} 次`)
   sealed = true
   const legacyCalls = calls
   await page.goto(production + 'qa/#visit-history')
   await page.reload()
-  await expect(page.locator('.visit-counter')).toContainText('榜单首页累计打开 701 次')
-  await expect(page.locator('.visit-counter')).toContainText('近 7 天站点访客 26 人')
-  await expect(page.locator('.visit-counter time').first()).toHaveAttribute('datetime', '2026-12-02T00:23:00Z')
-  await expect(page.locator('.visit-counter time').last()).toHaveAttribute('datetime', recentVisitors.endAt)
+  await expect(footerCounter.getByRole('status')).toContainText(`总浏览 ${archivedViews} 次`)
   await expect(page.locator('#visit-history')).toContainText('每次完整打开或刷新榜单首页记一次')
   await expect(page.locator('#visit-history')).toContainText('总访客是历史上到过的朋友数')
   await expect(page.locator('#visit-history')).not.toContainText(/不蒜子|Umami|估算/)
