@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - .github/workflows/tmp-handoff-audit.yml
+      - scripts/tmp-handoff-audit.mjs
 permissions:
   contents: read
 jobs:
