@@ -617,34 +617,34 @@
         "source": "GitHub Actions run 47308310322（Temporary handoff audit，只读看板查询）"
       }
     },
-    "updatedAt": "2026-12-04T14:55:22.000Z",
-    "umamiOpens": 12,
-    "total": 853,
+    "updatedAt": "2026-12-04T15:05:38.000Z",
+    "umamiOpens": 13,
+    "total": 854,
     "daily": {
       "before": {
         "2026-12-03": 5,
         "2026-12-04": 26
       },
       "after": {
-        "2026-12-04": 12
+        "2026-12-04": 13
       }
     },
     "domain": {
       "baseline": 2434,
       "baselineAt": "2026-12-03T14:43:34+08:00",
-      "updatedAt": "2026-12-04T14:55:22.000Z",
-      "pageviews": 90,
-      "total": 2524
+      "updatedAt": "2026-12-04T15:05:38.000Z",
+      "pageviews": 103,
+      "total": 2537
     },
     "recentVisitors": {
-      "count": 46,
-      "startAt": "2026-11-27T14:55:22.000Z",
-      "endAt": "2026-12-04T14:55:22.000Z"
+      "count": 48,
+      "startAt": "2026-11-27T15:05:38.000Z",
+      "endAt": "2026-12-04T15:05:38.000Z"
     },
     "recentViews": {
-      "count": 372,
-      "startAt": "2026-11-27T14:55:22.000Z",
-      "endAt": "2026-12-04T14:55:22.000Z"
+      "count": 385,
+      "startAt": "2026-11-27T15:05:38.000Z",
+      "endAt": "2026-12-04T15:05:38.000Z"
     }
   },
   "manualUmamiReports": {
