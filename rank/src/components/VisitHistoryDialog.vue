@@ -29,7 +29,7 @@ const cards = computed(() => [
   },
   {
     label: '首页累计',
-    value: count(summaryRankHome ?? archive.rankHomeViews),
+    value: count(summaryRankHome.value ?? archive.rankHomeViews),
     unit: '次浏览', note: '榜单被查看',
   },
   {
