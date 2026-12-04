@@ -1,0 +1,20 @@
+name: Temporary handoff audit
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-handoff-audit.yml
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Print rank_home_open counts
+        env:
+          UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
+          UMAMI_SHARE_URL: ${{ secrets.UMAMI_SHARE_URL }}
+        run: node scripts/tmp-handoff-audit.mjs
