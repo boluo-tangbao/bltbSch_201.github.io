@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { cloudQuery, cloudVisitorQuery, publicVisitSummary, refreshManualVisitSummary, refreshPublicVisitSummary, refreshRankVisits, sharedBoardQueries, verifyRankVisits } from '../../scripts/refresh-rank-visits.mjs'
+import { cloudQuery, cloudRecentQuery, publicVisitSummary, refreshManualVisitSummary, refreshPublicVisitSummary, refreshRankVisits, sharedBoardQueries, verifyRankVisits } from '../../scripts/refresh-rank-visits.mjs'
 import { rankHomeOpenEvent, rankHomePath, umamiWebsiteId } from '../../assets/js/analytics.js'
 
 const handoff = {
@@ -16,7 +16,7 @@ test('reads only the configured website aggregates through its public board', as
   const slug = 'test-share'
   const shareUrl = `https://cloud.umami.is/share/${slug}/Rank`
   const requests = []
-  const { query, queryVisitors } = sharedBoardQueries(shareUrl, (url, options) => {
+  const { query, queryRecent } = sharedBoardQueries(shareUrl, (url, options) => {
     requests.push(url.href)
     assert.equal(options.redirect, 'error')
     if (url.pathname === `/api/share/${slug}`) {
@@ -33,39 +33,46 @@ test('reads only the configured website aggregates through its public board', as
     assert.equal(options.headers['x-umami-share-context'], '1')
     if (url.pathname === `/api/websites/${umamiWebsiteId}/stats`) {
       assert.equal(url.searchParams.get('eventType'), '1')
-      return Response.json({ visitors: 4 })
+      return Response.json({ visitors: 4, pageviews: 12 })
     }
     assert.equal(url.pathname, `/api/websites/${umamiWebsiteId}/events/series`)
     assert.equal(url.searchParams.get('event'), rankHomeOpenEvent)
     assert.equal(url.searchParams.get('path'), rankHomePath)
     return Response.json([])
   })
-  assert.equal(await queryVisitors(1000, 2000), 4)
+  assert.deepEqual(await queryRecent(1000, 2000), { visitors: 4, views: 12 })
   assert.deepEqual(await query(1000, 2000), [])
   assert.equal(requests.length, 4)
 })
 
 test('rejects edit links, other sites, and shares that disable filters', async () => {
   const badLink = sharedBoardQueries('https://cloud.umami.is/boards/edit', () => { throw new Error('unexpected request') })
-  await assert.rejects(badLink.queryVisitors(1000, 2000), /原始 Share 链接/)
+  await assert.rejects(badLink.queryRecent(1000, 2000), /原始 Share 链接/)
   const fixture = { shareType: 4, boardId: 'board-test', websiteIds: [umamiWebsiteId], token: 'shared-token' }
   const shareUrl = 'https://cloud.umami.is/share/test-share'
   const wrongSite = sharedBoardQueries(shareUrl, () => Response.json({ ...fixture, websiteIds: ['other-site'] }))
-  await assert.rejects(wrongSite.queryVisitors(1000, 2000), /包含当前网站/)
+  await assert.rejects(wrongSite.queryRecent(1000, 2000), /包含当前网站/)
   const disabled = sharedBoardQueries(shareUrl, () => Response.json({ ...fixture, parameters: { allowFilter: false } }))
-  await assert.rejects(disabled.queryVisitors(1000, 2000), /关闭了筛选/)
+  await assert.rejects(disabled.queryRecent(1000, 2000), /关闭了筛选/)
 })
 
 test('free plan imports sourced dashboard readings independently and only seals the matching period', async () => {
   const visitors = { count: 19, startAt: '2026-11-25T00:00:00+08:00', endAt: '2026-12-02T00:00:00+08:00', source: 'fixture Overview' }
+  const views = { count: 140, startAt: visitors.startAt, endAt: visitors.endAt, source: visitors.source }
   const opens = { count: 6, startAt: handoff.at, endAt: '2026-12-02T00:00:00+08:00', source: 'fixture homepage event export' }
-  const recent = refreshManualVisitSummary({ handoff: null, previous: pending, reports: { recentVisitors: visitors }, now })
+  const recent = refreshManualVisitSummary({
+    handoff: null, previous: pending, reports: { recentVisitors: visitors, recentViews: views }, now,
+  })
   assert.equal(recent.status, 'pending')
   assert.equal(recent.recentVisitors.count, 19)
+  assert.equal(recent.recentViews.count, 140)
   const summary = refreshManualVisitSummary({ handoff, previous: recent, reports: { postHandoffOpens: opens }, now })
   assert.deepEqual(publicVisitSummary(summary), {
-    status: 'active', total: 701, updatedAt: '2026-12-01T16:00:00.000Z', recentVisitors: recent.recentVisitors,
+    status: 'active', total: 701, updatedAt: '2026-12-01T16:00:00.000Z',
+    recentVisitors: recent.recentVisitors, recentViews: recent.recentViews,
   })
+  // A stale recent view count that no longer shares the visitor window never reaches the public summary.
+  assert.equal(publicVisitSummary({ ...summary, recentViews: { ...recent.recentViews, endAt: '2026-12-01T16:00:01.000Z' } }).recentViews, undefined)
   assert.equal(summary.openSource, 'manual')
   assert.deepEqual(summary.daily.after, {})
   assert.equal(refreshManualVisitSummary({ handoff, previous: summary, reports: { postHandoffOpens: opens }, now }), summary)
@@ -78,6 +85,9 @@ test('free plan imports sourced dashboard readings independently and only seals 
   assert.throws(() => refreshManualVisitSummary({
     handoff: null, previous: pending, reports: { recentVisitors: { ...visitors, startAt: '2026-11-26T00:00:00+08:00' } }, now,
   }), /连续 7 天/)
+  assert.throws(() => refreshManualVisitSummary({
+    handoff: null, previous: pending, reports: { recentVisitors: visitors, recentViews: { ...views, endAt: '2026-12-01T00:00:00+08:00' } }, now,
+  }), /同一次连续七天/)
   const bounds = []
   const automated = await refreshRankVisits({
     handoff, previous: summary, now, query: async (start, end) => {
@@ -104,9 +114,9 @@ test('queries only the production home event, with a single exclusive end bounda
   await assert.rejects(() => verifyRankVisits(async () => [], handoff.verified.from, now), /尚未查到/)
 })
 
-test('requests website visitors once for the whole seven-day window', async () => {
+test('reads both recent totals from one seven-day stats call', async () => {
   const calls = []
-  const queryVisitors = cloudVisitorQuery('test-key', (url, options) => {
+  const queryRecent = cloudRecentQuery('test-key', (url, options) => {
     calls.push(url)
     assert.equal(url.origin, 'https://api.umami.is')
     assert.equal(url.pathname, `/v1/websites/${umamiWebsiteId}/stats`)
@@ -115,20 +125,31 @@ test('requests website visitors once for the whole seven-day window', async () =
       timezone: 'Asia/Shanghai', hostname: 'boluo-tangbao.github.io', eventType: '1',
     })
     assert.equal(options.headers.Authorization, 'Bearer test-key')
-    return Response.json({ visitors: 26, visits: 35, comparison: { visitors: 41 } })
+    return Response.json({ visitors: 26, visits: 35, pageviews: 210, comparison: { visitors: 41 } })
   })
   const failed = async () => { throw new Error('mock offline') }
-  const summary = await refreshPublicVisitSummary({ handoff: null, previous: pending, query: failed, queryVisitors, now })
+  const window = { startAt: '2026-11-25T00:23:00.000Z', endAt: '2026-12-02T00:23:00.000Z' }
+  const summary = await refreshPublicVisitSummary({ handoff: null, previous: pending, query: failed, queryRecent, now })
   assert.equal(calls.length, 1)
   assert.deepEqual(summary, {
-    status: 'pending', recentVisitors: { count: 26, startAt: '2026-11-25T00:23:00.000Z', endAt: '2026-12-02T00:23:00.000Z' },
+    status: 'pending',
+    recentVisitors: { count: 26, ...window },
+    recentViews: { count: 210, ...window },
   })
   assert.equal(await refreshPublicVisitSummary({
-    handoff: null, previous: summary, query: failed, queryVisitors: failed, now: now + 1000,
+    handoff: null, previous: summary, query: failed, queryRecent: failed, now: now + 1000,
   }), summary)
-  const zero = cloudVisitorQuery('test-key', () => Response.json({ visitors: 0 }))
-  assert.equal(await zero(1000, 2000), 0)
-  const malformed = cloudVisitorQuery('test-key', () => Response.json({ visitors: '26' }))
+  const zero = cloudRecentQuery('test-key', () => Response.json({ visitors: 0, pageviews: 0 }))
+  assert.deepEqual(await zero(1000, 2000), { visitors: 0, views: 0 })
+  // A response without a usable pageview count still refreshes the visitor reading.
+  const noViews = cloudRecentQuery('test-key', () => Response.json({ visitors: 3, visits: 5 }))
+  assert.deepEqual(await noViews(1000, 2000), { visitors: 3 })
+  const staleViews = await refreshPublicVisitSummary({
+    handoff: null, previous: summary, query: failed, queryRecent: noViews, now: now + 2000,
+  })
+  assert.deepEqual(publicVisitSummary(staleViews).recentVisitors, { count: 3, startAt: '2026-11-25T00:23:02.000Z', endAt: '2026-12-02T00:23:02.000Z' })
+  assert.equal(publicVisitSummary(staleViews).recentViews, undefined)
+  const malformed = cloudRecentQuery('test-key', () => Response.json({ visitors: '26' }))
   await assert.rejects(malformed(1000, 2000), /访客数格式错误/)
 })
 
@@ -155,12 +176,13 @@ test('adds only post-handoff events, keeps Beijing-day gaps and retains the last
   assert.deepEqual(updated.daily.before, summary.daily.before)
   const failed = async () => { throw new Error('mock offline') }
   const withVisitors = await refreshPublicVisitSummary({
-    handoff, previous: summary, now: now + 1000, query: failed, queryVisitors: async () => 12,
+    handoff, previous: summary, now: now + 1000, query: failed, queryRecent: async () => ({ visitors: 12, views: 96 }),
   })
   assert.equal(withVisitors.updatedAt, summary.updatedAt)
   assert.equal(withVisitors.recentVisitors.endAt, '2026-12-02T00:23:01.000Z')
+  assert.equal(withVisitors.recentViews.count, 96)
   const visitsUpdated = await refreshPublicVisitSummary({
-    handoff, previous: withVisitors, now: now + 2000, queryVisitors: failed,
+    handoff, previous: withVisitors, now: now + 2000, queryRecent: failed,
     query: async () => [row('2026-12-01', 5), row('2026-12-02', 3)],
   })
   assert.equal(visitsUpdated.total, 703)
@@ -168,7 +190,7 @@ test('adds only post-handoff events, keeps Beijing-day gaps and retains the last
   assert.equal(visitsUpdated.updatedAt, '2026-12-02T00:23:02.000Z')
   assert.deepEqual(publicVisitSummary(visitsUpdated), {
     status: 'active', total: 703, updatedAt: '2026-12-02T00:23:02.000Z',
-    recentVisitors: withVisitors.recentVisitors,
+    recentVisitors: withVisitors.recentVisitors, recentViews: withVisitors.recentViews,
   })
   assert.equal(await refreshRankVisits({ handoff, previous: summary, query: failed, now: now + 1000 }), summary)
   assert.equal(await refreshRankVisits({ handoff, previous: summary, query: async () => [], now: now + 1000 }), summary)

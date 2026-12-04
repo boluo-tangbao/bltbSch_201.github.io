@@ -46,9 +46,11 @@ const local = `http://127.0.0.1:${server.address().port}`
 const context = await browser.newContext({ serviceWorkers: 'block' })
 const pageviews = [], rankOpens = [], collectionHeaders = [], sdkRequests = []
 const { promise: slowImage, resolve: releaseSlowImage } = Promise.withResolvers()
+const pendingRoutes = new Set()
 let abortTracker = false
+let finishing = false
 try {
-  await context.route('**/*', async route => {
+  async function handleRoute(route) {
     const request = route.request()
     const url = new URL(request.url())
     if (url.href === umamiScriptUrl) {
@@ -78,6 +80,12 @@ try {
       return route.fulfill({ response })
     }
     return route.abort()
+  }
+  await context.route('**/*', route => {
+    if (finishing) return route.abort()
+    const handling = handleRoute(route)
+    pendingRoutes.add(handling)
+    return handling.finally(() => pendingRoutes.delete(handling))
   })
   const page = await context.newPage()
   const assertViews = paths => expect.poll(() => pageviews).toEqual(paths.map(path => ({
@@ -215,9 +223,9 @@ try {
   assert.ok(!JSON.stringify([pageviews, rankOpens]).includes(marker))
 } finally {
   try {
-    // Keep the browser offline once interception is removed, and drain active route handlers.
-    await context.setOffline(true)
-    await context.unrouteAll({ behavior: 'wait' })
+    // Keep interception active while existing requests finish and abort new ones.
+    finishing = true
+    await Promise.all(pendingRoutes)
   } finally {
     try {
       await browser.close()

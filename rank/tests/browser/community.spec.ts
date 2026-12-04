@@ -82,9 +82,10 @@ test('production counter loads once per page and fails honestly when service is 
   await page.route(`${api}/**`, route => route.fulfill({ json: route.request().url().endsWith('/issues/1') ? { comments: 0 } : [] }))
   let calls = 0, failing = false, sealed = false
   const recentVisitors = { count: 26, startAt: '2026-11-25T00:11:00Z', endAt: '2026-12-02T00:11:00Z' }
+  const recentViews = { count: 210, startAt: recentVisitors.startAt, endAt: recentVisitors.endAt }
   await page.route(production + 'visits.json', route => route.fulfill({ json: sealed ? {
-    status: 'active', total: 701, updatedAt: '2026-12-02T00:23:00Z', recentVisitors,
-  } : { status: 'pending', recentVisitors } }))
+    status: 'active', total: 701, updatedAt: '2026-12-02T00:23:00Z', recentVisitors, recentViews,
+  } : { status: 'pending', recentVisitors, recentViews } }))
   await page.route('https://busuanzi.ibruce.info/**', route => {
     calls++
     return failing ? route.abort() : route.fulfill({ contentType: 'text/javascript', body: `document.getElementById('busuanzi_value_site_pv').textContent='${calls}'` })
@@ -92,6 +93,30 @@ test('production counter loads once per page and fails honestly when service is 
   await page.goto(production)
   await expect(page.locator('.visit-counter')).toContainText('累计访问 1 次')
   await expect(page.locator('.visit-counter')).toContainText('近 7 天站点访客 26 人')
+  const archive = JSON.parse(readFileSync('../data/rank-visit-archive.json', 'utf8'))
+  const history = archive.historicalOverview
+  const historyTrigger = page.getByRole('button', { name: '历史访问统计' })
+  const panel = page.getByRole('dialog', { name: '网站访问统计' })
+  await expect(panel).toHaveCount(0)
+  await historyTrigger.click()
+  await expect(panel).toBeVisible()
+  // Readers get five plain totals: no counters, no per-source split.
+  await expect(panel).toContainText(history.combinedPageViews.domain.toLocaleString('zh-CN'))
+  await expect(panel).toContainText(history.combinedPageViews.rankHome.toLocaleString('zh-CN'))
+  await expect(panel).toContainText((archive.verifiedSnapshots.busuanziVisitorCount
+    + history.umamiAfterSnapshot.domain.visitors).toLocaleString('zh-CN'))
+  await expect(panel.locator('.history-card').filter({ hasText: '近7天访客' })).toContainText('26')
+  // The recent pageview reading is collected but not shown to readers yet.
+  await expect(panel.locator('.history-card')).toHaveCount(4)
+  await expect(panel).not.toContainText('近7天浏览')
+  expect(await panel.innerText()).not.toMatch(/不蒜子|Umami|估算/)
+  await page.setViewportSize({ width: 375, height: 740 })
+  expect(await panel.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true)
+  await page.screenshot({ path: 'test-results/evidence/visit-history-375.png' })
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  await expect(historyTrigger).toBeFocused()
+  await page.setViewportSize({ width: 1440, height: 1100 })
   await page.getByRole('searchbox').fill('筛选不计数')
   expect(calls).toBe(1)
   await page.reload()
@@ -110,7 +135,9 @@ test('production counter loads once per page and fails honestly when service is 
   await expect(page.locator('.visit-counter')).toContainText('近 7 天站点访客 26 人')
   await expect(page.locator('.visit-counter time').first()).toHaveAttribute('datetime', '2026-12-02T00:23:00Z')
   await expect(page.locator('.visit-counter time').last()).toHaveAttribute('datetime', recentVisitors.endAt)
-  await expect(page.locator('#visit-history')).toContainText('查询区间从所示截止时间向前推 7 天')
+  await expect(page.locator('#visit-history')).toContainText('每次完整打开或刷新榜单首页记一次')
+  await expect(page.locator('#visit-history')).toContainText('总访客是历史上到过的朋友数')
+  await expect(page.locator('#visit-history')).not.toContainText(/不蒜子|Umami|估算/)
   await expect(page.locator('script[src*="busuanzi"]')).toHaveCount(0)
   expect(calls).toBe(legacyCalls)
 })

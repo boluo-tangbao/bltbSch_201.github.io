@@ -145,6 +145,7 @@ flowchart LR
 | `verify-published-site.mjs` | 检查全部发布页、引用、媒体清单、出处与 900 MiB 体积预算 |
 | `verify-analytics.mjs` | 统计配置与入口逐页核查 |
 | `refresh-rank-visits.mjs` | 通过专用看板分享或授权 API 读取汇总，支持手动补录，结合交接配置生成页脚静态汇总 |
+| Rank 历史访问弹窗 | 页脚按需加载，Vite 从历史档案投影同域累计、首页累计、总访客和截止时间作为下限，打开时再现读同域名实时浏览与访客（只升不降）并读取公开汇总的近 7 天访客；读者端只看到四项统一读数，原始档案只在构建时读取 |
 | `prepare-pages-upload.mjs` | 仅在 Actions 运行机器内清理已用完的临时副本，为上传腾空间 |
 | `generate-shop-review.mjs` | 作者待复核清单（不进网站） |
 | `clean-generated.mjs` | 本地生成物清理预览／执行 |

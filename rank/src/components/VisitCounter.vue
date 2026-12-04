@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { beijingVisitTime, loadLegacyVisitCount, loadVisitSummary, type VisitSummary } from '../utils/visitSummary'
+import DeferredFeature from './DeferredFeature.vue'
+import { beijingVisitTime, isProductionHost, loadLegacyVisitCounts, loadVisitSummary, type VisitSummary } from '../utils/visitSummary'
 const historyUrl = import.meta.env.BASE_URL + 'qa/#visit-history'
+const loadHistory = () => import('./VisitHistoryDialog.vue')
+const showHistory = ref(false)
 const state = ref<'loading' | 'legacy' | 'ready' | 'failed' | 'local'>('loading')
 const summary = ref<Extract<VisitSummary, { status: 'active' }>>()
 const recentVisitors = ref<VisitSummary['recentVisitors']>()
 const legacyCount = ref('')
 onMounted(async () => {
-  if (location.origin !== 'https://boluo-tangbao.github.io') { state.value = 'local'; return }
+  if (!isProductionHost()) { state.value = 'local'; return }
   try {
     const result = await loadVisitSummary()
     recentVisitors.value = result.recentVisitors
@@ -15,8 +18,9 @@ onMounted(async () => {
       summary.value = result
       state.value = 'ready'
     } else {
-      legacyCount.value = await loadLegacyVisitCount()
-      state.value = 'legacy'
+      const legacy = await loadLegacyVisitCounts()
+      legacyCount.value = legacy.views ?? ''
+      state.value = legacyCount.value ? 'legacy' : 'failed'
     }
   } catch {
     state.value = 'failed'
@@ -34,6 +38,24 @@ onMounted(async () => {
     <span v-if="recentVisitors">近 7 天站点访客 <strong>{{ recentVisitors.count.toLocaleString('zh-CN') }}</strong> 人</span>
     <small v-if="recentVisitors">访客统计截至 <time :datetime="recentVisitors.endAt">{{ beijingVisitTime(recentVisitors.endAt) }}</time></small>
     <small v-if="summary">打开或刷新榜单首页计一次 · <a :href="historyUrl">统计说明</a></small>
-    <small v-else-if="state === 'legacy'"><a href="https://busuanzi.ibruce.info/" target="_blank" rel="noopener noreferrer">不蒜子统计</a></small>
+    <small v-else-if="state === 'legacy'"><a :href="historyUrl">统计说明</a></small>
+    <button type="button" class="history-trigger" aria-haspopup="dialog" @click="showHistory = true">历史访问统计</button>
   </div>
+  <DeferredFeature v-if="showHistory" :loader="loadHistory" title="历史访问统计" @close="showHistory = false" />
 </template>
+
+<style scoped>
+.history-trigger {
+  align-self: center;
+  min-height: 44px;
+  padding: 5px 13px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: 600 .875rem/1.4 var(--ui-font-playful);
+  cursor: pointer;
+}
+.history-trigger:is(:hover,:focus-visible) { background: #ffffff24; }
+.history-trigger:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+</style>
