@@ -5,7 +5,13 @@ type CumulativeSummary = { status: 'pending' } | {
   total: number
   updatedAt: string
 }
-export type VisitSummary = CumulativeSummary & { recentVisitors?: RecentWindow; recentViews?: RecentWindow }
+export type VisitSummary = CumulativeSummary & {
+  // Whole-domain total keeps growing from the legacy snapshot with Umami pageviews.
+  domainTotal?: number
+  domainUpdatedAt?: string
+  recentVisitors?: RecentWindow
+  recentViews?: RecentWindow
+}
 
 const recentWindowMs = 7 * 86_400_000
 const isRecentWindow = (window?: RecentWindow) => !!window
@@ -35,6 +41,11 @@ export function loadVisitSummary() {
         || !Number.isSafeInteger(summary.total) || !Number.isFinite(Date.parse(summary.updatedAt)))) {
         throw new Error('访问汇总格式错误')
       }
+      if (!Number.isSafeInteger(summary.domainTotal) || (summary.domainTotal ?? -1) < 0
+        || !Number.isFinite(Date.parse(summary.domainUpdatedAt ?? ''))) {
+        delete summary.domainTotal
+        delete summary.domainUpdatedAt
+      }
       // Recent visitors and views are published as one pair over one window.
       if (!isRecentWindow(summary.recentVisitors)) delete summary.recentVisitors
       if (!isRecentWindow(summary.recentViews)
@@ -50,7 +61,7 @@ let legacyRequest: Promise<LegacyVisitCounts> | undefined
 
 export type LegacyVisitCounts = { views?: string; visitors?: string }
 
-// Only used while the published summary says the handoff is pending, and by the history dialog.
+// Only used by the history dialog to raise the archived visitor count.
 export function loadLegacyVisitCounts() {
   legacyRequest ??= new Promise((resolve, reject) => {
     const slots = { views: countSlot('busuanzi_value_site_pv'), visitors: countSlot('busuanzi_value_site_uv') }

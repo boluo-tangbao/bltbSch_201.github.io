@@ -80,28 +80,33 @@ test('production footer shows a single browsing total and opens the history dial
     return route.fulfill({ contentType: mime, body: readFileSync(target) })
   })
   await page.route(`${api}/**`, route => route.fulfill({ json: route.request().url().endsWith('/issues/1') ? { comments: 0 } : [] }))
-  let calls = 0, failing = false, sealed = false
+  let calls = 0, sealed
   const recentVisitors = { count: 26, startAt: '2026-11-25T00:11:00Z', endAt: '2026-12-02T00:11:00Z' }
   const recentViews = { count: 210, startAt: recentVisitors.startAt, endAt: recentVisitors.endAt }
+  const archive = JSON.parse(readFileSync('../data/rank-visit-archive.json', 'utf8'))
+  const history = archive.historicalOverview
+  const archivedViews = history.combinedPageViews.domain.toLocaleString('zh-CN')
   await page.route(production + 'visits.json', route => route.fulfill({ json: sealed ? {
-    status: 'active', total: 701, updatedAt: '2026-12-02T00:23:00Z', recentVisitors, recentViews,
-  } : { status: 'pending', recentVisitors, recentViews } }))
+    status: 'active', total: sealed.total, updatedAt: '2026-12-02T00:23:00Z',
+    domainTotal: sealed.domainTotal, domainUpdatedAt: '2026-12-02T00:23:00Z', recentVisitors, recentViews,
+  } : {
+    status: 'pending', domainTotal: history.combinedPageViews.domain,
+    domainUpdatedAt: '2026-12-03T06:43:34Z', recentVisitors, recentViews,
+  } }))
   await page.route('https://busuanzi.ibruce.info/**', route => {
     calls++
-    const views = calls === 2 ? 999999 : 1
-    return failing ? route.abort() : route.fulfill({ contentType: 'text/javascript', body: `
-      document.getElementById('busuanzi_value_site_pv').textContent='${views}'
+    return route.fulfill({ contentType: 'text/javascript', body: `
+      document.getElementById('busuanzi_value_site_pv').textContent='1'
       document.getElementById('busuanzi_value_site_uv').textContent='1'
     ` })
   })
   await page.goto(production)
-  const archive = JSON.parse(readFileSync('../data/rank-visit-archive.json', 'utf8'))
-  const history = archive.historicalOverview
   const footerCounter = page.locator('.visit-counter')
-  const archivedViews = history.combinedPageViews.domain.toLocaleString('zh-CN')
   await expect(footerCounter.getByRole('status')).toContainText(`总浏览 ${archivedViews} 次`)
   await expect(footerCounter).not.toContainText('近 7 天')
   await expect(footerCounter.locator('time')).toHaveAttribute('datetime', recentVisitors.endAt)
+  // The whole-domain total now comes from the published summary, so the footer never loads the old counter.
+  expect(calls).toBe(0)
   const historyTrigger = page.getByRole('button', { name: '历史访问统计' })
   const panel = page.getByRole('dialog', { name: '网站访问统计' })
   await expect(panel).toHaveCount(0)
@@ -135,23 +140,21 @@ test('production footer shows a single browsing total and opens the history dial
     })).toBe(true)
   }
   await page.setViewportSize({ width: 1440, height: 1100 })
-  await page.getByRole('searchbox').fill('筛选不计数')
-  expect(calls).toBe(1)
+  // The published whole-domain total keeps growing after the legacy counter retired.
+  sealed = { domainTotal: 2480, total: 848 }
   await page.reload()
-  await expect(footerCounter.getByRole('status')).toContainText('总浏览 999,999 次')
-  await page.getByRole('link', { name: 'QA 与建议', exact: true }).click()
-  await expect(footerCounter.getByRole('status')).toContainText(`总浏览 ${archivedViews} 次`)
-  failing = true
-  await page.reload()
-  await expect(footerCounter.getByRole('status')).toContainText(`总浏览 ${archivedViews} 次`)
-  sealed = true
-  const legacyCalls = calls
+  await expect(footerCounter.getByRole('status')).toContainText('总浏览 2,480 次')
+  await historyTrigger.click()
+  await expect(panel).toBeVisible()
+  await expect(panel.locator('.history-card').filter({ hasText: '全站累计' })).toContainText('2,480')
+  await expect(panel.locator('.history-card').filter({ hasText: '首页累计' })).toContainText('848')
+  await page.keyboard.press('Escape')
+  await page.setViewportSize({ width: 1440, height: 1100 })
   await page.goto(production + 'qa/#visit-history')
   await page.reload()
-  await expect(footerCounter.getByRole('status')).toContainText(`总浏览 ${archivedViews} 次`)
+  await expect(footerCounter.getByRole('status')).toContainText('总浏览 2,480 次')
   await expect(page.locator('#visit-history')).toContainText('每次完整打开或刷新榜单首页记一次')
   await expect(page.locator('#visit-history')).toContainText('总访客是历史上到过的朋友数')
   await expect(page.locator('#visit-history')).not.toContainText(/不蒜子|Umami|估算/)
   await expect(page.locator('script[src*="busuanzi"]')).toHaveCount(0)
-  expect(calls).toBe(legacyCalls)
 })

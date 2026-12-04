@@ -120,6 +120,15 @@ function eventQuery(request) {
   })
 }
 
+// Daily pageviews keep the whole-domain total growing after the legacy counter was retired.
+function pageviewQuery(request) {
+  return async (startAt, endAt) => {
+    const series = await request('pageviews', startAt, endAt, { unit: 'day' })
+    if (!Array.isArray(series?.pageviews)) throw new Error('Umami 浏览量响应格式错误')
+    return series.pageviews
+  }
+}
+
 // One pageview stats call carries both recent readings, so the pair never needs a second query.
 function recentStatsQuery(request) {
   return async (startAt, endAt) => {
@@ -139,6 +148,10 @@ function cloudRequest(apiKey, fetcher) {
 
 export function cloudQuery(apiKey, fetcher = fetch) {
   return eventQuery(cloudRequest(apiKey, fetcher))
+}
+
+export function cloudPageviewQuery(apiKey, fetcher = fetch) {
+  return pageviewQuery(cloudRequest(apiKey, fetcher))
 }
 
 export function cloudRecentQuery(apiKey, fetcher = fetch) {
@@ -174,9 +187,8 @@ async function openSharedBoard(shareUrl, fetcher) {
 export function sharedBoardQueries(shareUrl, fetcher = fetch) {
   let reader
   const request = async (...args) => (await (reader ??= openSharedBoard(shareUrl, fetcher)))(...args)
-  return { query: eventQuery(request), queryRecent: recentStatsQuery(request) }
+  return { query: eventQuery(request), queryRecent: recentStatsQuery(request), queryPageviews: pageviewQuery(request) }
 }
-
 async function readRecentSummary(queryRecent, now) {
   const startAt = new Date(now - recentWindowMs).toISOString(), endAt = new Date(now).toISOString()
   const { visitors, views } = await queryRecent(now - recentWindowMs, now)
@@ -206,6 +218,66 @@ async function dailyCounts(query, start, end) {
     from = until
   }
   return days
+}
+
+async function pageviewDays(queryPageviews, start, end) {
+  const days = {}
+  for (let from = start; from < end;) {
+    const until = Math.min(midnight(dayName(from)) + 90 * dayMs, end)
+    for (let day = midnight(dayName(from)); day < until; day += dayMs) days[dayName(day)] = null
+    const rows = await queryPageviews(from, until)
+    if (!Array.isArray(rows)) throw new Error('Umami 浏览量响应格式错误')
+    for (const row of rows) {
+      const date = typeof row?.t === 'string' ? row.t.slice(0, 10) : ''
+      if (!Object.hasOwn(days, date) || days[date] !== null
+        || !Number.isSafeInteger(row.y) || row.y < 0) {
+        throw new Error('Umami 浏览量日期或计数不符合查询范围')
+      }
+      days[date] = row.y
+    }
+    from = until
+  }
+  return days
+}
+
+// The whole-domain total carries the retired counter's snapshot and then grows with Umami pageviews.
+export function validateDomainBaseline(baseline) {
+  if (!baseline) throw new Error('请先记录全站累计基点')
+  const { at, count, source, scopeEvidence } = baseline
+  if (!positiveInteger(count) || !hasSource(source) || !hasSource(scopeEvidence)) {
+    throw new Error('全站累计基点须记录读数、来源与范围依据')
+  }
+  beijingTime(at)
+}
+
+export async function refreshDomainViews({ baseline, previous, queryPageviews, now }) {
+  const saved = previous?.domain
+  if (!baseline) return saved
+  validateDomainBaseline(baseline)
+  if (!queryPageviews) return saved
+  if (saved && now <= Date.parse(saved.updatedAt)) return saved
+  const start = beijingTime(baseline.at)
+  if (now <= start) throw new Error('全站累计基点须早于查询时间')
+  try {
+    // Retain completed days so the snapshot survives provider retention; recheck the last two days.
+    const refreshFrom = saved
+      ? Math.max(start, midnight(dayName(Date.parse(saved.updatedAt))) - dayMs)
+      : start
+    const daily = { ...(saved?.daily ?? {}), ...await pageviewDays(queryPageviews, refreshFrom, now) }
+    for (const [date, count] of Object.entries(saved?.daily ?? {})) {
+      if ((daily[date] ?? 0) < (count ?? 0)) throw new Error('Umami 已归档的浏览量减少，保留最近一次成功汇总')
+    }
+    const pageviews = total(daily)
+    if (pageviews < (saved?.pageviews ?? 0)) throw new Error('Umami 查询未覆盖最近成功的全站累计')
+    return {
+      baseline: baseline.count, baselineAt: baseline.at,
+      updatedAt: new Date(now).toISOString(), pageviews, total: baseline.count + pageviews, daily,
+    }
+  } catch (error) {
+    if (!saved) throw error
+    console.warn('::warning::Umami 全站累计刷新失败，沿用最近一次成功汇总')
+    return saved
+  }
 }
 
 export async function verifyRankVisits(query, from, end) {
@@ -252,8 +324,11 @@ export async function refreshRankVisits({ handoff, previous, query, now }) {
   }
 }
 
-export async function refreshPublicVisitSummary({ handoff, previous, query, queryRecent, now }) {
+export async function refreshPublicVisitSummary({
+  handoff, previous, query, queryRecent, queryPageviews, domainBaseline, now,
+}) {
   const cumulative = await refreshRankVisits({ handoff, previous, query, now })
+  const domain = await refreshDomainViews({ baseline: domainBaseline, previous, queryPageviews, now })
   let { recentVisitors, recentViews } = previous
   if (queryRecent && (!recentVisitors || now > Date.parse(recentVisitors.endAt))) {
     try {
@@ -264,18 +339,27 @@ export async function refreshPublicVisitSummary({ handoff, previous, query, quer
       console.warn('::warning::Umami 近 7 天汇总刷新失败，沿用上次成功的读数及查询区间')
     }
   }
-  if (recentVisitors === previous.recentVisitors && recentViews === previous.recentViews && cumulative === previous) return previous
-  return { ...cumulative, ...(recentVisitors ? { recentVisitors } : {}), ...(recentViews ? { recentViews } : {}) }
+  const unchanged = cumulative === previous
+    && recentVisitors === previous.recentVisitors && recentViews === previous.recentViews
+    && (domain ?? undefined) === (previous.domain ?? undefined)
+  if (unchanged) return previous
+  return {
+    ...cumulative,
+    ...(domain ? { domain } : {}),
+    ...(recentVisitors ? { recentVisitors } : {}),
+    ...(recentViews ? { recentViews } : {}),
+  }
 }
 
 export function publicVisitSummary(summary) {
-  const { status, total, updatedAt, recentVisitors, recentViews } = summary
+  const { status, total, updatedAt, domain, recentVisitors, recentViews } = summary
   // Publish the recent pair only while both readings still share one seven-day window.
   const paired = recentViews && recentVisitors
     && recentViews.startAt === recentVisitors.startAt && recentViews.endAt === recentVisitors.endAt
   return {
     status,
     ...(status === 'active' ? { total, updatedAt } : {}),
+    ...(domain ? { domainTotal: domain.total, domainUpdatedAt: domain.updatedAt } : {}),
     ...(recentVisitors ? { recentVisitors } : {}),
     ...(paired ? { recentViews } : {}),
   }
@@ -295,7 +379,9 @@ async function main() {
   const apiKey = process.env.UMAMI_API_KEY
   const shareUrl = process.env.UMAMI_SHARE_URL?.trim()
   const shareReaders = shareUrl ? sharedBoardQueries(shareUrl) : undefined
-  const readers = apiKey ? { query: cloudQuery(apiKey), queryRecent: cloudRecentQuery(apiKey) } : shareReaders
+  const readers = apiKey
+    ? { query: cloudQuery(apiKey), queryRecent: cloudRecentQuery(apiKey), queryPageviews: cloudPageviewQuery(apiKey) }
+    : shareReaders
   const now = Math.floor(Date.now() / 1000) * 1000
   if (process.argv[2] === '--verify-share') {
     if (!shareReaders) throw new Error('缺少 UMAMI_SHARE_URL')
@@ -334,7 +420,9 @@ async function main() {
     }
     : readers?.queryRecent
   const summary = readers
-    ? await refreshPublicVisitSummary({ handoff, previous, ...readers, queryRecent, now })
+    ? await refreshPublicVisitSummary({
+      handoff, previous, ...readers, queryRecent, domainBaseline: archive.domainBaseline, now,
+    })
     : refreshManualVisitSummary({ handoff, previous, reports, now })
   const nextPublic = publicVisitSummary(summary)
   if (summary !== previous || (archive.syncCheckpoint == null && previous.daily)) {
