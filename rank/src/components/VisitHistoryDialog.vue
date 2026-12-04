@@ -7,21 +7,29 @@ import {
 const emit = defineEmits<{ close: [] }>()
 const dialog = ref<HTMLDialogElement>()
 const summary = ref<VisitSummary>()
-const live = ref<{ views?: number; visitors?: number; readAt?: string }>()
+const live = ref<{ visitors?: number; readAt?: string }>()
 const count = (value: number) => value.toLocaleString('zh-CN')
 // A live reading may only raise an archived total, so a reset counter can never make the numbers go backwards.
-const liveViews = computed(() => (live.value?.views ?? 0) >= archive.domainViews ? live.value?.views : undefined)
+const summaryViews = computed(() => {
+  const published = summary.value?.domainTotal
+  return Number.isSafeInteger(published) && published! > archive.domainViews ? published : undefined
+})
+// The sealed home total only replaces the archived one once it is higher.
+const summaryRankHome = computed(() => {
+  const published = summary.value?.status === 'active' ? summary.value.total : undefined
+  return Number.isSafeInteger(published) && published! > archive.rankHomeViews ? published : undefined
+})
 const liveVisitors = computed(() => (live.value?.visitors ?? 0) >= archive.totalVisitors ? live.value?.visitors : undefined)
-const liveLabels = computed(() => [liveViews.value && '全站累计', liveVisitors.value && '总访客'].filter(Boolean).join('与'))
+const liveLabels = computed(() => [summaryViews.value && '全站累计', liveVisitors.value && '总访客'].filter(Boolean).join('与'))
 const cards = computed(() => [
   {
     label: '全站累计',
-    value: count(liveViews.value ?? archive.domainViews),
+    value: count(summaryViews.value ?? archive.domainViews),
     unit: '次浏览', note: '整站串门次数', hero: true,
   },
   {
     label: '首页累计',
-    value: count(summary.value?.status === 'active' ? summary.value.total : archive.rankHomeViews),
+    value: count(summaryRankHome ?? archive.rankHomeViews),
     unit: '次浏览', note: '榜单被查看',
   },
   {
@@ -43,7 +51,6 @@ onMounted(async () => {
   if (isProductionHost()) {
     loadLegacyVisitCounts().then(counts => {
       live.value = {
-        views: counts.views ? Number(counts.views) : undefined,
         visitors: counts.visitors ? Number(counts.visitors) : undefined,
         readAt: new Date().toISOString(),
       }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { cloudQuery, cloudRecentQuery, publicVisitSummary, refreshManualVisitSummary, refreshPublicVisitSummary, refreshRankVisits, sharedBoardQueries, verifyRankVisits } from '../../scripts/refresh-rank-visits.mjs'
+import { cloudQuery, cloudRecentQuery, publicVisitSummary, refreshDomainViews, refreshManualVisitSummary, refreshPublicVisitSummary, refreshRankVisits, sharedBoardQueries, verifyRankVisits } from '../../scripts/refresh-rank-visits.mjs'
 import { rankHomeOpenEvent, rankHomePath, umamiWebsiteId } from '../../assets/js/analytics.js'
 
 const handoff = {
@@ -199,6 +199,37 @@ test('adds only post-handoff events, keeps Beijing-day gaps and retains the last
   await assert.rejects(() => refreshRankVisits({
     handoff: { ...handoff, scope: 'boluo-tangbao.github.io' }, previous: pending, query, now,
   }), /首页 page_pv/)
+})
+
+test('grows the whole-domain total from the archived snapshot with post-snapshot pageviews', async () => {
+  const domainBaseline = { at: '2026-12-03T14:43:34+08:00', count: 2434, source: 'fixture', scopeEvidence: 'fixture' }
+  const queryPageviews = async () => [{ t: '2026-12-03 00:00:00', y: 60 }, { t: '2026-12-04 00:00:00', y: 40 }]
+  const at = Date.parse('2026-12-04T09:00:00+08:00')
+  const summary = await refreshPublicVisitSummary({
+    handoff: null, previous: pending, query: async () => [], queryPageviews, domainBaseline, now: at,
+  })
+  assert.equal(summary.status, 'pending')
+  assert.equal(summary.domain.total, 2534)
+  assert.deepEqual(publicVisitSummary(summary), {
+    status: 'pending', domainTotal: 2534, domainUpdatedAt: new Date(at).toISOString(),
+  })
+  const failed = async () => { throw new Error('mock offline') }
+  const kept = await refreshPublicVisitSummary({
+    handoff: null, previous: summary, query: async () => [], queryPageviews: failed, domainBaseline, now: at + 3600_000,
+  })
+  assert.equal(kept.domain.total, 2534)
+  // A shrinking or partial reading never replaces the published total.
+  const shrunk = await refreshPublicVisitSummary({
+    handoff: null, previous: summary, query: async () => [],
+    queryPageviews: async () => [{ t: '2026-12-04 00:00:00', y: 1 }], domainBaseline, now: at + 3600_000,
+  })
+  assert.equal(shrunk.domain.total, 2534)
+  await assert.rejects(() => refreshPublicVisitSummary({
+    handoff: null, previous: pending, query: async () => [], queryPageviews: failed, domainBaseline, now: at,
+  }), /mock offline/)
+  await assert.rejects(() => refreshDomainViews({
+    baseline: { ...domainBaseline, count: 0 }, previous: pending, queryPageviews, now: at,
+  }), /全站累计基点/)
 })
 
 test('seals an archived combined total when events only start after the old snapshot', async () => {

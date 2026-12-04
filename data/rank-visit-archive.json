@@ -593,6 +593,12 @@
       "outsideRankHome": 1659
     }
   },
+  "domainBaseline": {
+    "at": "2026-12-03T14:43:34+08:00",
+    "count": 2434,
+    "source": "historicalOverview.combinedPageViews.domain：不蒜子 site_pv 快照 2,183 加 2026-11-30T00:36:16+08:00 至 2026-12-03T14:43:34+08:00 的 Umami 同域 Pageview 251",
+    "scopeEvidence": "同域口径为正式域名全部公开追踪页（当前 49 个）。不蒜子 site_pv 与 Umami Pageview 均按整站浏览计，跨服务无法去重，本合计只作浏览次数接续，不做访客合并"
+  },
   "syncCheckpoint": {
     "status": "active",
     "handoff": {

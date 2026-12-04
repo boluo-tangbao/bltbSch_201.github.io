@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import archive from 'virtual:visit-history'
 import DeferredFeature from './DeferredFeature.vue'
-import { beijingVisitTime, isProductionHost, loadLegacyVisitCounts, loadVisitSummary } from '../utils/visitSummary'
+import { beijingVisitTime, loadVisitSummary } from '../utils/visitSummary'
 const loadHistory = () => import('./VisitHistoryDialog.vue')
 const showHistory = ref(false)
 const totalViews = ref(archive.domainViews)
@@ -14,11 +14,9 @@ onMounted(async () => {
   try {
     const result = await loadVisitSummary()
     visitorThrough.value = result.recentVisitors?.endAt
-    if (!isProductionHost() || result.status !== 'pending') return
-    const { views } = await loadLegacyVisitCounts()
-    const liveViews = Number(views)
-    if (Number.isSafeInteger(liveViews) && liveViews > totalViews.value) totalViews.value = liveViews
-  } catch { /* Keep the archived total if a live reading is unavailable. */ }
+    // The published whole-domain total never shrinks; the archive value is the fallback.
+    if (Number.isSafeInteger(result.domainTotal) && result.domainTotal! > totalViews.value) totalViews.value = result.domainTotal!
+  } catch { /* Keep the archived total if the published summary is unavailable. */ }
 })
 </script>
 <template>
