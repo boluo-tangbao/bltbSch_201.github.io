@@ -306,50 +306,284 @@
       "endAt": "2026-12-03T14:43:34.375+08:00",
       "source": "Umami Cloud 只读看板网站汇总。正式主机，限页面浏览。首页另按精确路径筛选。",
       "hostname": "boluo-tangbao.github.io",
-      "domain": { "views": 251, "visits": 34, "visitors": 25 },
-      "rankHome": { "path": "/bltbSch_201.github.io/rank/", "views": 105, "visits": 23, "visitors": 22 }
+      "domain": {
+        "views": 251,
+        "visits": 34,
+        "visitors": 25
+      },
+      "rankHome": {
+        "path": "/bltbSch_201.github.io/rank/",
+        "views": 105,
+        "visits": 23,
+        "visitors": 22
+      }
     },
     "umamiSinceNovember29": {
       "startAt": "2026-11-29T00:00:00+08:00",
       "endAt": "2026-12-03T14:43:34.375+08:00",
-      "domain": { "views": 282, "visits": 42, "visitors": 32 },
-      "rankHome": { "views": 122, "visits": 28, "visitors": 26 }
+      "domain": {
+        "views": 282,
+        "visits": 42,
+        "visitors": 32
+      },
+      "rankHome": {
+        "views": 122,
+        "visits": 28,
+        "visitors": 26
+      }
     },
     "pageViewBreakdown": {
       "prefix": "/bltbSch_201.github.io/",
       "source": "历史分配模型及 Umami Cloud 路径分组的 Pageview，复用 umamiAfterSnapshot 的查询区间。",
-      "columns": ["relativePath", "label", "legacyViews", "legacySource", "umamiViews", "combinedViews"],
+      "columns": [
+        "relativePath",
+        "label",
+        "legacyViews",
+        "legacySource",
+        "umamiViews",
+        "combinedViews"
+      ],
       "rows": [
-        ["rank/","榜单首页",670,"measured",105,775],
-        ["rank/places/shanghai-shop-003/","新世界城",181,"estimated",17,198],
-        ["rank/places/shanghai-shop-002/","南京路百联",169,"estimated",14,183],
-        ["rank/places/shanghai-shop-004/","华盛小亭",145,"estimated",18,163],
-        ["rank/places/shanghai-shop-007/","迪美",133,"estimated",12,145],
-        ["rank/places/shanghai-shop-005/","百米香榭",133,"estimated",11,144],
-        ["rank/places/shanghai-shop-008/","静安大悦城",97,"estimated",8,105],
-        ["rank/places/shanghai-shop-001/","第一百货",73,"estimated",10,83],
-        ["rank/places/shanghai-shop-006/","五角场百联",72,"estimated",8,80],
-        ["rank/places/guangzhou-shop-001/","广州地王广场",72,"estimated",7,79],
-        ["rank/places/shanghai-shop-010/","外文书店",60,"estimated",5,65],
-        ["rank/places/shanghai-shop-019/","悦沢书店",60,"estimated",5,65],
-        ["rank/places/shanghai-shop-018/","环球港",48,"estimated",6,54],
-        ["rank/guide/","地图找店",48,"estimated",5,53],
-        ["rank/places/shanghai-shop-020/","南方百联 Lab",36,"estimated",3,39],
-        ["rank/places/shanghai-shop-011/","悦荟广场",24,"estimated",2,26],
-        ["rank/places/shanghai-shop-014/","金桥 LaLaport",24,"estimated",2,26],
-        ["rank/places/shanghai-shop-016/","长宁龙之梦",24,"estimated",2,26],
-        ["rank/qa/","QA 与建议",24,"estimated",2,26],
-        ["","个人主页",20,"estimated",0,20],
-        ["activities.html","活动",4,"estimated",0,4],
-        ["anime.html","二次元",3,"estimated",0,3],
-        ["rank/places/guangzhou-shop-002/","动漫星城（西区）",null,null,3,null],
-        ["rank/places/shanghai-shop-009/","五角场万达广场",null,null,2,null],
-        ["travel.html","旅行",2,"estimated",0,2],
-        ["culture.html","文体",1,"estimated",0,1],
-        ["rank/places/shanghai-shop-012/","TPY中心",null,null,1,null],
-        ["rank/places/shanghai-shop-015/","美罗城",null,null,1,null],
-        ["rank/places/suzhou-shop-001/","龙湖相城天街",null,null,1,null],
-        ["rank/places/suzhou-shop-002/","星悦汇",null,null,1,null]
+        [
+          "rank/",
+          "榜单首页",
+          670,
+          "measured",
+          105,
+          775
+        ],
+        [
+          "rank/places/shanghai-shop-003/",
+          "新世界城",
+          181,
+          "estimated",
+          17,
+          198
+        ],
+        [
+          "rank/places/shanghai-shop-002/",
+          "南京路百联",
+          169,
+          "estimated",
+          14,
+          183
+        ],
+        [
+          "rank/places/shanghai-shop-004/",
+          "华盛小亭",
+          145,
+          "estimated",
+          18,
+          163
+        ],
+        [
+          "rank/places/shanghai-shop-007/",
+          "迪美",
+          133,
+          "estimated",
+          12,
+          145
+        ],
+        [
+          "rank/places/shanghai-shop-005/",
+          "百米香榭",
+          133,
+          "estimated",
+          11,
+          144
+        ],
+        [
+          "rank/places/shanghai-shop-008/",
+          "静安大悦城",
+          97,
+          "estimated",
+          8,
+          105
+        ],
+        [
+          "rank/places/shanghai-shop-001/",
+          "第一百货",
+          73,
+          "estimated",
+          10,
+          83
+        ],
+        [
+          "rank/places/shanghai-shop-006/",
+          "五角场百联",
+          72,
+          "estimated",
+          8,
+          80
+        ],
+        [
+          "rank/places/guangzhou-shop-001/",
+          "广州地王广场",
+          72,
+          "estimated",
+          7,
+          79
+        ],
+        [
+          "rank/places/shanghai-shop-010/",
+          "外文书店",
+          60,
+          "estimated",
+          5,
+          65
+        ],
+        [
+          "rank/places/shanghai-shop-019/",
+          "悦沢书店",
+          60,
+          "estimated",
+          5,
+          65
+        ],
+        [
+          "rank/places/shanghai-shop-018/",
+          "环球港",
+          48,
+          "estimated",
+          6,
+          54
+        ],
+        [
+          "rank/guide/",
+          "地图找店",
+          48,
+          "estimated",
+          5,
+          53
+        ],
+        [
+          "rank/places/shanghai-shop-020/",
+          "南方百联 Lab",
+          36,
+          "estimated",
+          3,
+          39
+        ],
+        [
+          "rank/places/shanghai-shop-011/",
+          "悦荟广场",
+          24,
+          "estimated",
+          2,
+          26
+        ],
+        [
+          "rank/places/shanghai-shop-014/",
+          "金桥 LaLaport",
+          24,
+          "estimated",
+          2,
+          26
+        ],
+        [
+          "rank/places/shanghai-shop-016/",
+          "长宁龙之梦",
+          24,
+          "estimated",
+          2,
+          26
+        ],
+        [
+          "rank/qa/",
+          "QA 与建议",
+          24,
+          "estimated",
+          2,
+          26
+        ],
+        [
+          "",
+          "个人主页",
+          20,
+          "estimated",
+          0,
+          20
+        ],
+        [
+          "activities.html",
+          "活动",
+          4,
+          "estimated",
+          0,
+          4
+        ],
+        [
+          "anime.html",
+          "二次元",
+          3,
+          "estimated",
+          0,
+          3
+        ],
+        [
+          "rank/places/guangzhou-shop-002/",
+          "动漫星城（西区）",
+          null,
+          null,
+          3,
+          null
+        ],
+        [
+          "rank/places/shanghai-shop-009/",
+          "五角场万达广场",
+          null,
+          null,
+          2,
+          null
+        ],
+        [
+          "travel.html",
+          "旅行",
+          2,
+          "estimated",
+          0,
+          2
+        ],
+        [
+          "culture.html",
+          "文体",
+          1,
+          "estimated",
+          0,
+          1
+        ],
+        [
+          "rank/places/shanghai-shop-012/",
+          "TPY中心",
+          null,
+          null,
+          1,
+          null
+        ],
+        [
+          "rank/places/shanghai-shop-015/",
+          "美罗城",
+          null,
+          null,
+          1,
+          null
+        ],
+        [
+          "rank/places/suzhou-shop-001/",
+          "龙湖相城天街",
+          null,
+          null,
+          1,
+          null
+        ],
+        [
+          "rank/places/suzhou-shop-002/",
+          "星悦汇",
+          null,
+          null,
+          1,
+          null
+        ]
       ],
       "unallocatedLegacyViews": 60
     },
@@ -362,9 +596,9 @@
   "syncCheckpoint": {
     "status": "pending",
     "recentVisitors": {
-      "count": 31,
-      "startAt": "2026-11-26T03:58:26.000Z",
-      "endAt": "2026-12-03T03:58:26.000Z"
+      "count": 32,
+      "startAt": "2026-11-26T07:24:44.000Z",
+      "endAt": "2026-12-03T07:24:44.000Z"
     }
   },
   "manualUmamiReports": {
