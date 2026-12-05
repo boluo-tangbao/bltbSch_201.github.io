@@ -1,9 +1,9 @@
-import type { Place, ShopDirectory } from '../types/index.ts'
+import type { DirectoryShopDigest, Place } from '../types/index.ts'
 import { tierLabel } from './model.ts'
 import { placeAddress } from './cities.ts'
 import { limitedPhase, shopCalendarDate, shopDirectoryGroups } from './shopDirectory.ts'
 
-export function comparisonFacts(place: Place, directory?: ShopDirectory, today = shopCalendarDate()) {
+export function comparisonFacts(place: Place, directory?: { checkedAt: string; shops: readonly DirectoryShopDigest[] }, today = shopCalendarDate()) {
   const groups = directory ? shopDirectoryGroups(directory.shops, today) : undefined
   const countPhase = (phase: ReturnType<typeof limitedPhase>) => groups?.limited.open.filter(shop => limitedPhase(shop, today) === phase).length ?? 0
   return {

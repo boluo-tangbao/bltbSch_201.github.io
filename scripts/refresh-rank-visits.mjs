@@ -120,12 +120,13 @@ function eventQuery(request) {
   })
 }
 
-// Daily pageviews keep the whole-domain total growing after the legacy counter was retired.
+// Whole-domain pageviews come back as one aggregate over the requested range.
 function pageviewQuery(request) {
   return async (startAt, endAt) => {
-    const series = await request('pageviews', startAt, endAt, { unit: 'day' })
-    if (!Array.isArray(series?.pageviews)) throw new Error('Umami 浏览量响应格式错误')
-    return series.pageviews
+    const stats = await request('stats', startAt, endAt, { eventType: '1' })
+    const views = stats?.pageviews
+    if (!Number.isSafeInteger(views) || views < 0) throw new Error('Umami 浏览量格式错误')
+    return views
   }
 }
 
@@ -220,26 +221,6 @@ async function dailyCounts(query, start, end) {
   return days
 }
 
-async function pageviewDays(queryPageviews, start, end) {
-  const days = {}
-  for (let from = start; from < end;) {
-    const until = Math.min(midnight(dayName(from)) + 90 * dayMs, end)
-    for (let day = midnight(dayName(from)); day < until; day += dayMs) days[dayName(day)] = null
-    const rows = await queryPageviews(from, until)
-    if (!Array.isArray(rows)) throw new Error('Umami 浏览量响应格式错误')
-    for (const row of rows) {
-      const date = typeof row?.t === 'string' ? row.t.slice(0, 10) : ''
-      if (!Object.hasOwn(days, date) || days[date] !== null
-        || !Number.isSafeInteger(row.y) || row.y < 0) {
-        throw new Error('Umami 浏览量日期或计数不符合查询范围')
-      }
-      days[date] = row.y
-    }
-    from = until
-  }
-  return days
-}
-
 // The whole-domain total carries the retired counter's snapshot and then grows with Umami pageviews.
 export function validateDomainBaseline(baseline) {
   if (!baseline) throw new Error('请先记录全站累计基点')
@@ -259,19 +240,13 @@ export async function refreshDomainViews({ baseline, previous, queryPageviews, n
   const start = beijingTime(baseline.at)
   if (now <= start) throw new Error('全站累计基点须早于查询时间')
   try {
-    // Retain completed days so the snapshot survives provider retention; recheck the last two days.
-    const refreshFrom = saved
-      ? Math.max(start, midnight(dayName(Date.parse(saved.updatedAt))) - dayMs)
-      : start
-    const daily = { ...(saved?.daily ?? {}), ...await pageviewDays(queryPageviews, refreshFrom, now) }
-    for (const [date, count] of Object.entries(saved?.daily ?? {})) {
-      if ((daily[date] ?? 0) < (count ?? 0)) throw new Error('Umami 已归档的浏览量减少，保留最近一次成功汇总')
-    }
-    const pageviews = total(daily)
-    if (pageviews < (saved?.pageviews ?? 0)) throw new Error('Umami 查询未覆盖最近成功的全站累计')
+    // Re-read the whole span each time, so a shorter provider retention can never split the total.
+    const pageviews = await queryPageviews(start, now)
+    const total = baseline.count + pageviews
+    if (saved && total < saved.total) throw new Error('Umami 全站累计比上次成功值小，保留最近一次汇总')
     return {
       baseline: baseline.count, baselineAt: baseline.at,
-      updatedAt: new Date(now).toISOString(), pageviews, total: baseline.count + pageviews, daily,
+      updatedAt: new Date(now).toISOString(), pageviews, total,
     }
   } catch (error) {
     if (!saved) throw error

@@ -17,6 +17,13 @@ export interface DirectoryShop {
   note: string; sources: ShopSource[]; kindSources?: ShopSource[]; accounts?: ShopAccount[]
 }
 export interface ShopDirectory { area: string; checkedAt: string; notice?: string; shops: DirectoryShop[] }
+/** Build-time digest for the first screen: search, comparison and trip facts without evidence text. */
+export interface DirectoryShopDigest extends Pick<DirectoryShop, 'name' | 'aliases' | 'floor' | 'status' | 'operatingConfirmation' | 'evidenceLabel' | 'limited'> {
+  /** Only the account count is kept; account links stay in the on-demand full directory. */
+  accountCount?: number
+  inactive?: { reason: NonNullable<DirectoryShop['inactive']>['reason'] }
+}
+export interface ShopDirectoryDigest { checkedAt: string; shops: DirectoryShopDigest[] }
 export interface PlaceEntry {
   id: string; name: string; tier: TierId; order: number
   aliases?: string[]

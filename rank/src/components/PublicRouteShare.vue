@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
-import type { Place, ShopDirectory } from '../types'
-import type { TripEntry } from '../utils/tripPlan'
+import type { Place } from '../types'
+import type { TripDirectory, TripEntry } from '../utils/tripPlan'
 import { resolveTripStops } from '../utils/tripPlan'
 import { publicRouteEntries, publicRouteUrl } from '../utils/publicSharing'
 import { useShopToday } from '../utils/shopToday'
 import CopyButton from './CopyButton.vue'
-const props = defineProps<{ entries: readonly TripEntry[]; places: Place[]; directories: Record<string, ShopDirectory> }>()
+const props = defineProps<{ entries: readonly TripEntry[]; places: Place[]; directories: Record<string, TripDirectory> }>()
 const emit = defineEmits<{ close: [] }>()
 const dialog = ref<HTMLDialogElement>(), today = useShopToday()
 const entries = computed(() => publicRouteEntries(props.entries, props.places, props.directories, today.value))

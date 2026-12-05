@@ -129,9 +129,9 @@ flowchart LR
 | 模块 | 职责 | 详细文档 |
 | --- | --- | --- |
 | `rank/src/data/` | 全部业务数据 JSON（唯一事实源） | [DATA_SCHEMA.md](DATA_SCHEMA.md) |
-| `rank/src/`（views/components/utils） | 榜单、商圈地图、QA、更新、行程页面；`Deferred*.vue` 按需加载外壳；`design-system.css`／`themes.css` 视觉变量 | README「按需加载」「Day/Night 风格」 |
-| `rank/scripts/` | 榜单构建前置：媒体预览生成、数据校验、周边数据、路线目录、排名更新记录 | `docs/city-data.md` |
-| `rank/vite.config.ts` | 虚拟模块注入（店单摘要、路线目录、封面预览）、Pages 子路径 base、多页面入口 | 文件内注释 |
+| `rank/src/`（views/components/utils） | 榜单、商圈地图、QA、更新、行程页面；`Deferred*.vue` 按需加载外壳（行程条留在首屏，清单弹窗／本机行程／路线规划按需加载）；`design-system.css`／`themes.css` 视觉变量 | README「按需加载」「Day/Night 风格」 |
+| `rank/scripts/` | 榜单构建前置：媒体预览生成、数据校验、周边数据、路线目录、排名更新记录、店单 digest 投影 | `docs/city-data.md` |
+| `rank/vite.config.ts` | 虚拟模块注入（店单 digest、路线目录、封面预览）、Pages 子路径 base、多页面入口 | 文件内注释 |
 | `rank/tests/`、`rank/qa/`、Playwright 双配置 | 单元测试（`node --test`）、浏览器回归、`_site/` 发布验收 | README「开发与验证」 |
 | `rank/public/images/places/` | 商圈照片与站内视频网页副本 | `docs/visual-assets.md` |
 

@@ -3,6 +3,11 @@
   "name": "中北华师文化节",
   "date": "2025-10-19",
   "dateLabel": "2025-10-19",
-  "topics": ["life"],
-  "category": "演出"
+  "topics": [
+    "life",
+    "acg"
+  ],
+  "category": "演出",
+  "bvid": "BV1HykazDEAG",
+  "previewImage": "preview/zhongbei-culture-festival.webp"
 }
