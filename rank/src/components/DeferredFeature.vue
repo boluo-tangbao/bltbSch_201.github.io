@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, type Component, type ComponentPublicInstance } from 'vue'
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{ loader: () => Promise<{ default: Component }>; title: string; inline?: boolean }>()
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; archive: [] }>()
 const attrs = useAttrs(), feature = shallowRef<Component>(), failed = ref(false), pending = ref<HTMLDialogElement>()
 const instance = shallowRef<ComponentPublicInstance>()
 defineExpose({ instance })
@@ -25,7 +25,7 @@ onBeforeUnmount(() => { active = false; pending.value?.close() })
 </script>
 
 <template>
-  <component v-if="feature" ref="instance" :is="feature" v-bind="attrs" @close="emit('close')" />
+  <component v-if="feature" ref="instance" :is="feature" v-bind="attrs" @close="emit('close')" @archive="emit('archive')" />
   <div v-else-if="inline" class="deferred-inline" :aria-busy="!failed">
     <p role="status">{{ failed ? `${title}加载失败，请刷新页面后重试` : `正在准备${title}…` }}</p>
     <button v-if="failed" type="button" class="button" @click="refresh">刷新页面</button>

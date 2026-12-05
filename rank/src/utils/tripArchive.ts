@@ -1,5 +1,5 @@
-import type { Place, ShopDirectory } from '../types/index.ts'
-import { readTripEntries, resolveTripStops, tripEntryKey, type TripEntry } from './tripPlan.ts'
+import type { Place } from '../types/index.ts'
+import { readTripEntries, resolveTripStops, tripEntryKey, type TripEntry, type TripDirectory } from './tripPlan.ts'
 import { limitedPhase, shopDisplayStatus, shopStatusLabel, shopCalendarDate } from './shopDirectory.ts'
 
 export const archiveKey = 'tangbao-trip-archive-encrypted-v1'
@@ -92,7 +92,7 @@ export async function unlockArchive(value: string, password: string) {
   return { key, salt: envelope.salt, trips: validateTrips(JSON.parse(new TextDecoder().decode(plain))) }
 }
 
-export function reviewTripEntries(entries: readonly TripEntry[], places: Place[], directories: Record<string, ShopDirectory>, today = shopCalendarDate()) {
+export function reviewTripEntries(entries: readonly TripEntry[], places: Place[], directories: Record<string, TripDirectory>, today = shopCalendarDate()) {
   const available = new Set(resolveTripStops(entries, places, directories, today).map(tripEntryKey))
   return entries.flatMap((entry, index) => {
     if (available.has(tripEntryKey(entry))) return []

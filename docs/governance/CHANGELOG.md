@@ -2,9 +2,16 @@
 
 2026-12-01 建档，同日按 Git 全量提交历史（2026-06-09 起约 250 次提交）重写。按日期分段记录关键功能、内容里程碑、技术改进与规范变更；同主题连续小步提交合并为一条并标注提交号，纯改错级提交不单独列行。条目只写已发布且可验证的事实，性能数字必须附测量口径与出处。新条目加在最上方。
 
+## 2026-12-05 榜单／地图首屏瘦身
+
+- **店单摘要改为构建期 digest**：`virtual:directory-summary` → `virtual:directory-digest`，只保留搜索、商圈对比、行程站数与保存行程复核所需的 `name/aliases/floor/status/operatingConfirmation/evidenceLabel/limited/inactive.reason` 与账号数量；完整店单依据仍由详情模块读取。跨档期一致性由 `rank/tests/directory-digest.test.mjs` 对全部地点／店铺与档期边界逐项比对（替换原 `directory-summary` 测试）。
+- **行程条与清单弹窗拆分**：首屏只留 `.trip-plan-entry`／`.trip-plan-dock` 外壳并用 digest 计算站数；`TripPlanDialog`、`TripPlanArchive`、`TripJourney`、导出与分享面板按需加载，`DeferredFeature` 增加 `archive` 事件转发，弹窗首次打开后常驻、关闭只收起。
+- **量化结果**（`_site` 首屏 script＋modulepreload＋stylesheet 直接引用，gzip 逐文件）：榜单 209.1→152.4 KiB、地图 190.2→133.0 KiB；最大单块 259.7 KiB／74.1 KiB gzip → 68.4／17.1。同机 Chrome 159／Lighthouse 13.6.0 local 模式对 `ea00490` 做 20 组合同口径 A/B（各 3 次中位数）：移动榜单 Performance 71→73、LCP 7.50→6.16 s、JS 593→401 KiB；移动地图 LCP 1.80 s 不变、JS 548→355 KiB；桌面榜单 96→98、LCP 1.34→1.14 s。官方基线仍为 Chrome 139 的 `e38550b`，不与之混比。 [性能记录](BENCHMARK.md)
+- 验证：`vue-tsc --noEmit`、162 项单元测试、`_site` 产物上 Playwright 验收 119 项通过／7 项跳过；另以临时脚本在榜单、地图与公开路线页走通“选店 → 查看清单 → 保存／恢复行程 → 关闭后重开 → 清空”。Lighthouse local 20 组合已跑完（20/20 有效），移动榜单 LCP 仍高于 2.5 s，首屏图片与未使用 CSS 列为下一步。
+
 ## 2026-12-04 访问统计收尾
 
-- **全站累计改为可持续增长**（同日后续）：归档基点 `domainBaseline`（2,434 @ 2026-12-03 14:43:34）加之后的同域 Umami Pageview，同步脚本按北京时间逐日累计并保留已归档日期，写入 `rank/public/visits.json` 的 `domainTotal`/`domainUpdatedAt`。页脚「总浏览」与弹窗「全站累计」都读该值，取不到时回退归档 2,434；页脚不再加载不蒜子，弹窗只用不蒜子抬高「总访客」。不蒜子现行 `site_pv` 2,280 已低于接续值，说明旧键被重置，因此不再作为全站累计来源。
+- **全站累计改为可持续增长**（同日后续）：归档基点 `domainBaseline`（2,434 @ 2026-12-03 14:43:34）加之后的同域 Umami Pageview，同步脚本每次读取基点至今的合计并写入 `rank/public/visits.json` 的 `domainTotal`/`domainUpdatedAt`，读数回退时保留最近一次成功值。页脚「总浏览」与弹窗「全站累计」都读该值，取不到时回退归档 2,434；页脚不再加载不蒜子，弹窗只用不蒜子抬高「总访客」。不蒜子现行 `site_pv` 2,280 已低于接续值，说明旧键被重置，因此不再作为全站累计来源。
 
 - **页脚与历史弹窗统一读数**（`d1cf08e`）：黑色页脚只留「总浏览 + 访客统计截至」，详情移入按需加载的「历史访问统计」弹窗；交接前用同域实时读数抬高归档值、取不到时保留归档截面，全站累计与首页累计、总访客、近 7 天访客共用一套口径。读者端不出现统计服务名与「估算」字样。
 - 文案与可访问性：卡片统一为「全站累计」，同步 QA 统计说明与 `visit-history-dialog` 用例；页脚按钮保持紧凑外观，点击区域维持 44px。

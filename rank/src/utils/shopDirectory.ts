@@ -2,6 +2,8 @@ import type { DirectoryShop, ShopSource } from '../types/index.ts'
 
 export type ShopStatusFacts = Pick<DirectoryShop, 'status' | 'limited' | 'operatingConfirmation' | 'evidenceLabel'> & {
   accounts?: readonly unknown[]
+  /** Digest directories keep the account count instead of the account objects. */
+  accountCount?: number
   inactive?: Pick<NonNullable<DirectoryShop['inactive']>, 'reason'>
 }
 
@@ -35,7 +37,7 @@ export function mergeShopSources(shop: Pick<DirectoryShop, 'sources' | 'kindSour
 
 export function shopDisplayStatus(shop: ShopStatusFacts, today = shopCalendarDate()): 'open' | 'evidence' | 'closed' {
   if (shop.status === 'closed' || limitedPhase(shop, today) === 'ended') return 'closed'
-  return shop.operatingConfirmation || shop.accounts?.length ? 'open' : 'evidence'
+  return shop.operatingConfirmation || shop.accounts?.length || shop.accountCount ? 'open' : 'evidence'
 }
 
 export function shopStatusLabel(shop: ShopStatusFacts, today = shopCalendarDate()): string {
@@ -51,7 +53,7 @@ export function shopStatusLabel(shop: ShopStatusFacts, today = shopCalendarDate(
   return shop.evidenceLabel ?? '待验证'
 }
 
-export function shopDirectoryGroups<T extends DirectoryShop>(shops: T[], today = shopCalendarDate()) {
+export function shopDirectoryGroups<T extends ShopStatusFacts>(shops: readonly T[], today = shopCalendarDate()) {
   const groups = {
     inactive: [] as T[],
     regular: { open: [] as T[], evidence: [] as T[] },

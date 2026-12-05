@@ -3,19 +3,19 @@ import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
 import { createReadStream, existsSync, readFileSync } from 'node:fs'
 import { extname, isAbsolute, relative, resolve } from 'node:path'
-import { directorySummary } from './scripts/directory-summary.mjs'
+import { directoryDigest } from './scripts/directory-digest.mjs'
 import { routeCatalog } from './scripts/route-catalog.mjs'
 import { fillHomeCityLinks, fillHomeLatestEvent } from '../scripts/home-city-links.mjs'
 import { filterPlaces, flattenPlaces } from './src/utils/model.ts'
 import { boardViewKey, compactCardSizes, comfortableCardSizes, previewSources, storedFiltersKey, type Preview } from './src/utils/imageSources.ts'
 import type { PlacesByCity } from './src/types'
 
-const summaryId = '\0virtual:directory-summary'
+const digestId = '\0virtual:directory-digest'
 const routeCatalogId = '\0virtual:route-catalog'
-const directorySummaryPlugin: Plugin = {
-  name: 'directory-summary',
+const directoryDigestPlugin: Plugin = {
+  name: 'directory-digest',
   resolveId(id: string) {
-    if (id === 'virtual:directory-summary') return summaryId
+    if (id === 'virtual:directory-digest') return digestId
     if (id === 'virtual:route-catalog') return routeCatalogId
   },
   load(id: string) {
@@ -25,10 +25,10 @@ const directorySummaryPlugin: Plugin = {
       this.addWatchFile(places); this.addWatchFile(directories)
       return `export default ${JSON.stringify(routeCatalog(JSON.parse(readFileSync(places, 'utf8')), JSON.parse(readFileSync(directories, 'utf8'))))}`
     }
-    if (id !== summaryId) return
+    if (id !== digestId) return
     const file = fileURLToPath(new URL('./src/data/shop-directories.json', import.meta.url))
     this.addWatchFile(file)
-    return `export default ${JSON.stringify(directorySummary(JSON.parse(readFileSync(file, 'utf8'))))}`
+    return `export default ${JSON.stringify(directoryDigest(JSON.parse(readFileSync(file, 'utf8'))))}`
   },
 }
 
@@ -200,7 +200,7 @@ const siteConsole = {
 }
 
 export default defineConfig({
-  plugins: [personalSitePreview, criticalPortraits, coverPreviews, vue(), siteConsole, directorySummaryPlugin, visitHistoryPlugin],
+  plugins: [personalSitePreview, criticalPortraits, coverPreviews, vue(), siteConsole, directoryDigestPlugin, visitHistoryPlugin],
   base: rankBase,
   build: {
     rolldownOptions: {

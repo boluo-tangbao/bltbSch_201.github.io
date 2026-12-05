@@ -1,4 +1,4 @@
-import type { Place, ShopDirectory } from '../types/index.ts'
+import type { DirectoryShopDigest, Place } from '../types/index.ts'
 import { parseRichText } from './richText.ts'
 import { shopCalendarDate, shopDisplayStatus } from './shopDirectory.ts'
 
@@ -28,7 +28,7 @@ function searchTerms(query: string) {
   return [...new Set(cleanText(query).toLocaleLowerCase().split(' ').filter(Boolean))]
 }
 
-export function createPlaceSearchIndex(places: Place[], directories: Record<string, ShopDirectory> = {}, today = shopCalendarDate()): PlaceSearchIndex {
+export function createPlaceSearchIndex(places: Place[], directories: Record<string, { shops: readonly DirectoryShopDigest[] }> = {}, today = shopCalendarDate()): PlaceSearchIndex {
   return new Map(places.filter(place => place.published).map(place => {
     const fields: SearchField[] = []
     const add = (label: string, value: string, target: SearchTarget = { kind: 'heading' }, location?: string) => {

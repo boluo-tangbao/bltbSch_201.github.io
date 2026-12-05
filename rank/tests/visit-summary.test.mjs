@@ -203,13 +203,15 @@ test('adds only post-handoff events, keeps Beijing-day gaps and retains the last
 
 test('grows the whole-domain total from the archived snapshot with post-snapshot pageviews', async () => {
   const domainBaseline = { at: '2026-12-03T14:43:34+08:00', count: 2434, source: 'fixture', scopeEvidence: 'fixture' }
-  const queryPageviews = async () => [{ t: '2026-12-03 00:00:00', y: 60 }, { t: '2026-12-04 00:00:00', y: 40 }]
+  const bounds = []
+  const queryPageviews = async (start, end) => { bounds.push([start, end]); return 100 }
   const at = Date.parse('2026-12-04T09:00:00+08:00')
   const summary = await refreshPublicVisitSummary({
     handoff: null, previous: pending, query: async () => [], queryPageviews, domainBaseline, now: at,
   })
   assert.equal(summary.status, 'pending')
   assert.equal(summary.domain.total, 2534)
+  assert.deepEqual(bounds, [[Date.parse(domainBaseline.at), at]])
   assert.deepEqual(publicVisitSummary(summary), {
     status: 'pending', domainTotal: 2534, domainUpdatedAt: new Date(at).toISOString(),
   })
@@ -218,10 +220,9 @@ test('grows the whole-domain total from the archived snapshot with post-snapshot
     handoff: null, previous: summary, query: async () => [], queryPageviews: failed, domainBaseline, now: at + 3600_000,
   })
   assert.equal(kept.domain.total, 2534)
-  // A shrinking or partial reading never replaces the published total.
+  // A reading that would make the published total shrink never replaces it.
   const shrunk = await refreshPublicVisitSummary({
-    handoff: null, previous: summary, query: async () => [],
-    queryPageviews: async () => [{ t: '2026-12-04 00:00:00', y: 1 }], domainBaseline, now: at + 3600_000,
+    handoff: null, previous: summary, query: async () => [], queryPageviews: async () => 1, domainBaseline, now: at + 3600_000,
   })
   assert.equal(shrunk.domain.total, 2534)
   await assert.rejects(() => refreshPublicVisitSummary({

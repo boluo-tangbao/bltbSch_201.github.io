@@ -2,9 +2,9 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import siteData from './data/site.json'
 import placeData from './data/places.json'
-import directoryData from 'virtual:directory-summary'
+import directoryData from 'virtual:directory-digest'
 import updateData from './data/updates.json'
-import type { Place, PlacesByCity, ShopDirectory, Site, Update } from './types'
+import type { Place, PlacesByCity, ShopDirectoryDigest, Site, Update } from './types'
 import { createPlaceSearchIndex, matchPlaces, parsePlaceRoute, placeDetailHash } from './utils/search'
 import { flattenPlaces, filterPlaces, publicUpdates, recentBadge, tiers } from './utils/model'
 import PlaceCard from './components/PlaceCard.vue'
@@ -44,7 +44,7 @@ const boardView = ref<BoardView>(savedBoardView())
 watch(boardView, value => { try { localStorage.setItem(boardViewKey, value) } catch {} })
 const places = flattenPlaces(placeData as PlacesByCity)
 const today = useShopToday()
-const searchIndex = computed(() => createPlaceSearchIndex(places, directoryData as Record<string, ShopDirectory>, today.value))
+const searchIndex = computed(() => createPlaceSearchIndex(places, directoryData as Record<string, ShopDirectoryDigest>, today.value))
 const all = filterPlaces(places)
 const updates = publicUpdates(updateData as Update[], places)
 const { city, tag, query, reset, linkTo } = useStoredFilters()

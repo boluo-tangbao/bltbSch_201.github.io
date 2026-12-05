@@ -1,10 +1,10 @@
-import type { Place, ShopDirectory, DirectoryShop } from '../types/index.ts'
+import type { Place, ShopDirectoryDigest } from '../types/index.ts'
 import { navigationUrl, placeAddress } from './cities.ts'
-import { shopCalendarDate, shopDisplayStatus, shopStatusLabel, type ShopStatusFacts } from './shopDirectory.ts'
+import { shopCalendarDate, shopDisplayStatus, shopStatusLabel } from './shopDirectory.ts'
 import { placeDetailHash } from './search.ts'
 
 export type TripPlace = Pick<Place, 'id' | 'name' | 'city' | 'published' | 'location'>
-export type TripDirectory = Pick<ShopDirectory, 'checkedAt'> & { shops: (Pick<DirectoryShop, 'name' | 'floor'> & ShopStatusFacts)[] }
+export type TripDirectory = ShopDirectoryDigest
 
 export interface PersonalShop { id: string; name: string; city: string; address: string; note: string }
 export interface TripEntry { placeId: string; shopName?: string; custom?: PersonalShop }

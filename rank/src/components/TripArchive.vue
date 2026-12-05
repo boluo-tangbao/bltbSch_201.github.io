@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import type { Place, ShopDirectory } from '../types'
+import type { Place } from '../types'
 import { archiveKey, createArchive, encryptTrips, maxArchiveBytes, parseArchive, reviewTripEntries, sessionTripPreferences, unlockArchive, type SavedTrip } from '../utils/tripArchive'
-import { resolveTripStops, tripEntryKey, type TripEntry } from '../utils/tripPlan'
+import { resolveTripStops, tripEntryKey, type TripDirectory, type TripEntry } from '../utils/tripPlan'
 import { useShopToday } from '../utils/shopToday'
 
-const props = defineProps<{ entries: readonly TripEntry[]; places: Place[]; directories: Record<string, ShopDirectory> }>()
+const props = defineProps<{ entries: readonly TripEntry[]; places: Place[]; directories: Record<string, TripDirectory> }>()
 const emit = defineEmits<{ close: []; restore: [trip: SavedTrip] }>()
 const dialog = ref<HTMLDialogElement>(), trips = ref<SavedTrip[]>([]), opened = ref(false), exists = ref(false), busy = ref(false)
 const password = ref(''), confirmation = ref(''), name = ref('我的逛店行程'), message = ref(''), error = ref('')

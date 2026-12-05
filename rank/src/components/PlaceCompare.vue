@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import type { Place, ShopDirectory } from '../types'
-import directoryData from 'virtual:directory-summary'
+import type { Place, ShopDirectoryDigest } from '../types'
+import directoryData from 'virtual:directory-digest'
 import { comparisonFacts, comparisonRows } from '../utils/placeComparison'
 import { placeDetailHash } from '../utils/search'
 import { useShopToday } from '../utils/shopToday'
@@ -10,7 +10,7 @@ import MenuIcon from './MenuIcon.vue'
 
 const props = defineProps<{ places: Place[]; currentPlace?: Place; menuTile?: boolean }>()
 const storageKey = 'tangbao-place-comparison-v1'
-const directories = directoryData as Record<string, ShopDirectory>
+const directories = directoryData as Record<string, ShopDirectoryDigest>
 const today = useShopToday()
 const dialog = ref<HTMLDialogElement>()
 const query = ref(''), city = ref(''), differencesOnly = ref(false), choosing = ref(true)

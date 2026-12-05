@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { createServer } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { directorySummary } from '../scripts/directory-summary.mjs'
+import { directoryDigest } from '../scripts/directory-digest.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url)), empty = process.argv.includes('--empty'), target = resolve(root, empty ? '.fixture-empty' : '.fixture-app')
 mkdirSync(target, { recursive: true })
@@ -47,10 +47,10 @@ writeFileSync(resolve(target, 'src/data/shop-directories.json'), JSON.stringify(
 writeFileSync(resolve(target, 'public/images/places/test.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><rect width="600" height="300" fill="#e4bd74"/><circle cx="300" cy="150" r="85" fill="#628875"/><text x="300" y="165" text-anchor="middle" font-size="40" fill="white">DEMO</text></svg>')
 const fixtureData = {
   name: 'fixture-data',
-  resolveId(id) { if (['virtual:cover-previews', 'virtual:directory-summary'].includes(id)) return '\0' + id },
+  resolveId(id) { if (['virtual:cover-previews', 'virtual:directory-digest'].includes(id)) return '\0' + id },
   load(id) {
     if (id === '\0virtual:cover-previews') return 'export default {}'
-    if (id === '\0virtual:directory-summary') return 'export default ' + JSON.stringify(directorySummary(JSON.parse(readFileSync(resolve(target, 'src/data/shop-directories.json'), 'utf8'))))
+    if (id === '\0virtual:directory-digest') return 'export default ' + JSON.stringify(directoryDigest(JSON.parse(readFileSync(resolve(target, 'src/data/shop-directories.json'), 'utf8'))))
   },
 }
 const server = await createServer({ root: target, configFile: false, plugins: [vue(), fixtureData], base: '/bltbSch_201.github.io/rank/', server: { host: '127.0.0.1', port: empty ? 4175 : 4174, strictPort: true, fs: { allow: [root, resolve(root, '../docs'), resolve(root, '../assets')] } } })

@@ -36,24 +36,17 @@
     "originalSha256": "89761c7f814d0cedff9488eaf660660ddc31bfe2942166becdbbbe7dc582f81d"
   },
   "content/activities/2026-7-13：集成派对/1791366116506.mp4": {
-    "sha256": "cebe957d265c418a6811c64ee002974edefc8656fc74b4328f178797ed9a318f",
-    "originalSha256": "3170ea137391329f86dd5e9452c454c71c32e7fdc20814e9a1b6f518575d6a15"
+    "sha256": "33671a52d350bd0dafd32a94f79856f3ea300f65a1a3e7ebc308bdb80baf3edc",
+    "originalSha256": "3170ea137391329f86dd5e9452c454c71c32e7fdc20814e9a1b6f518575d6a15",
+    "speed": 2
   },
   "content/activities/2026-9-19：苏州黄龄live/1794067163020.mp4": {
     "sha256": "639dd740b41f06902b88fc8ffa6e64482ffcb094c7c8b5c8a7fb61cf3f15b435",
     "originalSha256": "5b04563ecc3c5896739233eeea7b41da43b8ac6c0323e871f5d0ba368d618a41"
   },
-  "content/activities/2026-9-19：苏州黄龄live/1794067165054.mp4": {
-    "sha256": "86f3aa823c4e555b0c9c4f1a6a8406fcc40f24e3d93b6c2766d4688c60984449",
-    "originalSha256": "7adfe76174fb807fa34120be04f051c7f4e57d1373741db543d6149bea6fd46e"
-  },
   "content/activities/2026-9-19：苏州黄龄live/1794067535952.mp4": {
     "sha256": "6ee2c3b097e37d4bf4f14fedf2a3ea3bddf42948d5dd3a178dff2c21b2d73317",
     "originalSha256": "c0c3f48dcb9775ca79457c1cb9c3490f803157077226c2eac8cb393107751974"
-  },
-  "content/activities/2026-9-19：苏州黄龄live/VID20260919205726.mp4": {
-    "sha256": "b62274b4d973defffb5ceb85624560ef93fea6f7f36499ad7bc4a0b29469ce78",
-    "originalSha256": "631734247534c30976a7059ccefee11afaaeff2e1accc962ebcbe8c883a63179"
   },
   "content/activities/2026-9-19：苏州黄龄live/VID20260919210131.mp4": {
     "sha256": "a8e581b71206b69b3f233fe04aa5dc1bae1af93653624a4a2f17b9e2165b26e2",
@@ -91,10 +84,6 @@
     "sha256": "8d82fbc3fedadc6af6c9e97879607fe0394c56b920c3550215d4f02c5e8d6410",
     "originalSha256": "8bcf300a54f07f0db2595b90a95de04fad5ded3591241493675f5ed8bf7c63c1"
   },
-  "content/activities/2026-06-06：七草夏日祭/1794794989374.mp4": {
-    "sha256": "b0da0dfb69e6f1f549b4d94b8a9652af89ccce6420c3fe3b4822a57768fd83ad",
-    "originalSha256": "e3121dbf474d655a9d25f99dd379148100c8c2bbe50afb22c46d026348365ec5"
-  },
   "content/activities/2026-06-06：七草夏日祭/1794794991432.mp4": {
     "sha256": "798bf429514f038a3a7cd3046108c95eaa52d2273220c4161574a596e997b9df",
     "originalSha256": "e2bc663d18dc71f2f189f6850c758ec8cf091edff28ea90547fe1208d06fcc7e"
@@ -102,10 +91,6 @@
   "content/activities/2026-07-05：CCG游戏展/1794794099515.mp4": {
     "sha256": "4fee2c49b9388d567e1787ef718d65c12e22b292b56985464e31479167a5fe93",
     "originalSha256": "be07044cb7a529f96a639bb3f1bd23fe92d8e3d659eba057316271250d149718"
-  },
-  "content/activities/2026-5-23：上港vs津门虎/1794795069445.mp4": {
-    "sha256": "639bec6afdb690d613642cd620bf4eebc80eb768180bb6c0d8a2c5ede8a9b438",
-    "originalSha256": "d81b7a0e59f5c391f0f624fed8520ff451ca6cf9944a2fdad1a7b5d93778ea29"
   },
   "content/activities/2026-5-23：上港vs津门虎/1794795072539.mp4": {
     "sha256": "b4f58b3d7f94b0f2deb1b29d8eda69b9a0f50fa259f03e4509a598e264cd9396",
@@ -136,11 +121,11 @@
     "originalSha256": "e0acacfa64559465faaabb75c4cd4d0b35d77ab49fd13f702ae8c8d6165c9a89"
   },
   "content/activities/2026-7-11：bilibiliWorld/1794793469041.mp4": {
-    "sha256": "563dfe926183025071bf76ad86500c8a010ff1c7bea73bc726f1497f3f09fc73",
+    "sha256": "c72d8ba7e5ca84bd2808250808e91aa31b381eec441a067c677449e715fd9679",
     "originalSha256": "486b90842f89eca1a2bf69acd4a347199e5ab2ab150f5613d408dec81c9b96e7",
     "trim": {
       "startSeconds": 0,
-      "endSeconds": 111
+      "endSeconds": 80
     }
   },
   "content/activities/2026-7-11：bilibiliWorld/1794793497404.mp4": {
@@ -170,14 +155,6 @@
   "content/activities/2026-7-11：bilibiliWorld/1794793721343.mp4": {
     "sha256": "493f3c92a246cef32195120679e45422355729a90876225e98fb7a772e0b3346",
     "originalSha256": "a967f71c220bb565ae7ed2bf81385634518efd8af00033fa9d6e40898d793174"
-  },
-  "content/activities/2025-10-19：中北华师文化节/VID20251019192854.mp4": {
-    "sha256": "a9634e521caf3428726ec870ea5daebbcaf8dbc3250270c2cb556f86944286c7",
-    "originalSha256": "d4afc58a6ab49bf2947e7f33b5b32f27bbf8998e58f004040e7374e657228f2a"
-  },
-  "content/activities/2025-10-19：中北华师文化节/wx_camera_1760872918770.mp4": {
-    "sha256": "39a28e7a2b90d6ef601dbf2a69fc1ff0ba8dbf86f6fcecc6367c7935daca25dd",
-    "originalSha256": "39a28e7a2b90d6ef601dbf2a69fc1ff0ba8dbf86f6fcecc6367c7935daca25dd"
   },
   "content/activities/2025-12-7：白金二次元+邯郸沸点冬日祭/VID20251207155310.mp4": {
     "sha256": "31a2c42238e538216df941dc15a49e648d47316b059b369734dee5be4438d724",
