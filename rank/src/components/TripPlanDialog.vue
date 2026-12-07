@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Place, Site } from '../types'
-import directoryData from 'virtual:directory-digest'
 import siteData from '../data/site.json'
 import { resolveTripStops, tripEntryKey, tripPlanHtml, tripPlanText } from '../utils/tripPlan'
 import { useTripPlan } from '../utils/useTripPlan'
 import { useShopToday } from '../utils/shopToday'
+import { useDirectoryDigest } from '../utils/useDirectoryDigest'
 import CopyButton from './CopyButton.vue'
 import ExportPanel from './DeferredExport.vue'
 import DeferredFeature from './DeferredFeature.vue'
@@ -13,12 +13,12 @@ import { reviewTripEntries } from '../utils/tripArchive'
 
 const props = defineProps<{ places: Place[] }>()
 const emit = defineEmits<{ archive: [] }>()
-const plan = useTripPlan(), today = useShopToday(), dialog = ref<HTMLDialogElement>()
+const plan = useTripPlan(), today = useShopToday(), dialog = ref<HTMLDialogElement>(), directories = useDirectoryDigest()
 const site = siteData as Site
 const guideUrl = new URL(`${import.meta.env.BASE_URL}guide/`, location.origin).href
-const stops = computed(() => resolveTripStops(plan.entries.value, props.places, directoryData, today.value))
+const stops = computed(() => resolveTripStops(plan.entries.value, props.places, directories.value, today.value))
 const text = computed(() => tripPlanText(stops.value, guideUrl))
-const unavailable = computed(() => reviewTripEntries(plan.entries.value, props.places, directoryData, today.value))
+const unavailable = computed(() => reviewTripEntries(plan.entries.value, props.places, directories.value, today.value))
 const shareOpen = ref(false)
 const loadShare = () => import('./PublicRouteShare.vue')
 function openShare() { dialog.value?.close(); shareOpen.value = true }
@@ -27,18 +27,25 @@ const updatedAt = computed(() => [site.updatedAt, ...selectedPlaces.value.map(pl
 const rankingOpen = ref(false), documentUrl = ref('')
 const plannerOpen = ref(false)
 const loadJourney = () => import('./TripJourney.vue')
-function release() { if (documentUrl.value) URL.revokeObjectURL(documentUrl.value); documentUrl.value = '' }
-function exportPlan() { release(); documentUrl.value = URL.createObjectURL(new Blob([tripPlanHtml(stops.value, guideUrl, today.value)], { type: 'text/html;charset=utf-8' })) }
+// Keep every generated URL alive until the dialog closes: shop data can land late and refresh
+// the plan, and revoking an older link would break a file the reader already opened.
+const generated: string[] = []
+function release() { documentUrl.value = '' }
+function exportPlan() { documentUrl.value = URL.createObjectURL(new Blob([tripPlanHtml(stops.value, guideUrl, today.value)], { type: 'text/html;charset=utf-8' })); generated.push(documentUrl.value) }
 function clear() { plan.clear(); try { sessionStorage.removeItem('tangbao-trip-routing-session-v1') } catch {}; close() }
 function close() { dialog.value?.close() }
 function open() { plannerOpen.value = true; if (!dialog.value?.open) dialog.value?.showModal() }
 function openArchive() { dialog.value?.close(); emit('archive') }
 watch(stops, () => {
-  release()
+  if (documentUrl.value) exportPlan()
   if (!plan.entries.value.length) { rankingOpen.value = false; close() }
 })
 onMounted(open)
-onBeforeUnmount(() => { dialog.value?.close(); release() })
+onBeforeUnmount(() => {
+  dialog.value?.close(); release()
+  for (const url of generated) URL.revokeObjectURL(url)
+  generated.length = 0
+})
 defineExpose({ open })
 </script>
 
@@ -59,7 +66,7 @@ defineExpose({ open })
     </footer>
     <p class="trip-plan-note">清单文件保留当前顺序、地址、楼层与档期，可离线阅读；地点榜单沿用原排名。详情和导航需联网。</p>
   </dialog>
-  <DeferredFeature v-if="shareOpen" :loader="loadShare" title="公开路线分享" :entries="plan.entries.value" :places="places" :directories="directoryData" @close="shareOpen = false; open()" />
+  <DeferredFeature v-if="shareOpen" :loader="loadShare" title="公开路线分享" :entries="plan.entries.value" :places="places" :directories="directories" @close="shareOpen = false; open()" />
   <ExportPanel v-if="rankingOpen" :site="site" :places="selectedPlaces" :all-places="places" current-label="想逛清单" scope="想逛清单" :updated-at="updatedAt" @close="rankingOpen = false" />
 </template>
 

@@ -2,11 +2,18 @@
 
 2026-12-01 建档，同日按 Git 全量提交历史（2026-06-09 起约 250 次提交）重写。按日期分段记录关键功能、内容里程碑、技术改进与规范变更；同主题连续小步提交合并为一条并标注提交号，纯改错级提交不单独列行。条目只写已发布且可验证的事实，性能数字必须附测量口径与出处。新条目加在最上方。
 
-## 2026-12-07 下落标签仅保留电脑端
+## 2026-12-07 标签玩具收敛与首屏字体子集
 
+- **展示字体按真实渲染字符重切子集**：`rank/src/assets/fonts/zcool-kuaile-guide.woff2` 由 58,012 B 降到 30,564 B（−47%，报告里字体传输 57→30 KiB）。字符集在真实页面采集（榜单／地图／QA／更新／路线五页、30 个地点详情的两条入口、筛选深链、工具栏与访问统计弹窗，只取计算样式首项为 `Guide Cartoon` 的正文）后并入 ASCII 与常用标点，共 423 字符，落在同目录 `zcool-kuaile-guide.charset.txt`；子集化用 harfbuzz 的 WASM 构建（`subset-font` + `harfbuzzjs` + `wawoff2`），工具链装在仓库外临时目录，未改 `rank/package.json`。
+- **同口径 A/B（20 组合各 3 次中位数）**（`run-gzip-after` 对 `run-font-subset`）：移动榜单 LCP 3.38→**3.08 s**、总传输 435→**408 KiB**、Performance 90→90；桌面榜单 LCP 0.70→0.65 s、407→380 KiB；移动地图 294→267 KiB、桌面地图 334→307 KiB；其余 16 个组合不使用该字体，指标不变。CLS 全表 0。
+- **无回归**：① 423 字符逐个比对 cmap，原字体缺的 40 个字与新子集缺失集合完全相同——这些字今天就在走 `Microsoft YaHei` 回退，本次未新增回退（顺带记一笔既有问题：`停业`、`历史` 等字在这份字库里本来就没有）；② 7 张关键页面截图（榜单桌面／手机、工具栏、地图详情、更新、QA、路线）改动前后 SHA256 逐张相同。TBT 在记录轮次 163→220 ms，但同轮不加载该字体的页面也涨 42–46 ms、同窗口 A/B 为 299 对 316 ms，判定为本机负载漂移。
+- 验证：`vue-tsc --noEmit`、162 项单元测试、`_site` 产物上 Playwright 验收 120 项通过／9 项跳过。记录在 [共享视觉规则](../visual-rules.md)，方法与复现命令见 [Lighthouse CI 性能检测](../lighthouse-ci.md#首屏字体子集2026-12-07)。
+- **品牌标延后**：页头像素菠萝（`brand/pineapple-tangbao-pixel.png`，25,196 B PNG）原本与 LCP 封面一起在首屏 HTML 里被发现，改为 `window.load` 后 300 ms 才挂 `src`；`.brand-mark` 固定 60×44，图标晚到不推移布局，CLS 仍 0，两侧字母签名是纯文本、始终立即显示。同口径 A/B（`run-font-subset` 对 `run-brand-defer`）：移动榜单 Performance 90→**93**、LCP 3.08→**2.90 s**、TBT 220→161 ms，总传输与请求数不变；桌面榜单 LCP 0.65→0.63 s、桌面地图 0.60→0.58 s。断言告警回到 3 条且无新增。本轮标定压缩口径的字节代价约 6 ms/KiB（25 KiB ≈ 0.15 s，对应 1474 kbps），据此距 ≤2.5 s 还差约 70 KiB。
+- **首屏店单摘要外置**：`virtual:directory-digest`（58 KiB 原始，只服务搜索、行程站数、商圈对比）改为构建期产出 `data/directory-digest-<hash8>.json` 并通过 `<meta name="directory-digest">` 注入地址；新增 `utils/useDirectoryDigest.ts`，在 `window.load` 后 350 ms 才 fetch，六个消费方共用同一 `shallowRef`。`TripPlanner-*.js` 由 66.8 KiB 降到 8.8 KiB。时机很关键：打进首屏 JS 时 LCP 2.90 s，`load` 后立即 fetch 反而 3.05 s（与脚本抢带宽），延后 350 ms 才落到 **2.75 s**。同时修一处副作用——`TripPlanDialog` 生成的清单链接保留到弹窗卸载再回收、`stops` 变化时自动重新生成，避免摘要晚到让读者手里的下载链接失效。
+- **favicon 瘦身**：128×128 的 25,196 B PNG 按 32×32 重采样为 `pineapple-tangbao-32.png`（2,582 B，−90%），`index.html` 的 `<link rel="icon">` 改指向它；页头图标仍用原 128 px 文件。
+- **同口径 A/B（20 组合各 3 次中位数）**（`run-brand-defer` 对 `run-digest-late`）：移动榜单 Performance 93→**94**、LCP 2.90→**2.75 s**、总传输 408→**386 KiB**、首屏 JS 134→**122 KiB**、请求 36→37；桌面榜单 LCP 0.63→0.61 s、总传输 381→359 KiB；移动地图 JS 118→106 KiB。其余组合不变，CLS 全表 0，断言告警仍 3 条且无新增。距 ≤2.5 s 还差 0.25 s ≈ 42 KiB，下一步是把移动端封面降到 240w 一档。
 - **背景下落标签（商圈实体标签玩具）收紧为电脑端专属**：触屏拖拽与页面滚动互相抢手势、窄留白里胶囊堆成一撮，收益小于干扰。`FallingPlaceTags.vue` 的启用条件改为「视口宽度 ≥1024px 且 `hover: hover` 且 `pointer: fine` 同时命中」，再叠加原有的一侧 ≥88px、高 ≥260px 留白判断；不满足时 `<aside class="falling-place-toys">` 整块不渲染，`tagPhysics-*.js`（含 Matter）不下载。窗口跨过门槛时自动创建／清理，电脑端行为（收起偏好、拖拽、减少动态时的静态标签、再掉一次）不变。
 - 新增验收：`tests/acceptance/place-tags.spec.ts` 增加「有足够留白的触屏平板也不加载物理模块」用例（1024×1366 + `hasTouch`），验证宽度达标但指针为 coarse 时仍不启用且无横向溢出；该文件 6 通过／6 跳过。
-- 记录在 [共享视觉规则](../visual-rules.md)。Lighthouse 数字不变：该模块本就是动态 `import()`，首屏不计入。
 
 ## 2026-12-06 首屏样式阻塞链收敛
 

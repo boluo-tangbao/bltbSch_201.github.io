@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
-import { createReadStream, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { extname, isAbsolute, relative, resolve } from 'node:path'
 import { directoryDigest } from './scripts/directory-digest.mjs'
 import { routeCatalog } from './scripts/route-catalog.mjs'
@@ -13,6 +13,7 @@ import type { PlacesByCity } from './src/types'
 
 const digestId = '\0virtual:directory-digest'
 const routeCatalogId = '\0virtual:route-catalog'
+const digestMark = '__DIRECTORY_DIGEST_URL__'
 const directoryDigestPlugin: Plugin = {
   name: 'directory-digest',
   resolveId(id: string) {
@@ -27,10 +28,45 @@ const directoryDigestPlugin: Plugin = {
       return `export default ${JSON.stringify(routeCatalog(JSON.parse(readFileSync(places, 'utf8')), JSON.parse(readFileSync(directories, 'utf8'))))}`
     }
     if (id !== digestId) return
-    const file = fileURLToPath(new URL('./src/data/shop-directories.json', import.meta.url))
-    this.addWatchFile(file)
-    return `export default ${JSON.stringify(directoryDigest(JSON.parse(readFileSync(file, 'utf8'))))}`
+    return `export default ${digestJson()}`
   },
+  // The digest only feeds search, trip counts and compare. Ship it as a JSON asset fetched
+  // after load so the 58 KiB of shop data stays out of the first-screen bundle.
+  transformIndexHtml: {
+    order: 'post' as const,
+    handler() {
+      return [{ tag: 'meta', attrs: { name: 'directory-digest', content: digestMark }, injectTo: 'head' as const }]
+    },
+  },
+  configureServer(server) {
+    server.middlewares.use((request, response, next) => {
+      if (!request.url?.endsWith('/data/directory-digest.json')) return next()
+      response.setHeader('Content-Type', 'application/json; charset=utf-8')
+      response.end(digestJson())
+    })
+  },
+  closeBundle() {
+    const outDir = fileURLToPath(new URL('./dist/', import.meta.url))
+    if (!existsSync(outDir)) return
+    const json = digestJson()
+    const name = `directory-digest-${createHash('sha256').update(json).digest('hex').slice(0, 8)}.json`
+    const target = resolve(outDir, 'data')
+    if (!existsSync(target)) mkdirSync(target, { recursive: true })
+    writeFileSync(resolve(target, name), json)
+    const href = `${rankBase}data/${name}`
+    const pages = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+      entry.isDirectory() ? pages(resolve(dir, entry.name)) : entry.name === 'index.html' ? [resolve(dir, entry.name)] : [])
+    for (const page of pages(outDir)) {
+      const html = readFileSync(page, 'utf8')
+      if (!html.includes(digestMark)) continue
+      writeFileSync(page, html.replaceAll(digestMark, href))
+    }
+  },
+}
+
+function digestJson() {
+  const file = fileURLToPath(new URL('./src/data/shop-directories.json', import.meta.url))
+  return JSON.stringify(directoryDigest(JSON.parse(readFileSync(file, 'utf8'))))
 }
 
 const visitHistoryId = 'virtual:visit-history'
