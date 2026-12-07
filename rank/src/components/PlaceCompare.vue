@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import type { Place, ShopDirectoryDigest } from '../types'
-import directoryData from 'virtual:directory-digest'
+import type { Place } from '../types'
 import { comparisonFacts, comparisonRows } from '../utils/placeComparison'
 import { placeDetailHash } from '../utils/search'
 import { useShopToday } from '../utils/shopToday'
+import { useDirectoryDigest } from '../utils/useDirectoryDigest'
 import PlaceImage from './PlaceImage.vue'
 import MenuIcon from './MenuIcon.vue'
 
 const props = defineProps<{ places: Place[]; currentPlace?: Place; menuTile?: boolean }>()
 const storageKey = 'tangbao-place-comparison-v1'
-const directories = directoryData as Record<string, ShopDirectoryDigest>
+const directories = useDirectoryDigest()
 const today = useShopToday()
 const dialog = ref<HTMLDialogElement>()
 const query = ref(''), city = ref(''), differencesOnly = ref(false), choosing = ref(true)
@@ -27,7 +27,7 @@ const selected = computed(() => ids.value.flatMap(id => props.places.find(p => p
 const cities = computed(() => [...new Set(props.places.map(p => p.city))])
 const candidates = computed(() => props.places.filter(p => (!city.value || p.city === city.value) &&
   `${p.name} ${p.city} ${p.tags.join(' ')} ${(p.aliases || []).join(' ')}`.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase())))
-const columns = computed(() => selected.value.map(place => ({ place, facts: comparisonFacts(place, directories[place.id], today.value) })))
+const columns = computed(() => selected.value.map(place => ({ place, facts: comparisonFacts(place, directories.value[place.id], today.value) })))
 const rows = computed(() => comparisonRows.filter(row => !differencesOnly.value || new Set(columns.value.map(column => column.facts[row.key])).size > 1))
 const guideBase = `${import.meta.env.BASE_URL}guide/`
 let previousOverflow = '', locked = false

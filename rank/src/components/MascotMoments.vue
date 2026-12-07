@@ -2,8 +2,12 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { pixelMascotById, pixelPortraitVariants } from '../data/mascots'
 import { portraitUrl } from '../utils/portraits'
+import { vNearbyImage } from '../utils/nearbyImage'
 
 const props = defineProps<{ ids: string[]; label?: string; rotateAll?: boolean; priority?: boolean }>()
+// Decorative portraits are 50–90 KiB each. Only the priority ones (map hero, QA overlay) load
+// with the page; the rest wait until the reader scrolls them into view.
+const revealed = ref(!!props.priority)
 const characters = computed(() => [...new Set(props.rotateAll ? [...props.ids, ...Object.keys(pixelMascotById)] : props.ids)]
   .map(id => pixelMascotById[id]).filter(Boolean))
 const currentIndex = ref(0)
@@ -68,7 +72,7 @@ function onBlur(event: FocusEvent) {
         :aria-label="`${character.name}。${character.description}${character.debut}。${characters.length > 1 ? '点击人物换一位角色' : '查看角色介绍'}`"
         :aria-expanded="showingBio"
         @mouseenter="showBio" @focus="showBio" @click="nextCharacter">
-        <span class="mascot-portrait" :class="{ 'original-art': character.frame }" :style="portraitStyle"><img :src="portraitUrl(portraitFile)" :alt="character.name" :data-view="portraitView || undefined" width="256" height="256" :loading="priority ? 'eager' : 'lazy'" :fetchpriority="priority ? 'high' : 'auto'" decoding="async" /></span>
+        <span class="mascot-portrait" :class="{ 'original-art': character.frame }" :style="portraitStyle"><img v-nearby-image="() => revealed = true" :src="revealed ? portraitUrl(portraitFile) : undefined" :alt="character.name" :data-view="portraitView || undefined" width="256" height="256" :loading="priority ? 'eager' : 'lazy'" :fetchpriority="priority ? 'high' : 'auto'" decoding="async" /></span>
       </button>
     </div>
     <span v-if="character" class="sr-only" aria-live="polite" aria-atomic="true">{{ character.name }}，{{ portraitView }}</span>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
 import type { Place } from '../types'
-import directoryData from 'virtual:directory-digest'
 import { resolveTripStops } from '../utils/tripPlan'
+import { useDirectoryDigest } from '../utils/useDirectoryDigest'
 import { useTripPlan } from '../utils/useTripPlan'
 import { useShopToday } from '../utils/shopToday'
 import DeferredFeature from './DeferredFeature.vue'
@@ -12,7 +12,7 @@ import { routingKey, type SavedTrip } from '../utils/tripArchive'
 // journey and export panels load only after the reader asks for them.
 const props = defineProps<{ places: Place[]; currentPlace?: Place }>()
 const plan = useTripPlan(), today = useShopToday()
-const stops = computed(() => resolveTripStops(plan.entries.value, props.places, directoryData, today.value))
+const stops = computed(() => resolveTripStops(plan.entries.value, props.places, useDirectoryDigest().value, today.value))
 const groupCount = computed(() => new Set(stops.value.map(stop => stop.placeId)).size)
 const entryOpen = ref(false)
 const requested = ref(false)

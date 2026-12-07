@@ -408,3 +408,120 @@ Vary: Accept-Encoding
 - 之前的「6.2 ms/KiB」与「LCP 由主线程决定」都作废：前者是未压缩口径的拟合，后者被 `cpuSlowdownMultiplier 1` 的对照直接否掉。
 - 后续可评估的两条：① 补工具链后做字体 subset（预计再 −0.4～0.5 s）；② 在压缩口径下重跑「摘要延后／`advancedChunks` 分块」——当时的否决是在未压缩口径下做的，TBT 与 LCP 的权衡需要重测。
 
+## 首屏字体子集（2026-12-07）
+
+### 为什么字体是下一个目标
+
+展示字体 `zcool-kuaile-guide.woff2` 由 `@font-face`（`rank/src/manga-theme.css`）声明、并由 `entry-style-coalesce` 提到 `<head>` 预加载，属高优先级文本资源；压缩口径下移动榜单首屏字体 57 KiB，占非图片字节的 27%。但这份文件并不是全字库：它本来就是个子集，含 638 个字形、623 个 cmap 码位，而站点实际渲染到的字符只有约 300 多个。
+
+### 做法
+
+子集化用 harfbuzz 的 WASM 构建（npm `subset-font` 2.10.0 + `harfbuzzjs` + `wawoff2` + `pako`），装在**仓库外**的临时目录，不写入 `rank/package.json`（避免锁文件与 CI `npm ci` 失配）。
+
+字符集不是猜的，而是在真实页面上采集：用 Playwright 打开榜单、地图、QA、更新、路线五页，遍历 30 个已公开地点的详情（榜单与地图两条入口各一遍）、筛选深链，并在单元格与工具栏展开后逐层扫描，只统计「计算样式里 `font-family` 首项是 `Guide Cartoon`」的元素正文，再并入 ASCII、常用中英标点与「访问统计」弹窗、行程面板的模板文案。结果写入 `rank/src/assets/fonts/zcool-kuaile-guide.charset.txt`（423 字符），与字体文件放在一起，便于以后重新生成。
+
+### 字节与指标
+
+字体：**58,012 → 30,564 B（−47%）**；报告里的字体传输 57 → 30 KiB。
+
+`run-gzip-after`（57 KiB 字体）对 `run-font-subset`（30 KiB 字体），20 组合各 3 次中位数：
+
+| 组合 | Performance | LCP | FCP | TBT | 总传输 | 请求数 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 移动榜单 `rank/` | 90 → 90 | 3.38 → **3.08 s** | 0.90 → 0.90 s | 163 → 220 ms | 435 → **408 KiB** | 36 → 36 |
+| 桌面榜单 `rank/` | 100 → 100 | 0.70 → **0.65 s** | 0.42 → 0.24 s | 4 → 21 ms | 407 → 380 KiB | 41 → 41 |
+| 移动地图 `rank/guide/` | 100 → 100 | 0.90 → 0.90 s | 0.90 → 0.90 s | 29 → 46 ms | 294 → 267 KiB | 26 → 26 |
+| 桌面地图 `rank/guide/` | 100 → 100 | 0.66 → 0.60 s | 0.39 → 0.40 s | 0 → 0 ms | 334 → 307 KiB | 27 → 27 |
+
+其余 16 个组合不使用这份字体，字节与指标不变。CLS 全表 0。
+
+### 无回归的两条硬证据
+
+1. **字符覆盖完全对齐。** 把 423 字符逐个比对 cmap：原字体缺 40 个（`° ± ÷ — ‘ ’ ← ↑ → ↓ ↗ ↘ ◆ ◇ ○ ● ★ ☆ ✦ ✧ 〈 〉 《 》 『 』 【 】 の 七 业 了 停 凑 力 历 压 又 取 史 景 止 沢 活 理 睦 空 紧 经 至 舒 营 观 连 门 附 额 首 ！ ～`），新子集缺的**是同一批**——即这些字符今天就已经在走 `Microsoft YaHei` 回退，本次没有新增任何回退。（顺带记一笔既有问题：`停业`、`历史`、`活动` 等字在这份字库里本来就没有，属早先切子集时的遗漏；要修需要从上游 `google/fonts` 重新下载完整字库再切，会连带改动全部字形轮廓，不在本轮范围。）
+2. **像素级同图。** 改动前后各截 7 张图（榜单桌面 1440、榜单手机 390、工具栏展开、地图地点详情、更新、QA、路线），SHA256 逐张相同。
+
+### TBT 为什么看起来变差了
+
+`run-font-subset` 里移动榜单 TBT 163 → 220 ms，多了一条告警；同一轮里**不加载这份字体的首页、文体生活、二次元也从 0 ms 涨到 42～46 ms**，说明是本机负载漂移。按同一时间窗重做的 A/B：原字体 3 次中位数 299 ms、子集 316 ms；再跑一遍全量则 TBT 359 ms、Performance 86（LCP 仍是 3.078 s，两次全量只差 1 ms）。结论：LCP 与字节是确定的，TBT 在本机波动 160～360 ms，不足以判定改动影响。
+
+### 复现
+
+```powershell
+# 任意目录，避免污染仓库依赖
+npm i --no-save subset-font harfbuzzjs wawoff2 pako
+node -e "const fs=require('fs');const s=fs.readFileSync('rank/src/assets/fonts/zcool-kuaile-guide.charset.txt','utf8');require('subset-font')(fs.readFileSync('rank/src/assets/fonts/zcool-kuaile-guide.woff2'),s,{targetFormat:'woff2'}).then(b=>fs.writeFileSync('rank/src/assets/fonts/zcool-kuaile-guide.woff2',b))"
+```
+
+新增文案若出现该字体里没有的字，会安静回退到 `Microsoft YaHei`（不出现方块）；需要让新字也用卡通体时，把字符补进 `charset.txt` 后按上面命令重新生成，再跑一次截图比对。
+
+## 品牌标延后（2026-12-07）
+
+页头那枚 44×44 的像素菠萝是 `rank/brand/pineapple-tangbao-pixel.png`（128×128，25,196 B，PNG 不可再压），由 `BrandEmblem.vue` 直接写在首屏 HTML 里，于是和 LCP 封面一样在解析阶段就被发现、按 High 优先度抢占带宽。
+
+改法是把它从首屏让开：`BrandEmblem.vue` 先只渲染两侧的字母签名（纯文本，无请求），等 `window.load` 之后 300 ms 再把 `src` 挂上去。容器 `.brand-mark` 固定 60×44 且用 grid 居中，所以图标晚到也不会推移任何布局（CLS 仍为 0）。
+
+`run-font-subset` 对 `run-brand-defer`，20 组合各 3 次中位数：
+
+| 组合 | Performance | LCP | TBT | 总传输 | 请求数 |
+| --- | --- | --- | --- | --- | --- |
+| 移动榜单 `rank/` | 90 → **93** | 3.08 → **2.90 s** | 220 → 161 ms | 408 KiB 不变 | 36 → 36 |
+| 桌面榜单 `rank/` | 100 → 100 | 0.65 → **0.63 s** | 21 → 4 ms | 380 → 381 KiB | 41 → 41 |
+| 桌面地图 `rank/guide/` | 100 → 100 | 0.60 → 0.58 s | 0 → 0 ms | 307 KiB 不变 | 27 → 27 |
+
+其余组合一致（移动旅行 96 → 95、LCP 2.85 → 2.93 s 属噪声）。断言告警回到 3 条，**没有新增**：移动榜单 LCP、移动旅行 LCP、移动广州手记 LCP。
+
+字节总量没变（图标照样下载），变的是它落在观测首帧之后，因此不再进入 Lantern 的 LCP 图。这一条也把「压缩口径下每 KiB 的代价」标定出来了：25 KiB ≈ 0.15 s，约 **6 ms/KiB**，与实际带宽 1474 kbps（≈184 KiB/s）吻合。
+
+按这个系数，移动榜单还差 0.40 s 到 ≤2.5 s，等价于从首屏窗口里再拿掉约 **70 KiB**。
+
+## 首屏店单摘要外置与 favicon 瘦身（2026-12-07）
+
+两个都是「把字节挪出首屏窗口」的做法，一起测。
+
+### 摘要改成按需 JSON
+
+`virtual:directory-digest` 是构建期从 `shop-directories.json` 裁出的店单摘要（58 KiB 原始），只服务三件事：搜索索引、行程站数、商圈对比。它原本被 `App.vue` / `Guide.vue` / `TripPlanner.vue` 静态引入，随着首屏一起下载，落在 `TripPlanner-*.js` 块里（该块 66.8 KiB 原始，其中绝大部分是这份摘要）。
+
+改法：
+
+- `vite.config.ts` 的 `directory-digest` 插件在 `closeBundle` 写出 `data/directory-digest-<hash8>.json`，并通过 `<meta name="directory-digest">` 把地址注入各入口 HTML；`configureServer` 为开发服务器直出同一份 JSON。
+- 新增 `src/utils/useDirectoryDigest.ts`：等 `window.load` 之后 350 ms 才 `fetch`，结果放在模块级 `shallowRef` 里；搜索、行程、对比共用同一份，数据到达后依赖它的 `computed` 自动重算。
+- 六个消费方改成读这个 ref，首屏不再打包摘要 —— `TripPlanner-*.js` 由 66.8 KiB 降到 8.8 KiB。
+
+**为什么会晚 350 ms**：实测过三种时机，差别很大，而且方向反直觉。
+
+| 摘要交付方式 | 移动榜单 LCP | 首屏 JS | 总传输 |
+| --- | --- | --- | --- |
+| 打进首屏 JS（原状） | 2.90 s | 134 KiB | 408 KiB |
+| `load` 后立即 fetch | 3.05 s | 122 KiB | 386 KiB |
+| `load` 后 350 ms fetch | **2.75 s** | 122 KiB | 386 KiB |
+
+立即 fetch 反而更慢：那份请求会和已发出的脚本抢带宽，把 LCP 封面往后推；等到观测首帧（约 350 ms）之后再取，它就整段落在窗口之外，等于「免费」。
+
+### 一处必须同时修的副作用
+
+`TripPlanDialog` 原来在 `stops` 变化时 `revokeObjectURL` 掉已生成的清单文件。摘要晚到会让 `stops` 在读者点完「生成清单文件」之后才变化，于是刚拿到的下载链接失效（验收里表现为 `fetch(blob:)` 失败）。改为：生成过的链接保留到弹窗卸载再统一回收，`stops` 变化时自动重新生成一份新链接，读者手里的旧链接继续可用。
+
+### favicon 瘦身
+
+`pineapple-tangbao-pixel.png` 是 128×128、25,196 B，被同时用作 favicon 和页头图标。favicon 只需要 16–32 px，于是按 32×32 重采样出 `pineapple-tangbao-32.png`（**2,582 B**，−90%），`index.html` 的 `<link rel="icon">` 改指向它；页头仍用原 128 px 文件（已延后到 `load` 之后）。
+
+### 同口径 A/B（20 组合、3 次中位数）
+
+`run-brand-defer` 对 `run-digest-late`：
+
+| 组合 | Performance | LCP | TBT | 总传输 | JS | 请求数 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 移动榜单 `rank/` | 93 → **94** | 2.90 → **2.75 s** | 161 → 161 ms | 408 → **386 KiB** | 134 → **122 KiB** | 36 → 37 |
+| 桌面榜单 `rank/` | 100 → 100 | 0.63 → 0.61 s | 4 → 4 ms | 381 → 359 KiB | 134 → 122 KiB | 41 → 42 |
+| 移动地图 `rank/guide/` | 100 → 100 | 0.90 → 0.90 s | 31 → 56 ms | 267 → 268 KiB | 118 → **106 KiB** | 26 → 27 |
+| 桌面地图 `rank/guide/` | 100 → 100 | 0.58 → 0.58 s | 0 → 0 ms | 307 KiB 不变 | 118 → 106 KiB | 27 → 28 |
+
+其余组合不变（首页、城市指南、活动记录、文体生活、二次元、旅行、广州手记、日本旅行）。桌面榜单的 FCP 在 0.24 与 0.42 s 之间来回跳，属既有噪声。CLS 全表 0。
+
+断言告警仍是 3 条、无新增：移动榜单 LCP 2.75 s、移动旅行 LCP 2.93 s、移动广州手记 LCP 2.63 s。
+
+### 残留
+
+移动榜单 LCP **2.75 s**，距 ≤2.5 s 还差 **0.25 s ≈ 42 KiB**。此时首屏窗口内的构成：JS 122 KiB、字体 30 KiB、CSS 28 KiB，以及低优先级但要占带宽的 6 张封面（约 162 KiB）。按 6 ms/KiB 折算，剩下最有效的一刀是把移动端封面从 320w 降到 240w 一档（约 −40 KiB），不必再动 JS 结构。
+

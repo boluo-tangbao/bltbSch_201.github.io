@@ -1190,15 +1190,11 @@
         "name": "MINISO × CHIIKAWA水果市集主题快闪",
         "floor": "A区正门",
         "kind": "角色周边、快闪",
-        "status": "unverified",
+        "status": "closed",
         "limited": {
           "scope": "store",
           "period": "2026年8月7日起；结束日待核",
           "startsOn": "2026-08-07"
-        },
-        "pendingReview": {
-          "category": "history",
-          "sourceUrl": "https://www.xiaohongshu.com/explore/6a77fc580000000033018492"
         },
         "note": "商场本人明确本址主题快闪开业；8月31日为限购政策截止日，非已知闭展日，当前是否继续及结束日期待核。",
         "sources": [
@@ -1207,7 +1203,17 @@
             "url": "https://www.xiaohongshu.com/explore/6a77fc580000000033018492",
             "date": "2026-08-09"
           }
-        ]
+        ],
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "3dd2090e2a19501830ebef9a",
+          "archiveReason": "跟踪到期，官方结束日未知",
+          "archivedOn": "2026-12-05",
+          "trackingExpiresOn": "2026-11-05",
+          "trackingStartsOn": "2026-08-07",
+          "trackingStartBasis": "announced-start"
+        }
       }
     ]
   },
@@ -1416,15 +1422,11 @@
         "name": "三月兽环球港X118快闪店",
         "floor": "负二层 X118次元空间",
         "kind": "动漫／游戏周边",
-        "status": "unverified",
+        "status": "closed",
         "limited": {
           "scope": "store",
           "period": "2026年7月10日起；整店结束日待核",
           "startsOn": "2026-07-10"
-        },
-        "pendingReview": {
-          "category": "history",
-          "sourceUrl": "https://www.xiaohongshu.com/explore/6a803a510000000029030906"
         },
         "note": "品牌公告明确为快闪店。周年福利7月10—31日不等于整店档期；八月探店仍有本店线索，当前延续状态和结束日待核。",
         "sources": [
@@ -1450,7 +1452,17 @@
             "url": "https://www.xiaohongshu.com/explore/6a803a510000000029030906",
             "date": "2026-08-15"
           }
-        ]
+        ],
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "86eed1220b35cca8396a016c",
+          "archiveReason": "跟踪到期，官方结束日未知",
+          "archivedOn": "2026-12-05",
+          "trackingExpiresOn": "2026-10-08",
+          "trackingStartsOn": "2026-07-10",
+          "trackingStartBasis": "announced-start"
+        }
       },
       {
         "name": "小小谷努咪（花园厅旧快闪）",
@@ -2517,8 +2529,7 @@
         "name": "NEOPLAYERONE 哥斯拉周・怪兽觉醒快闪",
         "floor": "负一层造趣领域；入口设副会场",
         "kind": "哥斯拉周边",
-        "status": "recent",
-        "operatingConfirmation": "official-listing",
+        "status": "closed",
         "limited": {
           "scope": "store",
           "period": "2026年10月23日—11月1日；入口副会场10月24日起",
@@ -2539,14 +2550,20 @@
             "url": "https://www.xiaohongshu.com/explore/6ad89b8700000000320207f1",
             "dateLabel": "原文5天前 上海；读取2026-10-27"
           }
-        ]
+        ],
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "c9a77f445bae0110d2167ed6",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2026-12-05"
+        }
       },
       {
         "name": "网易乐谷×逆水寒周边快闪",
         "floor": "一层",
         "kind": "游戏周边",
-        "status": "recent",
-        "operatingConfirmation": "official-listing",
+        "status": "closed",
         "limited": {
           "scope": "store",
           "period": "2026年9月30日—10月31日",
@@ -2567,14 +2584,20 @@
             "url": "https://www.xiaohongshu.com/explore/6ab7426c000000001802b3ab",
             "dateLabel": "编辑于09-30 上海；读取2026-10-27"
           }
-        ]
+        ],
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "335de96dd91d995c505030ca",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2026-12-05"
+        }
       },
       {
         "name": "漫屿&巍海稷快闪",
         "floor": "二层小中岛",
         "kind": "小说衍生周边、毛绒",
-        "status": "recent",
-        "operatingConfirmation": "official-listing",
+        "status": "closed",
         "limited": {
           "scope": "store",
           "period": "2026年10月1日—10月31日（已延期）",
@@ -2595,7 +2618,14 @@
             "url": "https://www.xiaohongshu.com/explore/6acdca92000000001303da33",
             "date": "2026-10-13"
           }
-        ]
+        ],
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "32330a32bbd5948ffbd0cf50",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2026-12-05"
+        }
       },
       {
         "name": "the greenparty goods",
@@ -3147,14 +3177,33 @@
         "floor": "C馆二层 GOODSLOVE LAND",
         "kind": "游戏周边、主题轻餐、主题体验",
         "description": "本期阴阳师联动主题街区，包含通贩周边、轻餐与互动等内容；同一主题各项目不拆成多家店。",
-        "status": "recent",
-        "operatingConfirmation": "official-listing",
-        "limited": {"scope": "theme", "period": "2026年10月16日—10月29日", "startsOn": "2026-10-16", "endsOn": "2026-10-29"},
+        "status": "closed",
+        "limited": {
+          "scope": "theme",
+          "period": "2026年10月16日—10月29日",
+          "startsOn": "2026-10-16",
+          "endsOn": "2026-10-29"
+        },
         "note": "游戏本人及GOODSLOVE官方公告均明确日期与C馆2F GOODSLOVE LAND。与旗舰店具体空间关系尚未证实，因此不猜填所在常设店；按主题项计数，不新增常设门店。",
         "sources": [
-          {"label": "阴阳师官方上海联动主题街区原帖", "url": "https://www.xiaohongshu.com/explore/6aca13e80000000012039086", "date": "2026-10-10"},
-          {"label": "GOODSLOVE官方主题街区公告", "url": "https://www.sina.cn/news/detail/5346673549382048.html", "date": "2026-09-24"}
-        ]
+          {
+            "label": "阴阳师官方上海联动主题街区原帖",
+            "url": "https://www.xiaohongshu.com/explore/6aca13e80000000012039086",
+            "date": "2026-10-10"
+          },
+          {
+            "label": "GOODSLOVE官方主题街区公告",
+            "url": "https://www.sina.cn/news/detail/5346673549382048.html",
+            "date": "2026-09-24"
+          }
+        ],
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "801a484e8664a6b5c73b5b12",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2026-12-05"
+        }
       },
       {
         "name": "GOODSLOVE CAFE《光与夜之恋》五周年音乐盛典主题",
@@ -9360,8 +9409,7 @@
         "name": "IPSTAR 怪物猎人：荒野主题店（2026年秋季限定）",
         "floor": "四层 · A18–19（一店）",
         "kind": "联动餐饮、游戏周边（怪物猎人：荒野）",
-        "status": "recent",
-        "operatingConfirmation": "official-listing",
+        "status": "closed",
         "note": "品牌官方门店公告明确新世界城一店，营业期限为2026年9月19日至11月22日。仅收录这一期主题，到期应隐藏归档；不沿用已结束的鸣潮夏季主题。",
         "sources": [
           {
@@ -9375,14 +9423,20 @@
           "period": "2026-09-19 至 2026-11-22",
           "startsOn": "2026-09-19",
           "endsOn": "2026-11-22"
+        },
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "2f1ec9d0562da0c797aff8d7",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2026-12-05"
         }
       },
       {
         "name": "IPSTAR 犬夜叉主题餐厅（2026年秋季限定）",
         "floor": "四层 · B14–15（二店）",
         "kind": "联动餐饮、动漫周边（犬夜叉）",
-        "status": "recent",
-        "operatingConfirmation": "official-listing",
+        "status": "closed",
         "note": "品牌官方门店公告明确上海新世界城二店，营业期限为2026年9月25日至11月29日。与同主题广州店分开核对，到期应隐藏归档。",
         "sources": [
           {
@@ -9396,14 +9450,20 @@
           "period": "2026-09-25 至 2026-11-29",
           "startsOn": "2026-09-25",
           "endsOn": "2026-11-29"
+        },
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "46d2cd2669b8247bf139c502",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2026-12-05"
         }
       },
       {
         "name": "IPSTAR 加油吧！中村君！！主题店（2026年秋季限定）",
         "floor": "四层 · 潮玩星球三店",
         "kind": "主题餐饮（加油吧！中村君！！）",
-        "status": "recent",
-        "operatingConfirmation": "official-listing",
+        "status": "closed",
         "note": "商场本人公告明确潮玩星球三店，档期为2026年10月1日至11月1日，供应主食、甜品和饮品。暂未核实零售周边，不猜填商品阵容；到期应隐藏归档。",
         "sources": [
           {
@@ -9417,6 +9477,13 @@
           "period": "2026-10-01 至 2026-11-01",
           "startsOn": "2026-10-01",
           "endsOn": "2026-11-01"
+        },
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "6dedfa6b8553c63d987ae5f0",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2026-12-05"
         }
       },
       {
@@ -9975,8 +10042,7 @@
       {
         "name": "FenzGoods 慢闪店（非人哉·荒野俱乐部）",
         "floor": "四层",
-        "status": "recent",
-        "operatingConfirmation": "official-listing",
+        "status": "closed",
         "note": "复用2026-10-18已读商场官方本店公告，编辑时间10-08按平台规则解释为2026-10-08；文内9月30日至10月31日为同年本期慢闪。整店限时，结束后复核隐藏，不推断品牌永久闭店。",
         "sources": [
           {
@@ -9991,6 +10057,13 @@
           "period": "2026-09-30 至 2026-10-31",
           "startsOn": "2026-09-30",
           "endsOn": "2026-10-31"
+        },
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "6a9a348bf52cb17e3f6bb2c2",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2026-12-05"
         }
       },
       {
@@ -11390,7 +11463,7 @@
         "name": "三月兽（Love Live!本期主题）",
         "floor": "南座四层",
         "kind": "动漫周边、主题饮品（Love Live!）",
-        "status": "recent",
+        "status": "closed",
         "note": "已核对本店账号和主题原帖，明确本期完整档期。限时属性仅指Love Live!主题；不另把同一铺位重复列成常规店，也不推断主题结束后整店闭店。",
         "sources": [
           {
@@ -11429,7 +11502,14 @@
           "三月兽",
           "三月兽CAFE",
           "MARCHMONSTER"
-        ]
+        ],
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "34a6b9a8be2d1e2f00bb20b1",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2026-12-05"
+        }
       },
       {
         "name": "animate cafe（全知读者视角主题）",
@@ -11594,7 +11674,7 @@
         "name": "Gummy Puppy橡皮小狗快闪",
         "floor": "北座三层N328D",
         "kind": "捏捏盲盒、手作捏捏",
-        "status": "recent",
+        "status": "closed",
         "note": "2026-09-29商场原帖明确本店、品类及9.30—10.29；结合发表日、秋季与十一语境判断同为2026年。DIY是快闪内活动，不另计门店。",
         "sources": [
           {
@@ -11610,7 +11690,6 @@
             "date": "2026-09-29"
           }
         ],
-        "operatingConfirmation": "official-listing",
         "limited": {
           "scope": "store",
           "period": "2026-09-30 至 2026-10-29",
@@ -11620,7 +11699,14 @@
         "aliases": [
           "橡皮小狗",
           "Gummy Puppy"
-        ]
+        ],
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "48e8cbf77734b266d1dddeb5",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2026-12-05"
+        }
       },
       {
         "name": "吴大友「伤心便利店」快闪",
@@ -14753,8 +14839,7 @@
         "name": "《逆转裁判》快闪店",
         "floor": "二层",
         "kind": "游戏周边",
-        "status": "recent",
-        "operatingConfirmation": "official-listing",
+        "status": "closed",
         "note": "商场官方本人公告明确本店L2、完整快闪档期及消费特典。本期整店快闪，不与其他常设店合并；特典以现场规则及数量为准。",
         "sources": [
           {
@@ -14768,14 +14853,20 @@
           "period": "2026年10月24日—11月13日",
           "startsOn": "2026-10-24",
           "endsOn": "2026-11-13"
+        },
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "6fef9c634348275cb43060a4",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2026-12-05"
         }
       },
       {
         "name": "《奇迹暖暖》拾忆绮梦快闪",
         "floor": "负一层贩售区",
         "kind": "游戏周边",
-        "status": "recent",
-        "operatingConfirmation": "official-listing",
+        "status": "closed",
         "note": "商场官方现场帖明确负一层贩售区、一层中庭打卡区，二者为同一快闪不重复计店；首周回顾明确上海场持续至10月28日。10月22日只提前拆除屋顶户外气模，官方同时说明室内活动照常，不据此判整期结束。开幕日未核，不将首次见到经营帖的10月16日当开业日。",
         "sources": [
           {
@@ -14798,6 +14889,13 @@
           "scope": "store",
           "period": "持续至2026年10月28日（开幕日未核）",
           "endsOn": "2026-10-28"
+        },
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "9f312c18797ba526c115a6ac",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2026-12-05"
         }
       },
       {
@@ -14829,8 +14927,7 @@
         "floor": "三层",
         "kind": "游戏周边、主题饮品",
         "description": "在COMIPLUS+ 百联ZX创趣场店举办的本期限时主题，常设门店另列。",
-        "status": "recent",
-        "operatingConfirmation": "official-listing",
+        "status": "closed",
         "limited": {
           "scope": "theme",
           "period": "《苏丹的游戏》主题：2026年9月23日—10月26日",
@@ -14844,7 +14941,14 @@
             "date": "2026-09-13"
           }
         ],
-        "note": "官方公告明确本期主题、所在门店及档期；活动结束仅归档本期，常设店继续保留。"
+        "note": "官方公告明确本期主题、所在门店及档期；活动结束仅归档本期，常设店继续保留。",
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "9434a4eb758c5cbc9ec46b47",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2026-12-05"
+        }
       },
       {
         "name": "GoodSmile Cafe《CODE GEASS》主题",
@@ -14852,8 +14956,7 @@
         "floor": "六层",
         "kind": "动漫周边、主题饮品",
         "description": "在GoodSmile Cafe 百联ZX创趣场店举办的本期限时主题，常设门店另列。",
-        "status": "recent",
-        "operatingConfirmation": "official-listing",
+        "status": "closed",
         "limited": {
           "scope": "theme",
           "period": "《CODE GEASS》主题：2026年10月24日—11月20日",
@@ -14867,7 +14970,14 @@
             "dateLabel": "原文1天前 上海，读取2026-10-26；正文完整写2026年10月24日—11月20日"
           }
         ],
-        "note": "官方公告明确本期主题、所在门店及档期；活动结束仅归档本期，常设店继续保留。"
+        "note": "官方公告明确本期主题、所在门店及档期；活动结束仅归档本期，常设店继续保留。",
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "7dce06a9e5eea4a17f46df72",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2026-12-05"
+        }
       }
     ]
   }

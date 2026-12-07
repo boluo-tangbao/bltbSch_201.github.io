@@ -2,9 +2,9 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import siteData from './data/site.json'
 import placeData from './data/places.json'
-import directoryData from 'virtual:directory-digest'
 import type { Place, PlacesByCity, ShopDirectoryDigest, Site } from './types'
 import { createPlaceSearchIndex, matchPlaces, parsePlaceRoute, placeDetailHash } from './utils/search'
+import { useDirectoryDigest } from './utils/useDirectoryDigest'
 import { flattenPlaces, filterPlaces, tierLabel, tiers } from './utils/model'
 import { cityColor } from './utils/cities'
 import { useStoredFilters } from './utils/filters'
@@ -20,7 +20,7 @@ import SiteHeader from './components/SiteHeader.vue'
 import MascotMoments from './components/MascotMoments.vue'
 const site = siteData as Site, all = filterPlaces(flattenPlaces(placeData as PlacesByCity))
 const today = useShopToday()
-const searchIndex = computed(() => createPlaceSearchIndex(all, directoryData as Record<string, ShopDirectoryDigest>, today.value))
+const searchIndex = computed(() => createPlaceSearchIndex(all, useDirectoryDigest().value as Record<string, ShopDirectoryDigest>, today.value))
 const colors = site.cityColors || {}, base = import.meta.env.BASE_URL
 const { city, tag, query, reset, linkTo } = useStoredFilters()
 const route = ref(location.hash)

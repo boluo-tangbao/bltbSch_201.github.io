@@ -1,11 +1,26 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+
 const emblemUrl = `${import.meta.env.BASE_URL}brand/pineapple-tangbao-pixel.png`
+// The emblem is 25 KiB of decoration. Let the board paint first: the container keeps its
+// 60x44 box, so swapping it in after load cannot shift anything.
+const visible = ref(false)
+let timer: ReturnType<typeof setTimeout> | undefined
+function schedule() { timer = setTimeout(() => { visible.value = true }, 300) }
+onMounted(() => {
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
+})
+onBeforeUnmount(() => {
+  if (timer) clearTimeout(timer)
+  window.removeEventListener('load', schedule)
+})
 </script>
 
 <template>
   <span class="brand-mark" aria-hidden="true">
     <span class="brand-signature"><b><span v-for="(letter, index) in 'bltb'" :key="index" class="brand-letter">{{ letter }}</span></b></span>
-    <img :src="emblemUrl" alt="" width="128" height="128" decoding="async" />
+    <img v-if="visible" :src="emblemUrl" alt="" width="128" height="128" decoding="async" />
     <span class="brand-signature brand-signature-bottom"><b><span v-for="fragment in ['sc', 'ho']" :key="fragment" class="brand-fragment"><span v-for="(letter, index) in fragment" :key="index" class="brand-letter">{{ letter }}</span></span></b></span>
   </span>
 </template>
