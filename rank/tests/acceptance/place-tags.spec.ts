@@ -104,3 +104,19 @@ test('减少动态时保留侧边静态链接与换批次，收起可跨刷新�
   await stage.locator('a').first().focus(); await page.keyboard.press('Enter')
   await expect(page).toHaveURL(new URL(href!, page.url()).href)
 })
+
+// Wide touch screens keep the desktop gutters, so width alone cannot gate the toy.
+test.describe('触屏平板保持关闭', () => {
+  test.use({ viewport: { width: 1024, height: 1366 }, hasTouch: true })
+  test('有足够留白的触屏平板也不加载物理模块', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', '只按桌面项目跑一次，视口已在 describe 内覆盖')
+    const modules: string[] = []
+    page.on('request', request => { if (/tagPhysics-[^/]+\.js/.test(request.url())) modules.push(request.url()) })
+    await page.goto('')
+    expect(await page.evaluate(() => matchMedia('(pointer: fine)').matches)).toBe(false)
+    await expect(page.locator('.falling-place-toys')).toHaveCount(0)
+    await expect(page.locator('.place-toy-stage')).toHaveCount(0)
+    expect(modules).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  })
+})

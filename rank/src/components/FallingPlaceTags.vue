@@ -13,13 +13,17 @@ type Lane = { left: number; width: number; count: number }
 type Layout = { top: number; height: number; lanes: Lane[] }
 const places = filterPlaces(flattenPlaces(placeData as PlacesByCity))
 const preferenceKey = 'tangbao-place-toys-hidden-v1'
+// The falling tags are a desktop decoration: on tablets and phones the touch drag competes with
+// scrolling, and the narrow gutters turn the toy into a cramped pile. Require a wide viewport with
+// a precise, hovering pointer so touch devices never download the physics module.
+const desktopQuery = '(min-width: 1024px) and (hover: hover) and (pointer: fine)'
 const root = ref<HTMLElement>(), layout = ref<Layout>()
-const collapsed = ref(false), reduced = ref(false), batch = ref(0)
+const collapsed = ref(false), reduced = ref(false), batch = ref(0), desktop = ref(false)
 const ready = ref([false, false]), resting = ref([false, false])
 const tags = computed(() => placeTagBatch(places, layout.value?.lanes.reduce((n, lane) => n + lane.count, 0) || 0, batch.value))
 const guideBase = `${import.meta.env.BASE_URL}guide/`
 const physics: TagPhysics[] = []
-let observer: ResizeObserver | undefined, media: MediaQueryList | undefined
+let observer: ResizeObserver | undefined, media: MediaQueryList | undefined, desktopMedia: MediaQueryList | undefined
 let version = 0, alive = true, geometryKey = ''
 type Drag = { id: number; lane: number; element: HTMLElement; x: number; y: number; lastX: number; lastY: number; lastTime: number; time: number; vx: number; vy: number; moved: boolean }
 let drag: Drag | undefined
@@ -71,7 +75,7 @@ function measureGutters() {
   const widths = free.map(space => Math.min(248, Math.floor(space - 24)))
   const top = Math.ceil(header.getBoundingClientRect().height) + 52
   const height = Math.floor(innerHeight - top - 112)
-  const next = Math.min(...widths) >= 88 && height >= 260 ? {
+  const next = desktop.value && Math.min(...widths) >= 88 && height >= 260 ? {
     top, height,
     lanes: widths.map((width, side) => ({
       width, left: side === 0 ? Math.floor((free[0]! - width) / 2) : viewport - free[1]! + Math.floor((free[1]! - width) / 2),
@@ -123,10 +127,13 @@ function click(event: MouseEvent) {
 }
 function visibility() { cancelDrag(); for (const world of physics) if (document.hidden) world.pause(); else world.resume() }
 function motionPreference() { reduced.value = media?.matches ?? false; void rebuild() }
+function pointerPreference() { desktop.value = desktopMedia?.matches ?? false; measureGutters() }
 onMounted(() => {
   try { collapsed.value = sessionStorage.getItem(preferenceKey) === 'true' } catch { /* Optional preference. */ }
   media = matchMedia('(prefers-reduced-motion: reduce)'); reduced.value = media.matches
   media.addEventListener('change', motionPreference)
+  desktopMedia = matchMedia(desktopQuery); desktop.value = desktopMedia.matches
+  desktopMedia.addEventListener('change', pointerPreference)
   observer = new ResizeObserver(measureGutters)
   void nextTick(() => {
     if (!alive) return
@@ -139,13 +146,14 @@ onMounted(() => {
 onBeforeUnmount(() => {
   alive = false; ++version; dispose(); observer?.disconnect()
   media?.removeEventListener('change', motionPreference)
+  desktopMedia?.removeEventListener('change', pointerPreference)
   window.removeEventListener('resize', measureGutters)
   document.removeEventListener('visibilitychange', visibility)
 })
 </script>
 
 <template>
-  <aside v-if="places.length" v-show="layout" ref="root" class="falling-place-toys" aria-label="商圈标签玩具">
+  <aside v-if="places.length && desktop" v-show="layout" ref="root" class="falling-place-toys" aria-label="商圈标签玩具">
     <template v-if="layout">
       <div class="place-toy-toolbar" :style="{ left: `${layout.lanes[1]!.left}px`, width: `${layout.lanes[1]!.width}px`, top: `${layout.top - 44}px` }"><button v-if="!collapsed" type="button" @click="replay">{{ reduced ? '换一批' : '再掉一次' }}</button><button type="button" :aria-expanded="!collapsed" @click="toggle">{{ collapsed ? '展开标签' : '收起' }}</button></div>
       <template v-if="!collapsed">

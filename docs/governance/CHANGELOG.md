@@ -2,8 +2,31 @@
 
 2026-12-01 建档，同日按 Git 全量提交历史（2026-06-09 起约 250 次提交）重写。按日期分段记录关键功能、内容里程碑、技术改进与规范变更；同主题连续小步提交合并为一条并标注提交号，纯改错级提交不单独列行。条目只写已发布且可验证的事实，性能数字必须附测量口径与出处。新条目加在最上方。
 
+## 2026-12-07 下落标签仅保留电脑端
+
+- **背景下落标签（商圈实体标签玩具）收紧为电脑端专属**：触屏拖拽与页面滚动互相抢手势、窄留白里胶囊堆成一撮，收益小于干扰。`FallingPlaceTags.vue` 的启用条件改为「视口宽度 ≥1024px 且 `hover: hover` 且 `pointer: fine` 同时命中」，再叠加原有的一侧 ≥88px、高 ≥260px 留白判断；不满足时 `<aside class="falling-place-toys">` 整块不渲染，`tagPhysics-*.js`（含 Matter）不下载。窗口跨过门槛时自动创建／清理，电脑端行为（收起偏好、拖拽、减少动态时的静态标签、再掉一次）不变。
+- 新增验收：`tests/acceptance/place-tags.spec.ts` 增加「有足够留白的触屏平板也不加载物理模块」用例（1024×1366 + `hasTouch`），验证宽度达标但指针为 coarse 时仍不启用且无横向溢出；该文件 6 通过／6 跳过。
+- 记录在 [共享视觉规则](../visual-rules.md)。Lighthouse 数字不变：该模块本就是动态 `import()`，首屏不计入。
+
+## 2026-12-06 首屏样式阻塞链收敛
+
+- **本地 Lighthouse 口径修正为 gzip**：`scripts/preview-site.mjs` 对 `.html/.css/.js/.mjs/.json/.svg/.xml/.txt` 在客户端接受 `gzip` 时压缩响应并补 `Content-Encoding`／`Vary`，按「路径 + mtime + 大小」缓存，视频音频 `Range` 保持明文。依据是线上 Pages 响应头实测 `Content-Encoding: gzip`——此前 `local` 数字把 401 KiB 原始 JS／129 KiB CSS 当成传输量，放大三倍以上。同一提交 `9fbf6a0` 移动榜单由 Performance 76／LCP 5.68 s／FCP 1.50 s 变为 **86／3.75 s／0.90 s**；2026-12-05—06 各表因此不可与新数字混比。
+- **榜单首屏图片预取收敛**：`vNearbyImage` 的 `rootMargin` 由 `420px 0px` 收到 `0px`，首帧只请求进入视口的封面（16 张 301 KiB → 6 张 187 KiB），滚动时由 IntersectionObserver 补加载；卡片尺寸、`fetchpriority=high` 的唯一 LCP 封面与预加载均不变。160px 变体因请求集合受观测时机竞速影响出现 3.46／4.14 s 双峰，否决。
+- **同口径全量 A/B（20 组合各 3 次中位数）**（`run-gzip-before` 对 `run-gzip-after`）：移动榜单 Performance 86→**90**、LCP 3.75→**3.38 s**、总传输 549→435 KiB、请求 44→36；桌面榜单 100、LCP 0.72→0.70 s、总传输 444→407 KiB、请求 48→41；其余 18 组合指标一致（移动旅行 96→95、LCP 2.85→2.93 s 属噪声）。CLS 全表 0。
+- **传输预算重设**：`transferBudgets.local` 按本轮压缩实测中位数各留约 25% 余量重算（例如移动榜单 `total 544 / images 240 / js 168 / css 40 / requests 45`），断言告警 8→3 条且**无新增**：移动榜单 LCP 3.38 s、移动旅行 LCP 2.93 s、移动广州手记 LCP 2.63 s。
+- **作废两条旧结论**：①「约 6.2 ms/KiB」是未压缩口径的拟合；②「LCP 由主线程决定」被 `cpuSlowdownMultiplier` 4→1 的对照否掉（TBT 166→3 ms，LCP 5.68→5.71 s）。机制上 Lantern 的 LCP 取「所有节点结束时间的最大值，排除低优先级图片节点」，故低优先级图片字节不进该指标。
+- 验证：`vue-tsc --noEmit`、162 项单元测试、`_site` 产物上 Playwright 验收 119 项通过／7 项跳过。 [性能记录](BENCHMARK.md) [详细对照](../lighthouse-ci.md#本地压缩口径修正与榜单首屏图片预取收敛2026-12-06)
+- **按入口合并阻塞样式表 + 字体提前 `preload`**：`rank/vite.config.ts` 新增构建后插件 `entry-style-coalesce`，对每个入口 HTML 按原有 `<link>` 顺序把该入口自己的 CSS 拼接成单个 `assets/styles-<hash8>.css`（级联顺序不变，原文件仍保留供运行时动态 CSS 注入），并把合并结果里的 `woff2` 提到 `<head>` 预加载。各入口链接数：`rank/` 10→2、`rank/guide/` 10→2、`rank/qa/` 6→2、`rank/updates/` 4→2、`rank/route/` 5→2（含未合并的主站 `site-console.css`）。合并文件与「按原顺序拼接」逐字节相同（118,642 B 校验通过）。`SKIP_ENTRY_CSS_MERGE=1` 可在构建时关闭，仅用于同口径 A/B。
+- **同机 Chrome 159／local／20 组合各 3 次中位数**（`run-css-before` 对 `run-css-after`）：移动榜单 Performance 76→77、LCP 5.92→5.68 s、FCP 1.80→1.50 s、TBT 134→165 ms、请求 52→44、总传输 925→923 KiB；移动地图 98→**100**、LCP 1.80→1.35 s、请求 34→26；桌面榜单 98、LCP 1.12→1.08 s（FCP 0.40→0.66 s、TBT 13→6 ms）；桌面地图 98→99、LCP 1.03→0.99 s。CLS 全表 0。断言告警净减 2 条（移动榜单 FCP、移动地图 FCP 不再命中）；桌面榜单图片预算告警在前后两轮一致，属既有预算漂移。
+- **两个否决项（已实测，勿再重复）**：① 把样式表改为非阻塞（`media=print` 换 `all`）时 FCP 可到 0.61 s，但 TBT 涨到 424 ms、LCP 反升 6.08 s——省下的只是把样式重算推到主线程窗口里；② 顺带把 `site-console.css`（13.3 KiB）并进合并文件更慢（LCP 6.15 s）。样式表必须保持阻塞，能做的只有把数量降到 1。
+- 验证：`vue-tsc --noEmit`、162 项单元测试、`_site` 产物上 Playwright 验收 119 项通过／7 项跳过；375／768／1440 三档 `scrollHeight` 仍为 4233／3342／3283、首行卡片 rect 逐项一致，深链 `rank/#place-card-shanghai-shop-020` 与返回均正常，无 4xx 请求。 [性能记录](BENCHMARK.md) [详细对照](../lighthouse-ci.md#首屏样式阻塞链收敛2026-12-06)
+- **首屏 JS 拆包与摘要延后（同日实测，未采纳并回退）**：先核对口径——首屏脚本 401 KiB 是本地不压缩的原始字节，gzip 后仅 129 KiB（24%），图片 301 KiB（55%）才是传输大头；但 LCP 由主线程决定，故仍试模块图。摘要改动态块后移动榜单 Performance 78–79、LCP 5.46 s、TBT 119 ms，却因 rolldown 把共享 preload 辅助函数放进 `tagPhysics` 块，手机端每页多下 85.5 KiB 装饰代码；改构建期 JSON 资源＋按需 `fetch` 后脚本 401→339 KiB、LCP 5.34 s、桌面 FCP 0.66→0.36 s，但 `design-system` 裂成 `design-system`(19.7)+`model`(95.0)，`model` 求值落在 FCP 之后使移动榜单 TBT 165→213 ms 越过阈值、Performance 77→76。装饰组件「可见时挂载」亦单独否决（LCP 双峰 5.61/6.30 s）。按「告警集合不得新增、Performance 不得下降」回退，`main` 保持在 `47332cc`。
+
 ## 2026-12-05 榜单／地图首屏瘦身
 
+- **首屏布局减负两阶段实测，均否决**（无代码改动）：先按「让首屏之外的内容不参与首次布局」给 `.tier-row`／`.bottom-grid` 加 `content-visibility:auto` + `contain-intrinsic-size`，同机 Chrome 159／local／移动榜单 3 次中位数：Performance 76→74、LCP 5.93→5.92 s、FCP 1.80→2.61 s。主线程归因（`Performance.getMetrics` 5 次中位数 + trace）显示整页 `LayoutDuration` 451 ms、最大单次完整布局 368.8 ms 覆盖 1065 个 box，隐藏整个 `.tier-board` 只省 18 ms，参与布局的 box 从 1065 降到 917 时 `LayoutDuration` 仍 451±6 ms。再做首帧只挂第一档、`requestIdleCallback` 逐档补齐的原型（深链／返回／筛选强制全量，并对首屏之外的居间区块用 `visibility:hidden` 保住占位）：Performance 76、LCP 5.75 s、CLS 0.000，但累计主线程 1026→1176 ms、`LayoutDuration` 451→517 ms，LCP 降幅在本轮 ±0.2 s 噪声内，按约定不硬上并全部回退。两侧的原件、数据与视觉均未改动。 [性能记录](BENCHMARK.md) [详细对照](../lighthouse-ci.md#榜单首屏布局减负2026-12-05两阶段实测与负结果)
+- **一个必须记录的误判陷阱**：隐藏第 3–5 档或整块榜单时移动榜单会显示 98 分／LCP 1.80 s，但那不是首屏变快——`site-lcp-resource` 审计里 LCP 元素已从首屏封面换成 `guide-entry` 的吉祥物图（无网络依赖，等于 FCP）。今后判断首屏减负必须同时核对 LCP 元素选择器，不能只看秒数。
+- **首屏封面优先级收敛**（`319be48`）：诊断显示榜单 LCP 的元素渲染延迟约 387 ms、首屏 16 张图片在 loopback 下 240 ms 内全部取完，字节不是直接成因，抢占顺序才是。因此只把 `PlaceImage` 的非 LCP 封面由 `fetchpriority="auto"` 改为 `low`，首屏保留唯一 `high`（仍只给 `firstPhotoId` 卡片，`coverPreviews` 也只预加载这一张）。字节数完全不变，同机 Chrome 159／local／20 组合同口径 A/B：移动榜单 Performance 73→75、LCP 6.16→5.93 s、TBT 212→157 ms（不再命中 TBT 告警），桌面 FCP 0.68→0.40 s，地图两组合维持原状。
 - **店单摘要改为构建期 digest**：`virtual:directory-summary` → `virtual:directory-digest`，只保留搜索、商圈对比、行程站数与保存行程复核所需的 `name/aliases/floor/status/operatingConfirmation/evidenceLabel/limited/inactive.reason` 与账号数量；完整店单依据仍由详情模块读取。跨档期一致性由 `rank/tests/directory-digest.test.mjs` 对全部地点／店铺与档期边界逐项比对（替换原 `directory-summary` 测试）。
 - **行程条与清单弹窗拆分**：首屏只留 `.trip-plan-entry`／`.trip-plan-dock` 外壳并用 digest 计算站数；`TripPlanDialog`、`TripPlanArchive`、`TripJourney`、导出与分享面板按需加载，`DeferredFeature` 增加 `archive` 事件转发，弹窗首次打开后常驻、关闭只收起。
 - **量化结果**（`_site` 首屏 script＋modulepreload＋stylesheet 直接引用，gzip 逐文件）：榜单 209.1→152.4 KiB、地图 190.2→133.0 KiB；最大单块 259.7 KiB／74.1 KiB gzip → 68.4／17.1。同机 Chrome 159／Lighthouse 13.6.0 local 模式对 `ea00490` 做 20 组合同口径 A/B（各 3 次中位数）：移动榜单 Performance 71→73、LCP 7.50→6.16 s、JS 593→401 KiB；移动地图 LCP 1.80 s 不变、JS 548→355 KiB；桌面榜单 96→98、LCP 1.34→1.14 s。官方基线仍为 Chrome 139 的 `e38550b`，不与之混比。 [性能记录](BENCHMARK.md)

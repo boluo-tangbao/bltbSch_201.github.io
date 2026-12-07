@@ -1,7 +1,8 @@
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
-import { createReadStream, existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { createReadStream, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { extname, isAbsolute, relative, resolve } from 'node:path'
 import { directoryDigest } from './scripts/directory-digest.mjs'
 import { routeCatalog } from './scripts/route-catalog.mjs'
@@ -199,8 +200,43 @@ const siteConsole = {
   },
 }
 
+// Every entry ships several render-blocking stylesheets, and the display font is only
+// discovered after the biggest one is parsed — that chain is the longest fetch path.
+// Coalesce one entry's stylesheets into a single request and preload the font up front.
+const entryStyles = {
+  name: 'entry-style-coalesce',
+  enforce: 'post' as const,
+  closeBundle() {
+    if (process.env.SKIP_ENTRY_CSS_MERGE === '1') return
+    const outDir = fileURLToPath(new URL('./dist/', import.meta.url))
+    const assetsDir = resolve(outDir, 'assets')
+    if (!existsSync(assetsDir)) return
+    const linkPattern = /<link rel="stylesheet" crossorigin href="([^"]*\/assets\/([^"/]+\.css))">/g
+    const pages = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+      entry.isDirectory() ? pages(resolve(dir, entry.name)) : entry.name === 'index.html' ? [resolve(dir, entry.name)] : [])
+    for (const page of pages(outDir)) {
+      const html = readFileSync(page, 'utf8')
+      const linked = [...html.matchAll(linkPattern)].filter(match => existsSync(resolve(assetsDir, match[2])))
+      if (linked.length < 2) continue
+      const css = linked.map(match => readFileSync(resolve(assetsDir, match[2]), 'utf8')).join('\n')
+      const name = `styles-${createHash('sha256').update(css).digest('hex').slice(0, 8)}.css`
+      writeFileSync(resolve(assetsDir, name), css)
+      const href = linked[0][1].replace(/[^/]+$/, name)
+      const fonts = [...new Set([...css.matchAll(/url\(([^)]*\/assets\/[^)]+\.woff2)\)/g)].map(match => match[1].replace(/^["']|["']$/g, '')))]
+      const preload = fonts.map(url => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${url}">`).join('\n')
+      let merged = false
+      writeFileSync(page, html.replace(linkPattern, (tag, _url, base) => {
+        if (!linked.some(match => match[2] === base)) return tag
+        if (merged) return ''
+        merged = true
+        return `${preload}${preload ? '\n' : ''}<link rel="stylesheet" crossorigin href="${href}">`
+      }))
+    }
+  },
+}
+
 export default defineConfig({
-  plugins: [personalSitePreview, criticalPortraits, coverPreviews, vue(), siteConsole, directoryDigestPlugin, visitHistoryPlugin],
+  plugins: [personalSitePreview, criticalPortraits, coverPreviews, vue(), siteConsole, directoryDigestPlugin, visitHistoryPlugin, entryStyles],
   base: rankBase,
   build: {
     rolldownOptions: {
