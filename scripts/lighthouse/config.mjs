@@ -22,48 +22,49 @@ export const devices = [
 export const numberOfRuns = 3
 
 // KiB on the wire in the local preview, with headroom above measured medians.
+// The preview server gzips text assets the way Pages does, so these are compressed bytes.
 // Populate online budgets separately once the scheduled runs establish a baseline.
 export const transferBudgets = {
   local: {
     '': {
-      mobile: { total: 832, images: 640, js: 64, css: 72, requests: 30 },
-      desktop: { total: 2240, images: 2112, js: 64, css: 72, requests: 40 },
+      mobile: { total: 848, images: 792, js: 24, css: 24, requests: 40 },
+      desktop: { total: 2120, images: 2072, js: 24, css: 24, requests: 40 },
     },
     'rank/': {
-      mobile: { total: 1344, images: 320, js: 736, css: 168, requests: 60 },
-      desktop: { total: 1216, images: 192, js: 736, css: 168, requests: 65 },
+      mobile: { total: 544, images: 240, js: 168, css: 40, requests: 45 },
+      desktop: { total: 512, images: 200, js: 168, css: 40, requests: 55 },
     },
     'rank/guide/': {
-      mobile: { total: 1024, images: 128, js: 688, css: 144, requests: 40 },
-      desktop: { total: 1152, images: 192, js: 688, css: 144, requests: 40 },
+      mobile: { total: 368, images: 88, js: 152, css: 32, requests: 35 },
+      desktop: { total: 424, images: 136, js: 152, css: 32, requests: 35 },
     },
     'rank/cities/': {
-      mobile: { total: 64, images: 64, js: 32, css: 24, requests: 10 },
-      desktop: { total: 64, images: 64, js: 32, css: 24, requests: 15 },
+      mobile: { total: 64, images: 32, js: 16, css: 16, requests: 15 },
+      desktop: { total: 64, images: 32, js: 16, css: 16, requests: 15 },
     },
     'activities.html': {
-      mobile: { total: 640, images: 320, js: 64, css: 56, requests: 30 },
-      desktop: { total: 704, images: 384, js: 64, css: 56, requests: 35 },
+      mobile: { total: 664, images: 592, js: 32, css: 16, requests: 40 },
+      desktop: { total: 840, images: 776, js: 32, css: 16, requests: 50 },
     },
     'culture.html': {
-      mobile: { total: 256, images: 128, js: 64, css: 56, requests: 25 },
-      desktop: { total: 256, images: 128, js: 64, css: 56, requests: 25 },
+      mobile: { total: 160, images: 112, js: 24, css: 16, requests: 25 },
+      desktop: { total: 160, images: 112, js: 24, css: 16, requests: 30 },
     },
     'anime.html': {
-      mobile: { total: 384, images: 256, js: 64, css: 56, requests: 25 },
-      desktop: { total: 384, images: 256, js: 64, css: 56, requests: 30 },
+      mobile: { total: 280, images: 232, js: 24, css: 16, requests: 25 },
+      desktop: { total: 280, images: 232, js: 24, css: 16, requests: 30 },
     },
     'travel.html': {
-      mobile: { total: 576, images: 448, js: 48, css: 64, requests: 25 },
-      desktop: { total: 448, images: 320, js: 48, css: 64, requests: 30 },
+      mobile: { total: 592, images: 544, js: 24, css: 24, requests: 25 },
+      desktop: { total: 352, images: 312, js: 24, css: 24, requests: 30 },
     },
     'guangzhou-travel.html': {
-      mobile: { total: 576, images: 576, js: 32, css: 24, requests: 15 },
-      desktop: { total: 320, images: 320, js: 32, css: 24, requests: 15 },
+      mobile: { total: 552, images: 528, js: 16, css: 16, requests: 15 },
+      desktop: { total: 280, images: 264, js: 16, css: 16, requests: 15 },
     },
     'japan-travel.html': {
-      mobile: { total: 256, images: 64, js: 96, css: 56, requests: 20 },
-      desktop: { total: 256, images: 64, js: 96, css: 56, requests: 25 },
+      mobile: { total: 104, images: 32, js: 40, css: 16, requests: 25 },
+      desktop: { total: 104, images: 32, js: 40, css: 16, requests: 25 },
     },
   },
   online: {},
