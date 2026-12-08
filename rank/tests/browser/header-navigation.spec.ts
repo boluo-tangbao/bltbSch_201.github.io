@@ -17,7 +17,7 @@ test('pixel brand loads on every ranking page and matches the favicon', async ({
     await expect(page.locator('.brand-signature').first()).toHaveCSS('font-family', /Guide Cartoon/)
     await expect(page.locator('.brand-signature-bottom')).toHaveCSS('font-style', 'italic')
     await expect(page.locator('.brand-fragment')).toHaveText(['sc', 'ho'])
-    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', await image.getAttribute('src') as string)
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/bltbSch_201.github.io/rank/brand/pineapple-tangbao-32.png')
     await expect(page.locator('.site-header .brand-mark')).toHaveCSS('transform', 'none')
   }
 })

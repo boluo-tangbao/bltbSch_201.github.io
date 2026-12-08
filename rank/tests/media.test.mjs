@@ -31,7 +31,7 @@ test('previews preserve originals, ignore drafts, reuse outputs and invalidate c
       assert.deepEqual(readFileSync(join(root,'public',file)),original)
     }
     assert.deepEqual(readFileSync(originalPath), original)
-    for (const [key, width] of [['tiny', 160], ['small', 320], ['large', 640], ['display', 1280]]) {
+    for (const [key, width] of [['tiny', 160], ['medium', 240], ['small', 320], ['large', 640], ['display', 1280]]) {
       const meta = await sharp(readFileSync(join(root, 'public', first[source][key]))).metadata()
       assert.equal(meta.format, 'webp')
       assert.equal(meta.width, width)

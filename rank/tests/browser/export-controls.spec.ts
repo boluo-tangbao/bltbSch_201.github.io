@@ -101,8 +101,8 @@ test('PNG export can cancel an image load, retry, and report load errors without
   let phase = 'hold'
   await page.route(url => urls.has(url.href), async route => {
     if (phase === 'hold') await blocked
-    if (phase === 'fail') await route.fulfill({ status: 404, body: 'missing' })
-    else await route.fulfill({ contentType: 'image/png', body: pixel }).catch(() => {})
+    if (phase === 'fail') await route.abort('failed')
+    else await route.fulfill({ contentType: 'image/png', body: pixel, headers: { 'Cache-Control': 'no-store' } }).catch(() => {})
   })
   const dialog = await openExport(page)
   await dialog.getByRole('button', { name: '生成图片', exact: true }).click()
@@ -114,7 +114,10 @@ test('PNG export can cancel an image load, retry, and report load errors without
   await expect(dialog.getByRole('alert')).toContainText('图片加载失败')
   await expect(dialog.locator('.download-list a')).toHaveCount(0)
   phase = 'success'
+  const client = await page.context().newCDPSession(page)
+  await client.send('Network.clearBrowserCache')
   await dialog.getByRole('button', { name: '生成图片', exact: true }).click()
+  await expect(dialog.locator('.export-status')).toContainText('已生成')
   await expect(dialog.locator('.download-list a')).toHaveCount(1)
   await expect(dialog.getByRole('alert')).toHaveCount(0)
 })

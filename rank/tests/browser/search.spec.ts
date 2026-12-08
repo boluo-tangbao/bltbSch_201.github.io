@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { createPlaceSearchIndex, matchPlaces, searchTargetId } from '../../src/utils/search'
 import { placeAddress } from '../../src/utils/cities'
+import { openMobileTools, expandMobileBrowse } from './browse-tools'
 const base = process.env.BROWSE_TEST_BASE || 'http://127.0.0.1:4173/bltbSch_201.github.io/rank/'
 const groups = JSON.parse(readFileSync('src/data/places.json', 'utf8'))
 const places = Object.entries(groups).flatMap(([city, entries]) => (entries as any[]).map(place => ({ ...place, city })))
@@ -20,13 +21,14 @@ test('HIPPIHO search identifies the parent place and remains available through d
   await expect(card.locator('.search-match')).toBeVisible()
   await expect(page.locator('.active-filters')).toHaveCount(0)
   await card.locator('.card-link').click()
-  await expect(page.locator('.selected-detail h1')).toHaveText(hipp.name)
+  await expect(page.locator('.guide-detail h1')).toHaveText(hipp.name)
   const targetId = searchTargetId(hipp.id, matchPlaces(searchIndex, 'hippiho').get(hipp.id)!.target!)
   await expect(page.locator('[id="' + targetId + '"]')).toBeFocused()
   await expect(page.locator('[id="' + targetId + '"]')).toBeInViewport()
-  await expect(page.getByRole('searchbox')).toHaveValue('hippiho')
   await page.getByRole('link', { name: '返回逛店榜单' }).click()
   await expect(page.locator('#place-card-' + hipp.id + ' .card-link')).toBeFocused()
+  await openMobileTools(page)
+  await expect(page.getByRole('searchbox')).toHaveValue('hippiho')
   await expect(page.locator('.place-card')).toHaveCount(1)
 })
 
@@ -68,6 +70,7 @@ test('explicit search targets survive reload and support same-place searches wit
     await expect(page.locator('.shop-directory-more')).not.toHaveAttribute('open')
     await expect(page.locator('.selected-detail mark, .selected-detail .search-match')).toHaveCount(0)
     await page.screenshot({ path: `test-results/evidence/search-direct-shop-${width}.png` })
+    await expandMobileBrowse(page)
     await page.getByRole('searchbox').focus()
     await page.getByRole('button', { name: '地点列表 · 1', exact: true }).click()
     await page.locator('.directory-place').click()
@@ -82,6 +85,7 @@ test('explicit search targets survive reload and support same-place searches wit
 
 test('keyword, city and tag conditions compose, normalize width and clear without leftover matches', async ({ page }) => {
   await page.goto(base)
+  await openMobileTools(page)
   await page.getByRole('searchbox').fill(' 上海　ＨＩＰＰＩＨＯ ')
   await expect(page.locator('.place-card')).toHaveCount(1)
   await page.getByLabel('城市筛选').selectOption('广州')
@@ -124,6 +128,7 @@ test('guide search opens the matching city group and keeps map and directory res
   await page.locator('.directory-place').click()
   await expect(page.locator('.selected-detail h1')).toHaveText(hipp.name)
   await page.reload()
+  await expandMobileBrowse(page)
   await expect(page.getByRole('searchbox')).toHaveValue('HIPPIHO')
   await expect(page.locator('.directory-place')).toHaveCount(1)
 })

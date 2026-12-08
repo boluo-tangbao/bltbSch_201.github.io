@@ -45,14 +45,64 @@ writeFileSync(resolve(target, 'src/data/shop-directories.json'), JSON.stringify(
   ],
 } }))
 writeFileSync(resolve(target, 'public/images/places/test.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><rect width="600" height="300" fill="#e4bd74"/><circle cx="300" cy="150" r="85" fill="#628875"/><text x="300" y="165" text-anchor="middle" font-size="40" fill="white">DEMO</text></svg>')
-const fixtureData = {
-  name: 'fixture-data',
-  resolveId(id) { if (['virtual:cover-previews', 'virtual:directory-digest'].includes(id)) return '\0' + id },
+const archive = JSON.parse(readFileSync(resolve(root, '../data/rank-visit-archive.json'), 'utf8'))
+const history = archive.historicalOverview
+const visitHistory = {
+  domainViews: history.combinedPageViews.domain,
+  rankHomeViews: history.combinedPageViews.rankHome,
+  totalVisitors: archive.verifiedSnapshots.busuanziVisitorCount + history.umamiAfterSnapshot.domain.visitors,
+  archivedThrough: history.umamiAfterSnapshot.endAt,
+}
+const fixtureDirectories = empty ? {} : JSON.parse(readFileSync(resolve(target, 'src/data/shop-directories.json'), 'utf8'))
+const fixtureDigest = directoryDigest(fixtureDirectories)
+writeFileSync(resolve(target, 'public/fixture-directory-digest.json'), JSON.stringify(fixtureDigest))
+
+// The board reads the same split payloads as the real build (see rank/vite.config.ts),
+// so fixtures mirror those virtual modules instead of loading the production config.
+const fixturePlaces = JSON.parse(readFileSync(resolve(target, 'src/data/places.json'), 'utf8'))
+const fixtureUpdates = JSON.parse(readFileSync(resolve(target, 'src/data/updates.json'), 'utf8'))
+const fixtureBoardUpdates = JSON.stringify(fixtureUpdates.map(update => {
+  if (!update.summary) return update
+  const { note: _note, ...rest } = update
+  return rest
+}))
+writeFileSync(resolve(target, 'public/fixture-board-updates.json'), fixtureBoardUpdates)
+const fixtureBoard = {
+  name: 'fixture-board',
+  resolveId(id) {
+    if (['virtual:places-board', 'virtual:place-tags', 'virtual:board-meta'].includes(id)) return '\0' + id
+  },
   load(id) {
-    if (id === '\0virtual:cover-previews') return 'export default {}'
-    if (id === '\0virtual:directory-digest') return 'export default ' + JSON.stringify(directoryDigest(JSON.parse(readFileSync(resolve(target, 'src/data/shop-directories.json'), 'utf8'))))
+    if (id === '\0virtual:places-board') {
+      const slim = Object.fromEntries(Object.entries(fixturePlaces).map(([city, list]) => [city, list.map(place => ({ ...place, gallery: [] }))]))
+      return 'export default ' + JSON.stringify(slim)
+    }
+    if (id === '\0virtual:place-tags') {
+      const tags = Object.entries(fixturePlaces)
+        .flatMap(([city, list]) => list.map(place => ({ id: place.id, name: place.name, city, tier: place.tier, order: place.order, published: place.published })))
+        .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+      return 'export default ' + JSON.stringify(tags)
+    }
+    if (id === '\0virtual:board-meta') {
+      return 'export default ' + JSON.stringify({ latestUpdateDate: fixtureUpdates.map(update => update.date).sort().at(-1) ?? null })
+    }
   },
 }
-const server = await createServer({ root: target, configFile: false, plugins: [vue(), fixtureData], base: '/bltbSch_201.github.io/rank/', server: { host: '127.0.0.1', port: empty ? 4175 : 4174, strictPort: true, fs: { allow: [root, resolve(root, '../docs'), resolve(root, '../assets')] } } })
+const fixtureData = {
+  name: 'fixture-data',
+  resolveId(id) { if (['virtual:cover-previews', 'virtual:directory-digest', 'virtual:visit-history'].includes(id)) return '\0' + id },
+  load(id) {
+    if (id === '\0virtual:cover-previews') return 'export default {}'
+    if (id === '\0virtual:visit-history') return 'export default ' + JSON.stringify(visitHistory)
+    if (id === '\0virtual:directory-digest') return 'export default ' + JSON.stringify(fixtureDigest)
+  },
+  transformIndexHtml() {
+    return [
+      { tag: 'meta', attrs: { name: 'directory-digest', content: '/bltbSch_201.github.io/rank/fixture-directory-digest.json' }, injectTo: 'head' },
+      { tag: 'meta', attrs: { name: 'board-updates', content: '/bltbSch_201.github.io/rank/fixture-board-updates.json' }, injectTo: 'head' },
+    ]
+  },
+}
+const server = await createServer({ root: target, configFile: false, plugins: [vue(), fixtureData, fixtureBoard], base: '/bltbSch_201.github.io/rank/', server: { host: '127.0.0.1', port: empty ? 4175 : 4174, strictPort: true, fs: { allow: [root, resolve(root, '../docs'), resolve(root, '../assets')] } } })
 await server.listen()
 server.printUrls()

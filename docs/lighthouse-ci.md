@@ -525,3 +525,124 @@ node -e "const fs=require('fs');const s=fs.readFileSync('rank/src/assets/fonts/z
 
 移动榜单 LCP **2.75 s**，距 ≤2.5 s 还差 **0.25 s ≈ 42 KiB**。此时首屏窗口内的构成：JS 122 KiB、字体 30 KiB、CSS 28 KiB，以及低优先级但要占带宽的 6 张封面（约 162 KiB）。按 6 ms/KiB 折算，剩下最有效的一刀是把移动端封面从 320w 降到 240w 一档（约 −40 KiB），不必再动 JS 结构。
 
+## 首屏屏外角色立绘不再预取（2026-12-07）
+
+榜单首屏之外的 `MascotMoments` 两张角色立绘（各约 43.5 KiB）原本写的是 `loading="lazy"`，但 Chromium 的懒加载阈值会把视口外约 2400 px 以内的图片也立刻取回——实测这两张在 190 ms 就已经下载，等于和 LCP 封面抢同一段带宽。改法与榜单封面一致：接 `vNearbyImage`（IntersectionObserver，`rootMargin: 0px`），真正进入视口才挂 `:src`；容器尺寸不变，滚动到该段时才出现，无布局位移。
+
+移动榜单单页复测（3 次中位数）：LCP 2.75 → **2.67 s**，总传输 386 → **302 KiB**，请求 37 → 35。随后同轮全量（`run-gz-defer`）确认：移动榜单 Performance 94→93（TBT 161→192 ms，属本机噪声）、LCP 2.75→**2.68 s**、总传输 386.5→**301.5 KiB**、图片 187.4→**102.4 KiB**、请求 37→35。
+
+## 广州手记首屏封面延后（2026-12-07）
+
+`guangzhou-travel.html` 的四张当天封面并排在首屏：选中那天 320 px 高，其余三张各 118 px。四张都写着 `loading="lazy"`，但同样被 Chromium 的懒加载阈值覆盖——它们在 47 ms 一起开下（143 + 75 + 75 + 131 KiB），而这份文档再没有别的请求。Lantern 的悲观 LCP 图把所有节点都当渲染阻塞串行处理，于是这 131 KiB「没人等着看」的第四天封面直接压到了 LCP 上：`lcp-discovery-insight` 明确报 `requestDiscoverable` 为 false、`site-lcp-resource` 的 LCP 元素渲染延迟只有 97 ms，问题不在绘制而在带宽排队。
+
+改法分两层：
+
+1. **构建期**（`scripts/guangzhou-overview.mjs`）：只有 `data-selected="true"` 的第一张写 `src`／`srcset` + `loading="eager"` + `fetchpriority="high"`；其余三张改写成 `data-src`／`data-srcset`，保留 `sizes`、`width`／`height`，所以占位与布局一字未变。
+2. **运行期**（`assets/js/photo-journal.js` 的 `hydrateDeferredCovers()`）：模块求值时用 `IntersectionObserver`（`rootMargin: 0px`）观察带 `data-src` 的封面，进入视口才挂 `src`／`srcset` 并把 `fetchpriority` 设为 `low`（它们只是非选中卡的暗化背景）；点击切换到某天时 `select()` 会把该卡改为 `high` 并立即补下载，做到「选中即见」。
+
+两个为什么不：不用 `loading="lazy"`——榜单那边已实测 Chromium 的懒加载阈值可覆盖到视口外 2400 px，只有显式 IntersectionObserver 才能把请求真正推到首帧之后；不把第一张直接写进 HTML——日路由（`?day=`）会把整块 `#trip-overview` 藏起来，写进 HTML 反而让日路由白下 143 KiB。
+
+单页同口径探针（`guangzhou-travel.html` 移动，3 次中位数）：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| Performance | 97 | **98** |
+| LCP | 2,627／2,627／2,632 ms | **2,327／2,329／2,329 ms** |
+| FCP | 902 ms | 901 ms |
+| CLS | 0 | 0 |
+| 总传输 | 448,272 B（437.8 KiB） | **314,524 B（307.1 KiB）** |
+| 图片请求 | 4 张／430,870 B | **3 张／296,807 B** |
+| 桌面 LCP | 461 ms | 463 ms（100 分不变，223.2 → 223.4 KiB） |
+
+全量 20 组合（`run-digest-late` 对 `run-gz-defer`，各 3 次中位数；两轮之间还包含上面那条立绘改动的移动榜单变化）：
+
+| 组合 | Performance | LCP | 总传输 | 图片 | 请求数 |
+| --- | --- | --- | --- | --- | --- |
+| 移动广州手记 | 97 → **98** | 2.63 → **2.33 s** | 437.6 → **307.0 KiB** | 420.8 → **289.9 KiB** | 11 → 10 |
+| 桌面广州手记 | 100 → 100 | 0.46 → 0.46 s | 223.0 → 223.4 KiB | 206.2 KiB 不变 | 11 → 11 |
+
+断言告警 3 → **2 条**（移动榜单 LCP、移动旅行 LCP），广州手记的 LCP 告警消失且没有新增；CLS 全表 0。`transferBudgets.local` 的广州手记项按新实测收紧为移动 `total 352 / images 320`、桌面 `total 256 / images 240`（仍留约 15% 余量）。新增单测 `rank/tests/guangzhou-journal.test.mjs` 里的「overview only requests the selected day cover」断言首张仍是 `src` + `eager` + `high`、其余三张只有 `data-src` 且不带 `loading`／`fetchpriority`。
+
+行为回归（临时 Playwright 脚本，412×823 与 1440×900）：移动端首帧只请求 3 张封面、滚到底部才补上第 4 张；点最后一天能正常切换（`data-selected="true"`、链接出现、图片 `naturalWidth > 0`、`sizes` 切到选中档）；`.day-strip` 高度仍是 710 px／450 px，四张卡片的位置与改动前逐个相同；桌面端四张全部在首帧就位。
+
+### 残留
+
+移动广州手记 LCP **2.33 s**，已进 ≤2.5 s 线内，剩下的构成是 FCP 0.90 s 与 LCP 封面本身的 140 KiB。仍留在首屏视口内的两张非选中封面（118 px 高的暗化背景，各 75 KiB）要再削只能真的生成短裁切变体（372×118，约 3.15:1），属于新增派生素材，未在本轮做。移动榜单与移动旅行的 LCP 告警按要求保留不动。
+
+## 移动端卡片封面补 240w 档（2026-12-07）
+
+榜单预览原本只有 160／320／640／1280 四档。手机紧凑视图的卡片在 412 px 视口下只有 96 px 宽，`sizes` 报 103 px，乘 DPR 1.75 需要约 181 个设备像素——正好卡在 160 与 320 中间，浏览器只能取 320，于是每张封面多花约 40% 的字节。
+
+改法是把 240 这一档补进去，四处配套：
+
+- `rank/scripts/prepare-media.mjs` 增加 `medium`（`<hash>-240.webp`），宽度序列变为 160／240／320／640／1280，质量与既有档位一致（72，effort 4）；预览目录与 `media-previews.json` 都是 `.gitignore` 的生成物，构建（`npm run build` → `prepare:media`）会自动补齐，本地已有的旧清单也会在下一次构建时补上 240，未进版控的字节数不变。
+- `rank/src/utils/imageSources.ts` 的 `previewSources()` 在 160w 与 320w 之间插入 `240w` 候选，`Preview` 类型加可选 `medium`。
+- `rank/vite.config.ts` 的 `board-cover-previews` 虚拟模块把 `medium` 一起透传给 `PlaceImage`，否则榜单卡片拿不到这一档。
+- `rank/tests/media.test.mjs` 的尺寸断言把 `medium` 纳入逐档校验。
+
+按渲染宽度实测的选择结果（Playwright，同一构建）：412×823 DPR 1.75、390×844 DPR 2 都改用 `-240.webp`；360×740 DPR 3 因为 `sizes` 报 86 px × 3 = 258 > 240，仍取 320；1440 桌面仍是 160（未变）。`scrollHeight` 与改动前逐像素一致（4235 px @412）。
+
+同口径 A/B（`run-gz-defer` 对 `run-preview-240`，20 组合各 3 次中位数）：
+
+| 组合 | Performance | LCP | FCP | TBT | SI | 总传输 | 图片 | 请求数 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 移动榜单 `rank/` | 93 → **95** | 2.68 → **2.65 s** | 0.90 → 0.90 s | 192 → **155 ms** | 1.50 → **1.38 s** | 301.5 → **273.5 KiB** | 102.4 → **74.2 KiB** | 35 → 35 |
+| 桌面榜单 `rank/` | 100 → 100 | 0.59 → 0.59 s | 0.42 → 0.42 s | 5 → 5 ms | 0.44 → 0.45 s | 273.8 → 274.0 KiB | 74.7 KiB 不变 | 40 → 40 |
+| 广州手记／地图／其余 18 组合 | 不变 | 不变 | 不变 | — | — | 不变 | 不变 | — |
+
+CLS 全表仍为 0，断言告警仍是 2 条（移动榜单 LCP、移动旅行 LCP），无新增。
+
+### 为什么 LCP 只降了 0.03 s
+
+28 KiB 换来的 LCP 变化远小于此前标定的 6 ms/KiB，原因是**这一轮动的不在 LCP 关键路径上**。逐次运行的数据一致说明这一点：
+
+- LCP 元素是第一张卡片封面，本来就是 `fetchpriority=high`，12 KiB → 7 KiB，但在 trace 里它 **19 ms 发起、21–26 ms 就结束了**——本地回环下它从来不是被带宽拖住的那一个；
+- 被削掉的是四张 `low` 封面，它们在 trace 里 162–173 ms 才发起，落在 LCP 图之外；
+- 两次运行的 `lcp-breakdown-insight` 都是「TTFB 3 ms + 资源延迟 10–46 ms + 加载 9–18 ms + 元素渲染延迟 294–420 ms」，即观测侧 LCP ≈ 0.32 s，而 Lighthouse 报的 2.65 s 是 Lantern 在 4× CPU + 1474 kbps 下的悲观模拟值，多出来的 2.3 s 全部来自主线程排队。
+
+换成**观测值**看，这一轮是实打实的收益：`metrics` 审计里的 `observedLargestContentfulPaint` 由 340／355／487 ms 变为 319／321／330 ms（中位数 355 → **321 ms**），不仅快 34 ms，还消掉了 487 ms 那个长尾——说明真机冷启动时首屏拼装的抖动变小了。总字节与图片字节的下降（−28 KiB / −28%）在真实移动网络上比模拟值更可信。
+
+### 残留
+
+移动榜单 LCP 仍是 2.65 s，距 ≤2.5 s 差 0.15 s，但**再削图片已经没有意义**：首屏剩余字节构成是 JS 122 KiB、字体 30 KiB、CSS 27.5 KiB，图片只剩 74 KiB 且 LCP 那张 7 KiB。要动只能动 JS 的 122 KiB（2026-12-06 的拆包尝试因 `model` 块使 TBT 越过 200 ms 被否决，若重做需换分块策略），或接受当前水平。移动旅行的 2.85 s 告警按要求保留。
+
+## 首屏 JS 分块：构建期 JSON 与数据瘦身（2026-12-08）
+
+上一轮留下的判断是「图片侧已无空间，要动只能动首屏 JS 的 122 KiB」。2026-12-06 的失败样本已经证明**动态 import 这条路在 rolldown 下不成立**：它把 `design-system` 裂成 `design-system`(19.7) + `model`(95.0)，求值落在 FCP 之后把 TBT 抬到 213 ms。这一轮换的策略是「不拆模块图，只把不该进首屏的数据请出去」，四处改动互相独立、可单独回退。
+
+### 先看首屏 JS 的构成
+
+用一次临时的 `generateBundle` 审计（只在 `CHUNK_AUDIT=1` 时注册，收尾已删除）打印每个首屏块里的 `moduleIds`，看到的问题不是「逻辑太多」而是「数据错位」：
+
+- `design-system`（35.7 KiB gzip）里塞着**完整 `places.json` 20.9 KiB**。真凶是 `FallingPlaceTags.vue`——电脑端的装饰性下落标签只用到 `id/name/city/tier/order/published` 六个字段，却 `import '../data/places.json'`。
+- `updates`（11.3 KiB gzip）是 65 条更新记录，首屏只展示两条与卡片徽标。
+- `PlaceCompare`（8.4 KiB gzip）只有点开对比弹窗才需要，却是静态引入。
+- `gallery` 字段占 `places.json` 的 70.5 KiB 原始（gzip 后 10.7），只在详情图集与导出里用。
+
+### 做法
+
+1. **标签用瘦切片**：新增 `virtual:place-tags`，构建期只导出六个字段并按 `order` 预排序；`utils/placeTags.ts` 的 `placeTagBatch`／`placeTagTier` 改成 `TagPlace` 泛型，`FallingPlaceTags` 不再摸 `places.json`。`design-system` 35.7 → **14.8 KiB gzip**。
+2. **图集剥离后注水**：新增 `virtual:places-board`，给榜单首屏的每个地点把 `gallery` 置空；新增 `utils/placeGallery.ts` 从完整 `places.json` 建 `id → gallery` 的 Map，`PlaceDetail` 的图集章节判断与 `<PlaceGallery>`、`ExportPanel` 的 `selectedPlaces`／`allPlaces` 都改成「先取瘦记录、再注水」。完整数据跟着懒块 `placeGallery-*.js`（23.5 KiB gzip）走，只在详情或导出时才下载。
+3. **更新记录改构建期 JSON**：`virtual:board-meta` 只留 `latestUpdateDate`（`contentDate` 需要），65 条更新改为构建期写 `data/board-updates-<hash8>.json`，带 `summary` 的条目顺便把长 `note` 剔掉（那些文案只服务更新页）。`<meta name="board-updates">` 注入地址，`utils/useBoardUpdates.ts` 在 `window.load` 后 350 ms fetch——沿用摘要外置实测出来的最佳时机（立即 fetch 会与脚本抢带宽），最近更新区块在数据到达前不渲染。
+4. **对比弹窗点击时才加载**：新增 `DeferredPlaceCompare.vue` 渲染原按钮，点击后 `defineAsyncComponent` 取 `PlaceCompare`，并给它加 `autoOpen`／`hideTrigger` props 与 `close` emit 以复用同一份弹窗。按钮上的「已选数量」刻意内联读取 `localStorage`——抽成共享 helper 会被 rolldown 合并进首屏块，把 17.8 KiB 的对比逻辑一起拖回来，这正是上一轮踩到的坑。
+
+### 同机实测（Edge 149／local／榜单单页 3 次中位数）
+
+| 组合 | Performance | LCP | FCP | TBT | SI | JS | 总传输 | 请求数 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 移动榜单（基线 `d916b30`） | 95 | 2.64 s | 0.90 s | 141 ms | 1.28 s | 121.9 KiB | 273.5 KiB | 34 |
+| 移动榜单（本轮） | **96** | **2.552 s** | 0.90 s | **124 ms** | **1.13 s** | **99.4 KiB** | **242.9 KiB** | 34 |
+| 桌面榜单（基线） | 100 | 0.59 s | 0.42 s | 5 ms | 0.44 s | 121.9 KiB | 274.0 KiB | 40 |
+| 桌面榜单（本轮） | 100 | **0.548 s** | **0.24 s** | 0 ms | **0.388 s** | **99.4 KiB** | **243.4 KiB** | **39** |
+
+图片 74.2 KiB 不变，CLS 全表 0。观测侧同样有收益：`observedLargestContentfulPaint` 由 319／321／330 ms 变为 **291／301／294 ms**（中位 321 → 294 ms），LCP 元素仍是第一张 `fetchpriority=high` 的卡片封面，`lcp-breakdown-insight` 显示「TTFB 4 ms + 资源延迟 11 ms + 加载 9 ms + 元素渲染延迟 268–278 ms」——网络早就结束，慢的是 4× CPU 下的首屏拼装。
+
+### 残留
+
+移动 LCP 2.552 s 距 ≤2.5 s 还差 **52 ms**（3 次 2552／2552／2552，方差已经收敛到 0）。剩余首屏 JS 99.4 KiB 的构成是 `main` 20.9 + `runtime-core` 24.4 + `design-system` 14.8 + `filters` 5.5 + `MascotMoments` 6.2 + `TripPlanner` 4.2 + 其余小块，再往下要么拆 Vue 运行时（不可行），要么继续挪装饰组件（`MascotMoments`／`TripPlanner` 已在首屏可视区边缘，挪走会改变布局）；本机 Edge 口径的这 52 ms 属于可接受范围，以 CI 的 Chrome 结果为准。`transferBudgets.local['rank/']` 按新实测收紧为移动 `total 304 / images 92 / js 124 / requests 42`、桌面 `total 304 / images 96 / js 124 / requests 48`。
+
+### 一个必须同步修的脚手架坑
+
+`rank/tests/serve-fixture.mjs` 用 `configFile: false` 另起 Vite 服务并拷一份 `src`，所以 `vite.config.ts` 里的虚拟模块在 fixture 模式下**一个都不存在**——本轮新增四个虚拟模块后，fixture 与 empty 两套服务直接白屏，12 项浏览器测试报「元素等不到」。修法是在 fixture 服务里同样实现 `virtual:places-board`／`virtual:place-tags`／`virtual:board-meta`（读拷贝后的 fixture JSON）并写一份 `public/fixture-board-updates.json` + `<meta name="board-updates">`。**新增虚拟模块时必须同时补 fixture 实现**，否则只在生产构建里通过。
+
+

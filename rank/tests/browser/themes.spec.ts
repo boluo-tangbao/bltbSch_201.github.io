@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
+import { openMobileTools, openTripEntry } from './browse-tools'
 
 const base = process.env.BROWSE_TEST_BASE || 'http://127.0.0.1:4173/bltbSch_201.github.io/rank/'
 async function switchTheme(page: Page, name: 'Day' | 'Night') {
@@ -26,6 +27,7 @@ test('visitor theme persists across pages, reloads and mobile layouts', async ({
   await expect(selectedView).toHaveCSS('color', 'rgb(23, 27, 28)')
   await expect(page.getByRole('button', { name: '紧凑', exact: true })).not.toHaveCSS('background-color', 'rgb(213, 243, 74)')
   await page.goto(base + '?filters=1')
+  await openMobileTools(page)
   for (const selector of ['.city-legend', '.tag-filter']) {
     const name = await page.locator(selector).getByRole('button', { pressed: false }).first().innerText()
     const option = page.locator(selector).getByRole('button', { name, exact: true })
@@ -36,6 +38,7 @@ test('visitor theme persists across pages, reloads and mobile layouts', async ({
     await expect(option).toHaveCSS('color', 'rgb(23, 27, 28)')
   }
   await page.screenshot({ path: 'test-results/evidence/themes-night.png' })
+  await openTripEntry(page)
   await page.locator('.trip-plan-entry').getByRole('button', { name: '开始选店', exact: true }).click()
   const heart = page.locator('.trip-plan-add.is-icon-only').first()
   await heart.click()
@@ -59,6 +62,7 @@ test('visitor theme persists across pages, reloads and mobile layouts', async ({
 
 test('studio preview and actual PNG follow the theme and discard obsolete downloads', async ({ page }) => {
   await page.goto(base + '?filters=1&q=HIPPIHO')
+  await openMobileTools(page)
   await page.getByRole('button', { name: '导出榜单', exact: true }).click()
   const dialog = page.getByRole('dialog')
   for (const [theme, rgb] of [['Day', [255, 226, 232]], ['Night', [32, 41, 37]]] as const) {

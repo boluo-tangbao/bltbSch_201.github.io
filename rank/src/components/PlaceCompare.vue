@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Place } from '../types'
 import { comparisonFacts, comparisonRows } from '../utils/placeComparison'
 import { placeDetailHash } from '../utils/search'
@@ -8,7 +8,8 @@ import { useDirectoryDigest } from '../utils/useDirectoryDigest'
 import PlaceImage from './PlaceImage.vue'
 import MenuIcon from './MenuIcon.vue'
 
-const props = defineProps<{ places: Place[]; currentPlace?: Place; menuTile?: boolean }>()
+const props = defineProps<{ places: Place[]; currentPlace?: Place; menuTile?: boolean; autoOpen?: boolean; hideTrigger?: boolean }>()
+const emit = defineEmits<{ close: [] }>()
 const storageKey = 'tangbao-place-comparison-v1'
 const directories = useDirectoryDigest()
 const today = useShopToday()
@@ -44,7 +45,8 @@ function open() {
   dialog.value.showModal()
   document.body.style.overflow = 'hidden'; locked = true
 }
-function close() { dialog.value?.close(); unlock() }
+function close() { dialog.value?.close() }
+function onDialogClose() { unlock(); emit('close') }
 function toggle(id: string) {
   message.value = ''
   if (ids.value.includes(id)) ids.value = ids.value.filter(value => value !== id)
@@ -54,12 +56,13 @@ function toggle(id: string) {
 }
 function clear() { ids.value = []; message.value = ''; choosing.value = true }
 onBeforeUnmount(close)
+onMounted(() => { if (props.autoOpen) open() })
 </script>
 
 <template>
-  <button type="button" class="button compare-launch" :class="{ 'compare-launch-tile': menuTile }" aria-haspopup="dialog" @click="open"><MenuIcon v-if="menuTile" name="compare" /><span class="menu-tile-copy">商圈对比<span v-if="selected.length" class="compare-launch-count"><span v-if="!menuTile"> · </span>{{ selected.length }}</span><small v-if="menuTile" class="menu-tile-caption" aria-hidden="true">COMPARE</small></span></button>
+  <button v-if="!hideTrigger" type="button" class="button compare-launch" :class="{ 'compare-launch-tile': menuTile }" aria-haspopup="dialog" @click="open"><MenuIcon v-if="menuTile" name="compare" /><span class="menu-tile-copy">商圈对比<span v-if="selected.length" class="compare-launch-count"><span v-if="!menuTile"> · </span>{{ selected.length }}</span><small v-if="menuTile" class="menu-tile-caption" aria-hidden="true">COMPARE</small></span></button>
   <Teleport to="body">
-    <dialog ref="dialog" class="place-compare" aria-labelledby="place-compare-title" @close="unlock">
+    <dialog ref="dialog" class="place-compare" aria-labelledby="place-compare-title" @close="onDialogClose">
       <header class="compare-heading"><div><h2 id="place-compare-title">商圈对比</h2><p>今天去哪逛？放在一起看看。</p></div><button type="button" class="button" autofocus @click="close">关闭</button></header>
       <div class="compare-body">
         <div class="compare-toolbar"><button type="button" class="button" :aria-expanded="choosing" aria-controls="compare-picker" @click="choosing = !choosing">{{ choosing ? '收起选择' : '更换商圈' }}</button><span role="status">已选 {{ selected.length }} / 3</span><button v-if="selected.length" type="button" class="text-button" @click="clear">清空</button></div>

@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test'
 import { readFileSync, mkdirSync } from 'node:fs'
 import { formatVideoTime, bilibiliUrl } from '../../src/utils/bilibili'
+import { dismissVisitNotices } from './browse-tools'
+import { shopDirectoryGroups } from '../../src/utils/shopDirectory'
 
 const base = 'http://127.0.0.1:4173/bltbSch_201.github.io/rank/'
 const fixtureBase = 'http://127.0.0.1:4174/bltbSch_201.github.io/rank/'
@@ -113,9 +115,10 @@ test('all real entries sit in the introduction heading and never load Bilibili b
     await widget.getByRole('button', { name: '加载此片段播放器' }).focus()
     await expect(widget.locator('iframe')).toHaveCount(0)
     if (directories[clip.placeId]) {
-      await expect(page.locator('.shop-directory .shop-row')).toHaveCount(directories[clip.placeId].shops.filter((shop: { status: string }) => shop.status !== 'closed').length)
-      await expect(page.locator('.shop-directory .is-closed')).toHaveCount(0)
-      await expect(page.locator('.shop-directory-confirmed .is-closed, .shop-directory-confirmed .shop-row:has(.shop-accounts) .shop-sources, .shop-directory-confirmed .shop-row:has(.shop-accounts) .shop-kind-evidence')).toHaveCount(0)
+      const grouped = shopDirectoryGroups(directories[clip.placeId].shops)
+      const listedCount = grouped.regular.open.length + grouped.regular.evidence.length + grouped.limited.open.length + grouped.limited.evidence.length + grouped.inactive.length
+      await expect(page.locator('.shop-directory-section:not(.shop-directory-inactive) .shop-row')).toHaveCount(listedCount - grouped.inactive.length)
+      await expect(page.locator('.shop-directory-section:not(.shop-directory-inactive) .is-closed')).toHaveCount(0)
       const more = page.locator('.shop-directory-more')
       if (await more.count()) {
         await expect(more).toHaveJSProperty('open', false)
@@ -174,6 +177,7 @@ test('explicit keyboard load creates one non-autoplay iframe; close and detail n
 })
 
 test('fixture-only multi-clip and P2 selection stages changes until explicit reload, with safe invalid and pending states', async ({ page }) => {
+  await dismissVisitNotices(page)
   const data = structuredClone(catalog), video = data.videos[0]
   const first = { ...data.clips[0], id: 'test-first', placeId: 'demo-0' }
   const second = { ...data.clips[1], id: 'test-second', placeId: 'demo-0', page: 2, chapterId: 'test-p2-chapter' }
@@ -196,7 +200,7 @@ test('fixture-only multi-clip and P2 selection stages changes until explicit rel
   await select.selectOption(second.id)
   await expect(iframe).toHaveCount(0)
   expect(requests).toEqual([])
-  const load = widget.getByRole('button', { name: '加载此片段播放器' })
+  const load = widget.locator('.clip-load')
   await load.click()
   await expect(iframe).toHaveAttribute('src', bilibiliUrl(video.bvid, 2, second.startSeconds, true)!)
   await expect(select.locator('option').first()).toHaveText('片段 1')

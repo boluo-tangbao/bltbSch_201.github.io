@@ -40,27 +40,12 @@ test('QA submission prepares a public GitHub suggestion, lists real API results,
   await expect(page.locator('.visit-counter')).toContainText('总浏览')
 })
 
-test('bottom guestbook supports direct link, latest-first pages, empty state and retry', async ({ page }) => {
-  let failing = false, empty = false
-  await page.route(`${api}/issues/1`, route => route.fulfill({ json: { comments: empty ? 0 : 31 } }))
-  await page.route(`${api}/issues/1/comments?*`, route => {
-    const older = new URL(route.request().url()).searchParams.get('page') === '1'
-    return route.fulfill({ status: failing ? 500 : 200, json: empty || failing ? [] : [
-      { id: older ? 1 : 31, body_text: older ? '更早的留言' : '<img onerror="alert(1)">保持纯文本', created_at: '2026-09-19T00:00:00Z', user: { login: 'visitor' } },
-    ] })
-  })
+test('guestbook points to Bilibili private messages and keeps GitHub advice on the QA page', async ({ page }) => {
   await page.goto(base + '#guestbook')
   await expect(page.getByRole('heading', { name: '路过，留句话' })).toBeInViewport()
-  await expect(page.locator('.comment-list li')).toHaveCount(1)
-  await expect(page.locator('.comment-list img')).toHaveCount(0)
-  await expect(page.getByRole('link', { name: '使用 GitHub 留言' })).toHaveAttribute('href', 'https://github.com/boluo-tangbao/bltbSch_201.github.io/issues/1#new_comment_field')
-  await page.getByRole('button', { name: '加载更早的留言' }).click()
-  await expect(page.locator('.comment-list li')).toHaveCount(2)
-  await expect(page.locator('.comment-list li').last()).toContainText('更早的留言')
-  failing = true; await page.getByRole('button', { name: '刷新留言' }).click()
-  await expect(page.getByRole('alert')).toBeVisible()
-  failing = false; empty = true; await page.getByRole('button', { name: '刷新留言' }).click()
-  await expect(page.getByText('还没有留言，第一句话留给你。')).toBeVisible()
+  await expect(page.getByRole('link', { name: '前往 B 站主页私信 ↗' })).toHaveAttribute('href', /^https:\/\/space\.bilibili\.com\//)
+  await expect(page.locator('.comment-list, .comment-form, form')).toHaveCount(0)
+  await expect(page.getByText('私信需要在 B 站登录后发送，不会公开展示。')).toBeVisible()
   await page.setViewportSize({ width: 375, height: 900 })
   await page.locator('#guestbook').screenshot({ path: 'test-results/evidence/guestbook-mobile.png' })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)

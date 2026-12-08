@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
+import { openMobileTools } from './browse-tools'
 const empty = 'http://127.0.0.1:4175/bltbSch_201.github.io/rank/'
 const fixture = 'http://127.0.0.1:4174/bltbSch_201.github.io/rank/'
 mkdirSync('test-results/evidence', { recursive: true })
@@ -7,7 +8,10 @@ async function noOverflow(page: Page) { expect(await page.evaluate(() => documen
 test('empty board: responsive layout, filters, invalid detail, exports', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message))
   await page.goto(empty)
-  await expect(page.locator('.tier-label h3')).toHaveText(['夯', '顶级', '人上人', 'NPC', '拉完了'])
+  await expect(page.locator('.tier-label h3')).toHaveCount(5)
+  for (const [index, label] of ['夯', '顶级', '人上人', 'NPC', '拉完了'].entries()) {
+    await expect(page.locator('.tier-meaning-link').nth(index)).toHaveAttribute('aria-label', label + '：查看档位说明')
+  }
   await expect(page.locator('.tier-empty')).toHaveCount(5)
   await expect(page.locator('.place-card')).toHaveCount(0)
   for (const width of [1440, 768, 375]) {
@@ -24,14 +28,10 @@ test('empty board: responsive layout, filters, invalid detail, exports', async (
   await page.getByRole('link', { name: '返回逛店榜单', exact: true }).click()
   await page.locator('.mobile-tools-toggle').click()
   await page.getByRole('button', { name: '导出榜单' }).click()
-  await page.getByRole('button', { name: '生成图片', exact: true }).click()
-  await expect(page.locator('.download-list a')).toHaveCount(1)
-  let download = page.waitForEvent('download'); await page.locator('.download-list a').click(); await (await download).saveAs('test-results/evidence/empty-compact.png')
-  await page.getByLabel('短评长图 · 加上一句话评价').check()
-  await page.getByRole('button', { name: '重新生成' }).click()
-  await expect(page.locator('.download-list a')).toHaveCount(1)
-  download = page.waitForEvent('download'); await page.locator('.download-list a').click(); await (await download).saveAs('test-results/evidence/empty-review.png')
-  await page.keyboard.press('Escape'); await expect(page.locator('dialog')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '生成图片', exact: true })).toBeDisabled()
+  await expect(page.locator('.download-list a')).toHaveCount(0)
+  await page.getByRole('button', { name: '关闭导出' }).click()
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
   await expect(page.getByRole('button', { name: '导出榜单' })).toBeFocused()
   expect(errors).toEqual([])
 })
@@ -46,9 +46,9 @@ test('fixture: published data, stable rank, combined filters, details and histor
   await expect(page.locator('.rank-number').nth(1)).toContainText('#3')
   await page.reload(); await expect(page.locator('.place-card')).toHaveCount(14)
   await page.locator('.card-link').first().click()
-  await expect(page.locator('.detail-text')).toContainText('第二段体验与理由')
+  await expect(page.locator('.detail-prose')).toContainText('第二段体验与理由')
   await expect(page.locator('.detail-heading')).toContainText('2026-09')
-  await page.reload(); await expect(page.locator('.detail-text')).toBeVisible()
+  await page.reload(); await expect(page.locator('.detail-prose')).toBeVisible()
   await page.goBack(); await expect(page.locator('.place-card')).toHaveCount(14)
   await page.getByRole('button', { name: '重置', exact: true }).click()
   for (const width of [375, 768, 1440]) {
@@ -59,6 +59,7 @@ test('fixture: published data, stable rank, combined filters, details and histor
 })
 test('fixture: export real images, Chinese, long names, filtered scope, pagination and retry', async ({ page }) => {
   await page.goto(fixture)
+  await openMobileTools(page)
   await page.getByRole('button', { name: '导出榜单' }).click()
   await page.getByLabel('短评长图 · 加上一句话评价').check()
   await page.getByRole('button', { name: '生成图片', exact: true }).click()

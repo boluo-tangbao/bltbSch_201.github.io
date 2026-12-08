@@ -9,6 +9,27 @@ export function journalCoverSrcset(cover, mediumWidths = []) {
     `${src} ${cover.width}w`].join(', ');
 }
 const get=id=>document.getElementById(id);
+function hydrateCover(image,priority='low'){
+ const srcset=image.dataset.srcset;
+ image.fetchPriority=priority;
+ if(srcset)image.srcset=srcset;
+ image.src=image.dataset.src;
+ delete image.dataset.src;
+ delete image.dataset.srcset;
+}
+// Below-fold day covers stay out of the first paint; Chromium's lazy threshold would otherwise fetch them immediately.
+function hydrateDeferredCovers(){
+ const covers=[...document.querySelectorAll('#day-strip img[data-src]')];
+ if(!covers.length)return;
+ if(!('IntersectionObserver' in window)){covers.forEach(hydrateCover);return;}
+ const observer=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue;
+   observer.unobserve(entry.target);hydrateCover(entry.target);
+  }
+ },{rootMargin:'0px'});
+ covers.forEach(cover=>observer.observe(cover));
+}
 const make=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;};
 const photo=(src,alt,priority='auto')=>{const node=make('img');node.alt=alt;node.loading='lazy';node.decoding='async';node.fetchPriority=priority;if(src)node.src=src;return node;};
 const dayUrl=day=>'guangzhou-travel.html?day='+day.id;
@@ -18,7 +39,9 @@ function activateOverview(){
  const select=selected=>cards.forEach((card,index)=>{
   const active=index===selected;
   card.dataset.selected=String(active);
-  card.querySelector('img').sizes=journalCoverSizes(active);
+  const image=card.querySelector('img');
+  image.sizes=journalCoverSizes(active);
+  if(active&&image.dataset.src)hydrateCover(image,'high');
   card.querySelector('button').setAttribute('aria-pressed',String(active));
   card.querySelector('a').hidden=!active;
  });
@@ -119,4 +142,4 @@ async function loadJournal(){
   await playback.go(0);
  }catch(error){document.body.classList.remove('journal-loading');get('day-journal').hidden=true;get('trip-overview').hidden=true;get('journal-status').hidden=false;get('journal-status').textContent='广州手记暂时没能打开，请刷新重试。';console.error(error);}
 }
-if (typeof document !== 'undefined') loadJournal();
+if (typeof document !== 'undefined') { hydrateDeferredCovers(); loadJournal(); }

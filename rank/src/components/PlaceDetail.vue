@@ -11,6 +11,7 @@ import BilibiliClips from './BilibiliClips.vue'
 import shopDirectories from '../data/shop-directories.json'
 import type { ShopDirectory as ShopDirectoryData } from '../types'
 import { parseRichText, richTextClasses } from '../utils/richText'
+import { galleryOf } from '../utils/placeGallery'
 import { createPlaceSearchIndex, matchPlaces, searchTargetId } from '../utils/search'
 import { assetUrl } from '../utils/assets'
 import { useShopToday } from '../utils/shopToday'
@@ -41,6 +42,7 @@ async function openVisit(spot: NearbyVisit) {
 }
 watch(() => props.place.id, () => visitDialog.value?.close())
 const detailParagraphs = computed(() => props.place.details.split(/\r?\n+/).map(paragraph => paragraph.trim()).filter(Boolean).map(paragraph => parseRichText(paragraph)))
+const gallery = computed(() => galleryOf(props.place.id))
 const visitNotes = computed(() => (props.place.visitNotes ?? []).map(note => parseRichText(note)))
 const shopDirectory = computed(() => (shopDirectories as Record<string, ShopDirectoryData>)[props.place.id])
 const shopDirectoryView = ref<InstanceType<typeof ShopDirectory>>()
@@ -54,7 +56,7 @@ const chapters = computed(() => [
   ...(detailParagraphs.value.length || visitNotes.value.length || hasVideo.value ? [{ key: 'overview', label: '介绍' }] : []),
   ...(props.place.tags.length ? [{ key: 'tags', label: '标签' }] : []),
   ...(shopDirectory.value ? [{ key: 'shops', label: '店铺' }] : []),
-  ...(props.place.gallery.length ? [{ key: 'gallery', label: '图集' }] : []),
+  ...(gallery.value.length ? [{ key: 'gallery', label: '图集' }] : []),
   ...(address.value ? [{ key: 'nearby', label: '周边' }] : []),
   { key: 'directions', label: '怎么去' },
 ])
@@ -188,7 +190,7 @@ onBeforeUnmount(() => {
       <div class="tags detail-tags" aria-label="逛店地点标签"><span v-for="item in place.tags" :id="targetId({ kind: 'tag', name: item })" :key="item" tabindex="-1"># {{ item }}</span></div>
     </section>
     <ShopDirectory v-if="shopDirectory" ref="shopDirectoryView" :id="chapterId('shops')" class="detail-chapter" :place-id="place.id" :directory="shopDirectory" :visited-at="place.visitedAt" />
-    <div v-if="place.gallery.length" :id="chapterId('gallery')" class="detail-chapter"><PlaceGallery :images="place.gallery" :color="color" /></div>
+    <div v-if="gallery.length" :id="chapterId('gallery')" class="detail-chapter"><PlaceGallery :images="gallery" :color="color" /></div>
     <section v-if="address" :id="chapterId('nearby')" class="place-mini-map detail-chapter" aria-labelledby="nearby-map-heading">
       <div class="place-mini-map-heading"><div><p class="section-label">AROUND HERE</p><h2 id="nearby-map-heading">地点周边</h2></div><span>百度地图 · 无需访客登录 · 可拖动、缩放</span></div>
       <AddressMap ref="addressMap" :place="place" :color="color" />

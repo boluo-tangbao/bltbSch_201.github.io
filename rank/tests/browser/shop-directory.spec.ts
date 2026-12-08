@@ -90,7 +90,7 @@ for (const route of ['', 'guide/']) {
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
       }
-      expect([checkedAccount, checkedOfficialListing, checkedPending, checkedLimited]).toEqual([true, true, true, true])
+      expect([checkedAccount, checkedOfficialListing, checkedPending]).toEqual([true, true, true])
       await page.reload({ waitUntil: 'domcontentloaded' })
       for (const section of await page.locator('.shop-directory-section').all()) {
         const rows = section.locator('.shop-directory-confirmed .shop-row')

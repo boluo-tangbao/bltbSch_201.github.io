@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import placeData from '../data/places.json'
+import tagPlaces from 'virtual:place-tags'
 import siteData from '../data/site.json'
-import type { PlacesByCity } from '../types'
 import { cityColor } from '../utils/cities'
-import { filterPlaces, flattenPlaces } from '../utils/model'
-import { placeTagBatch, placeTagTier } from '../utils/placeTags'
+import { placeTagBatch, placeTagTier, type TagPlace } from '../utils/placeTags'
 import { placeDetailHash } from '../utils/search'
 import type { TagPhysics } from '../utils/tagPhysics'
 
 type Lane = { left: number; width: number; count: number }
 type Layout = { top: number; height: number; lanes: Lane[] }
-const places = filterPlaces(flattenPlaces(placeData as PlacesByCity))
+const places: TagPlace[] = tagPlaces.filter(place => place.published)
 const preferenceKey = 'tangbao-place-toys-hidden-v1'
 // The falling tags are a desktop decoration: on tablets and phones the touch drag competes with
 // scrolling, and the narrow gutters turn the toy into a cramped pile. Require a wide viewport with

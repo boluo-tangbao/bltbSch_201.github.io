@@ -19,10 +19,11 @@ test('production city archive renders written details, tags, and text-address ma
   await expect(page.locator('.detail-photo, figure, video, .video-pending, .pros-cons, .demo-badge')).toHaveCount(0)
   await expect(page.locator('.detail-tags span')).toHaveCount(place.tags.length)
   if (typeof place.location === 'string') {
-    await expect(page.locator('.destination-section')).toContainText(place.location)
-    await expect(page.locator('.place-address-map iframe')).toHaveAttribute('src', /uri\.amap\.com\/search\?keyword=/)
-    await expect(page.getByRole('link', { name: '在高德地图中打开' })).toHaveAttribute('href', /uri\.amap\.com\/search\?keyword=/)
-    await expect(page.getByRole('link', { name: '去这里 · 高德地图' })).toHaveCount(0)
+    await expect(page.locator('.detail-destination')).toContainText(place.location)
+    await page.locator('.deferred-map .button').dispatchEvent('click')
+    const fallback = page.locator('.address-map-fallback')
+    await expect(fallback).toContainText(place.location)
+    await expect(fallback.getByRole('link', { name: '高德导航 ↗' })).toHaveAttribute('href', /uri\.amap\.com\/search\?keyword=/)
   }
   await page.setViewportSize({ width: 375, height: 900 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
