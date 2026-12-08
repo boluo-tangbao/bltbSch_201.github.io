@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { prepareGuangzhouJournal, guangzhouVideoSettings } from '../../scripts/prepare-guangzhou-journal.mjs'
+import { fillGuangzhouOverview, guangzhouDayCovers } from '../../scripts/guangzhou-overview.mjs'
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const read=file=>JSON.parse(readFileSync(resolve(root,file),'utf8'))
@@ -30,6 +31,20 @@ test('Guangzhou preserves the selected four days, 97 photos, five videos and val
  assert.equal(trip.days.at(-1).groups.at(-1).period,'返程')
  assert.equal(trip.days[0].groups.at(-1).media.length,0)
  for(const m of media.filter(m=>m.type==='video'))assert.deepEqual(m.videoSettings,guangzhouVideoSettings(config,m.file))
+})
+
+test('Guangzhou overview only requests the selected day cover on the first screen',()=>{
+ const trip=read('assets/guangzhou/manifest.json')
+ const html=fillGuangzhouOverview('<!-- journal-overview-cards --><!-- journal-overview-count -->',trip,guangzhouDayCovers(trip))
+ const images=html.match(/<img [^>]+>/g)
+ assert.equal(images.length,4)
+ assert.match(images[0],/^<img src="assets\/guangzhou\/media\/[^"]+" srcset="[^"]+" sizes="[^"]+"/)
+ assert.match(images[0],/ loading="eager" fetchpriority="high" /)
+ for(const image of images.slice(1)){
+  assert.match(image,/^<img data-src="assets\/guangzhou\/media\/[^"]+" data-srcset="[^"]+" sizes="[^"]+"/)
+  assert.doesNotMatch(image,/\ssrc="/)
+  assert.doesNotMatch(image,/loading=|fetchpriority=/)
+ }
 })
 
 test('video edit settings preserve ordered disjoint segments and reject invalid ranges',()=>{

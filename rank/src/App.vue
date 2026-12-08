@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import siteData from './data/site.json'
-import placeData from './data/places.json'
-import updateData from './data/updates.json'
-import type { Place, PlacesByCity, ShopDirectoryDigest, Site, Update } from './types'
+import placeData from 'virtual:places-board'
+import boardMeta from 'virtual:board-meta'
+import type { Place, PlacesByCity, ShopDirectoryDigest, Site } from './types'
 import { createPlaceSearchIndex, matchPlaces, parsePlaceRoute, placeDetailHash } from './utils/search'
 import { useDirectoryDigest } from './utils/useDirectoryDigest'
+import { useBoardUpdates } from './utils/useBoardUpdates'
 import { flattenPlaces, filterPlaces, publicUpdates, recentBadge, tiers } from './utils/model'
 import PlaceCard from './components/PlaceCard.vue'
 import PlaceDetail from './components/DeferredDetail.vue'
@@ -18,7 +19,7 @@ import { urlWithFilters } from './utils/filterLinks'
 import { useTripPlan } from './utils/useTripPlan'
 import { useShopToday } from './utils/shopToday'
 import TripPlanner from './components/TripPlanner.vue'
-import PlaceCompare from './components/PlaceCompare.vue'
+import PlaceCompare from './components/DeferredPlaceCompare.vue'
 import ExportPanel from './components/DeferredExport.vue'
 import Guestbook from './components/Guestbook.vue'
 import VisitCounter from './components/VisitCounter.vue'
@@ -46,7 +47,9 @@ const places = flattenPlaces(placeData as PlacesByCity)
 const today = useShopToday()
 const searchIndex = computed(() => createPlaceSearchIndex(places, useDirectoryDigest().value as Record<string, ShopDirectoryDigest>, today.value))
 const all = filterPlaces(places)
-const updates = publicUpdates(updateData as Update[], places)
+const boardUpdates = useBoardUpdates()
+const boardUpdatesReady = boardUpdates.ready
+const updates = computed(() => publicUpdates(boardUpdates.updates.value, places))
 const { city, tag, query, reset, linkTo } = useStoredFilters()
 const route = ref(location.hash)
 const main = ref<HTMLElement>()
@@ -202,7 +205,7 @@ const currentPlace = computed(() => {
   const match = parsePlaceRoute(route.value)
   return match ? all.find(p => p.id === match.id) : undefined
 })
-const contentDate = [site.updatedAt, ...all.map(p => p.updatedAt), ...updates.map(u => u.date)].filter(Boolean).sort().at(-1) || null
+const contentDate = [site.updatedAt, boardMeta.latestUpdateDate, ...all.map(p => p.updatedAt)].filter(Boolean).sort().at(-1) || null
 const rankOf = (p: Place) => all.filter(x => x.tier === p.tier).findIndex(x => x.id === p.id) + 1
 const scope = computed(() => hasFilters.value ? `${city.value || '全部城市'}${tag.value ? ` · #${tag.value}` : ''}${query.value.trim() ? ` · 搜索「${query.value.trim()}」` : ''}` : '全榜 · 全部城市')
 watch(currentPlace, p => { document.title = `${p ? p.name + ' · ' : ''}${site.title} · ${site.author}` }, { immediate: true })
@@ -276,7 +279,7 @@ watch(currentPlace, p => { document.title = `${p ? p.name + ' · ' : ''}${site.t
           <a :href="guideUrl" class="button dark">地图找店 ↗</a>
         </div>
       </section>
-      <div class="bottom-grid"><section class="updates-section" aria-labelledby="updates-title"><div class="section-heading"><div><span class="section-number">02</span><h2 id="updates-title">最近更新</h2></div><a :href="updatesUrl" target="_blank" rel="noopener noreferrer" class="updates-all-link">查看全部 ↗<span class="sr-only">（新标签页）</span></a></div><UpdateList :updates="updates.slice(0, 2)" :places="all" /></section>
+      <div class="bottom-grid"><section v-if="boardUpdatesReady" class="updates-section" aria-labelledby="updates-title"><div class="section-heading"><div><span class="section-number">02</span><h2 id="updates-title">最近更新</h2></div><a :href="updatesUrl" target="_blank" rel="noopener noreferrer" class="updates-all-link">查看全部 ↗<span class="sr-only">（新标签页）</span></a></div><UpdateList :updates="updates.slice(0, 2)" :places="all" /></section>
       <section class="criteria-section" aria-labelledby="criteria-title"><div class="section-heading"><div><span class="section-number">03</span><h2 id="criteria-title">关于这份榜单</h2></div></div><RankingCriteriaCopy class="criteria-copy" :text="site.criteria" /><div class="criteria-scale"><span v-for="t in tiers" :key="t.id"><i :style="{ background: t.color }"></i>{{ t.label }}</span></div><details :open="criteriaOpen" @toggle="criteriaOpen = ($event.target as HTMLDetailsElement).open"><summary>查看各档标准与排序规则</summary><dl><template v-for="t in tiers" :key="t.id"><dt :id="`tier-meaning-${t.id}`" tabindex="-1">{{ t.label }}</dt><dd><RankingCriteriaCopy :text="site.tierDescriptions[t.id]" compact /><button v-if="activeTierRule === t.id" type="button" class="text-button tier-rule-return" @click="returnToTier">返回榜单档位</button></dd></template></dl><p>{{ site.rankWithinTier ? '同档有先后，卡片编号表示该档内的完整排名；筛选后保留原排名。' : '同档不分先后。' }}</p><p>到访日期未提供时显示“未记录”；内容更新日期由作者维护。</p></details><p class="personal-note">仅代表个人体验，供你出发前参考。</p></section></div>
       <Guestbook />
     </div>

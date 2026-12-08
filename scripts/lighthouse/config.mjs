@@ -31,8 +31,8 @@ export const transferBudgets = {
       desktop: { total: 2120, images: 2072, js: 24, css: 24, requests: 40 },
     },
     'rank/': {
-      mobile: { total: 544, images: 240, js: 168, css: 40, requests: 45 },
-      desktop: { total: 512, images: 200, js: 168, css: 40, requests: 55 },
+      mobile: { total: 304, images: 92, js: 124, css: 40, requests: 42 },
+      desktop: { total: 304, images: 96, js: 124, css: 40, requests: 48 },
     },
     'rank/guide/': {
       mobile: { total: 368, images: 88, js: 152, css: 32, requests: 35 },
@@ -59,8 +59,8 @@ export const transferBudgets = {
       desktop: { total: 352, images: 312, js: 24, css: 24, requests: 30 },
     },
     'guangzhou-travel.html': {
-      mobile: { total: 552, images: 528, js: 16, css: 16, requests: 15 },
-      desktop: { total: 280, images: 264, js: 16, css: 16, requests: 15 },
+      mobile: { total: 352, images: 320, js: 16, css: 16, requests: 15 },
+      desktop: { total: 256, images: 240, js: 16, css: 16, requests: 15 },
     },
     'japan-travel.html': {
       mobile: { total: 104, images: 32, js: 40, css: 16, requests: 25 },

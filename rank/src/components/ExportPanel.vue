@@ -6,6 +6,7 @@ import { documentImagePaths, exportDocument } from '../utils/exportDocument'
 import type { ExportProgress } from '../utils/exportTask'
 import updateData from '../data/updates.json'
 import { publicUpdates } from '../utils/model'
+import { galleryOf } from '../utils/placeGallery'
 import { previewUrl } from '../utils/assets'
 import '../styles/export.css'
 import '../export-poster.css'
@@ -16,7 +17,7 @@ const dialog = ref<HTMLDialogElement>()
 const mode = ref<ExportMode | 'full'>('compact'), all = ref(false), busy = ref(false), error = ref('')
 const includeGallery = ref(false), cancelled = ref(false)
 const progress = ref<ExportProgress>({ stage: '准备导出', completed: 0, total: 0 })
-const selectedPlaces = computed(() => all.value ? props.allPlaces : props.places)
+const selectedPlaces = computed(() => (all.value ? props.allPlaces : props.places).map(place => ({ ...place, gallery: galleryOf(place.id) })))
 const selectedCities = computed(() => new Set(selectedPlaces.value.map(place => place.city)).size)
 const previewPlaces = computed(() => selectedPlaces.value.slice(0, 6))
 const formats = [
@@ -45,7 +46,7 @@ async function generate() {
   busy.value = true; error.value = ''; cancelled.value = false; release()
   try {
     if (mode.value === 'full') {
-      const generated = await exportDocument(props.site, selectedPlaces.value, props.allPlaces, publicUpdates(updateData as Update[], props.allPlaces), all.value ? '全榜 · 全部城市' : props.scope, props.updatedAt, { ...options, theme: theme.value, includeGallery: includeGallery.value })
+      const generated = await exportDocument(props.site, selectedPlaces.value, props.allPlaces.map(place => ({ ...place, gallery: galleryOf(place.id) })), publicUpdates(updateData as Update[], props.allPlaces), all.value ? '全榜 · 全部城市' : props.scope, props.updatedAt, { ...options, theme: theme.value, includeGallery: includeGallery.value })
       if (disposed || task.signal.aborted) URL.revokeObjectURL(generated.url)
       else documentResult.value = generated
       return

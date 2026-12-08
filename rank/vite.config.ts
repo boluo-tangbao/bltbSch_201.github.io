@@ -69,6 +69,89 @@ function digestJson() {
   return JSON.stringify(directoryDigest(JSON.parse(readFileSync(file, 'utf8'))))
 }
 
+const boardPlacesId = '\0virtual:places-board'
+const tagPlacesId = '\0virtual:place-tags'
+const boardPlaces: Plugin = {
+  name: 'board-places',
+  resolveId(id: string) {
+    if (id === 'virtual:places-board') return boardPlacesId
+    if (id === 'virtual:place-tags') return tagPlacesId
+  },
+  load(id: string) {
+    if (id !== boardPlacesId && id !== tagPlacesId) return
+    const file = fileURLToPath(new URL('./src/data/places.json', import.meta.url))
+    this.addWatchFile(file)
+    const groups = JSON.parse(readFileSync(file, 'utf8')) as PlacesByCity
+    if (id === tagPlacesId) {
+      // The header's falling tags only need identity, label, city, tier and order.
+      const tags = Object.entries(groups).flatMap(([city, list]) => list.map(place => ({ id: place.id, name: place.name, city, tier: place.tier, order: place.order, published: place.published })))
+        .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+      return `export default ${JSON.stringify(tags)}`
+    }
+    // Galleries are 70 KiB of the board's place data and only render in the deferred
+    // detail and export panels, which load the full records themselves.
+    const slim = Object.fromEntries(Object.entries(groups).map(([city, list]) => [city, list.map(place => ({ ...place, gallery: [] }))]))
+    return `export default ${JSON.stringify(slim)}`
+  },
+}
+
+const boardMetaId = '\0virtual:board-meta'
+const boardUpdatesMark = '__BOARD_UPDATES_URL__'
+function boardUpdatesJson() {
+  const file = fileURLToPath(new URL('./src/data/updates.json', import.meta.url))
+  const updates = JSON.parse(readFileSync(file, 'utf8')) as Array<Record<string, unknown> & { summary?: string }>
+  // The board only shows two entries and one badge label per card, so long notes stay
+  // in the updates page bundle instead of the first-screen payload.
+  return JSON.stringify(updates.map(update => {
+    if (!update.summary) return update
+    const { note: _note, ...rest } = update
+    return rest
+  }))
+}
+
+// Badges and the recent-update list are not needed for the first paint. Fetch them as
+// JSON after load, like the shop digest, so updates data stays out of the entry bundle.
+const boardUpdates: Plugin = {
+  name: 'board-updates',
+  resolveId(id: string) {
+    if (id === 'virtual:board-meta') return boardMetaId
+  },
+  load(id: string) {
+    if (id !== boardMetaId) return
+    const file = fileURLToPath(new URL('./src/data/updates.json', import.meta.url))
+    this.addWatchFile(file)
+    const updates = JSON.parse(readFileSync(file, 'utf8')) as Array<{ date: string }>
+    return `export default ${JSON.stringify({ latestUpdateDate: updates.map(update => update.date).sort().at(-1) ?? null })}`
+  },
+  transformIndexHtml: {
+    order: 'post' as const,
+    handler(_html, context) {
+      if (relative(homeRoot, context.filename).split('\\').join('/') !== 'rank/index.html') return
+      return [{ tag: 'meta', attrs: { name: 'board-updates', content: boardUpdatesMark }, injectTo: 'head' as const }]
+    },
+  },
+  configureServer(server) {
+    server.middlewares.use((request, response, next) => {
+      if (!request.url?.endsWith('/data/board-updates.json')) return next()
+      response.setHeader('Content-Type', 'application/json; charset=utf-8')
+      response.end(boardUpdatesJson())
+    })
+  },
+  closeBundle() {
+    const outDir = fileURLToPath(new URL('./dist/', import.meta.url))
+    const page = resolve(outDir, 'index.html')
+    if (!existsSync(page)) return
+    const json = boardUpdatesJson()
+    const name = `board-updates-${createHash('sha256').update(json).digest('hex').slice(0, 8)}.json`
+    const target = resolve(outDir, 'data')
+    if (!existsSync(target)) mkdirSync(target, { recursive: true })
+    writeFileSync(resolve(target, name), json)
+    const html = readFileSync(page, 'utf8')
+    if (!html.includes(boardUpdatesMark)) return
+    writeFileSync(page, html.replaceAll(boardUpdatesMark, `${rankBase}data/${name}`))
+  },
+}
+
 const visitHistoryId = 'virtual:visit-history'
 const visitHistoryPlugin: Plugin = {
   name: 'public-visit-history',
@@ -113,7 +196,7 @@ const coverPreviews: Plugin = {
     const { places, previews } = coversForBoard()
     const covers = Object.fromEntries(places.flatMap(({ cover }) => {
       const preview = cover && previews[cover]
-      return cover && preview ? [[cover, { tiny: preview.tiny, small: preview.small, large: preview.large }]] : []
+      return cover && preview ? [[cover, { tiny: preview.tiny, medium: preview.medium, small: preview.small, large: preview.large }]] : []
     }))
     return `export default ${JSON.stringify(covers)}`
   },
@@ -272,7 +355,7 @@ const entryStyles = {
 }
 
 export default defineConfig({
-  plugins: [personalSitePreview, criticalPortraits, coverPreviews, vue(), siteConsole, directoryDigestPlugin, visitHistoryPlugin, entryStyles],
+  plugins: [personalSitePreview, criticalPortraits, coverPreviews, vue(), siteConsole, directoryDigestPlugin, visitHistoryPlugin, boardUpdates, boardPlaces, entryStyles],
   base: rankBase,
   build: {
     rolldownOptions: {

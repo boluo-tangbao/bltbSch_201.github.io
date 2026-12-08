@@ -16,8 +16,12 @@ export function fillGuangzhouOverview(html, trip, days) {
     const selected = index === 0
     const title = escape(day.title), date = escape(day.date)
     const responsive = srcset ? ` srcset="${escape(srcset)}" sizes="${escape(sizes)}"` : ''
+    const deferred = srcset ? ` data-srcset="${escape(srcset)}" sizes="${escape(sizes)}"` : ''
+    const source = selected
+      ? `src="${escape(src)}"${responsive} loading="eager" fetchpriority="high"`
+      : `data-src="${escape(src)}"${deferred}`
     return `<article class="day-card" data-selected="${selected}">
-      <img src="${escape(src)}"${responsive} width="${cover.width}" height="${cover.height}" alt="${title}" loading="${selected ? 'eager' : 'lazy'}" fetchpriority="${selected ? 'high' : 'low'}" decoding="async">
+      <img ${source} width="${cover.width}" height="${cover.height}" alt="${title}" decoding="async">
       <div class="day-card-copy">
         <button type="button" aria-label="选择 ${date} ${title}" aria-pressed="${selected}"><small>${date.slice(5).replace('-', '.')}</small><strong>${title}</strong></button>
         <a href="guangzhou-travel.html?day=${encodeURIComponent(day.id)}"${selected ? '' : ' hidden'}>翻开当天手记 →</a>

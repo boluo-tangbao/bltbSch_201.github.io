@@ -9,6 +9,7 @@ const localStorage = Object.entries(directories).map(([id, directory]) => ({
 }))
 
 // General task flows represent returning visitors. Notice-specific tests start fresh.
-export function seenVisitNotices(url: string) {
-  return { cookies: [], origins: [{ origin: new URL(url).origin, localStorage }] }
+export function seenVisitNotices(url: string | string[]) {
+  const urls = Array.isArray(url) ? url : [url]
+  return { cookies: [], origins: urls.map(item => ({ origin: new URL(item).origin, localStorage })) }
 }
