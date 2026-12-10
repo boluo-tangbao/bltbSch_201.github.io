@@ -358,7 +358,15 @@ export default defineConfig({
   plugins: [personalSitePreview, criticalPortraits, coverPreviews, vue(), siteConsole, directoryDigestPlugin, visitHistoryPlugin, boardUpdates, boardPlaces, entryStyles],
   base: rankBase,
   build: {
+    // The decorative falling tags only mount on wide pointer devices, but every entry would
+    // preload their Matter physics chunk — including phones that never use it.
+    modulePreload: { resolveDependencies: (_id, deps) => deps.filter(dep => !dep.includes('tagPhysics')) },
     rolldownOptions: {
+      output: {
+        // Keep Matter (and the shared helpers rolldown likes to merge into that chunk) out of
+        // the shared graph, so any entry that imports model/shopDirectory doesn't fetch it.
+        advancedChunks: { groups: [{ name: 'tagPhysics', test: /[\\/]src[\\/]utils[\\/]tagPhysics\.ts/ }] },
+      },
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         guide: fileURLToPath(new URL('./guide/index.html', import.meta.url)),

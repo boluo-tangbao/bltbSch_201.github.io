@@ -102,6 +102,8 @@ npm run test:browser   # 浏览器检查（默认使用已安装的 Microsoft Ed
 
 浏览器检查覆盖空榜单、详情直达／刷新／返回、筛选恢复、375/768/1440px 无溢出、PNG 导出与错误重试；虚构测试数据只写入忽略的 `.fixture-app/`。浏览器检查会按需组装并直接服务 `_site/`（与发布验收一致），因为单独预览 `rank/dist` 缺少主站共享控制台资源；4174／4175 的虚构数据仍由独立 fixture 服务提供。整站验收：本地先构建并在根目录 `node scripts/assemble-site.mjs`，再运行 `node scripts/verify-published-site.mjs`（页面引用、媒体清单、900 MiB 预算）与 `rank/` 内 `npm run test:acceptance`（1440/390/320px 全部公开地点）。报告在忽略提交的 `test-results/acceptance/`。
 
+手机控制台验收在最近更新区块就绪后打开页头控制台，再将页尾清单或选店底栏移入视口并检查交叠位置实际绘制在上层的元素。导出重试验收拦截首次模块请求，验证失败提示，并在用户触发的刷新完成导航、榜单工具挂载后重新打开导出。
+
 ## 首次 Pages 部署与自动发布
 
 1. 仓库默认分支 `main`；在 **Settings → Pages → Source** 选择 **GitHub Actions**。

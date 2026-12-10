@@ -371,7 +371,10 @@ test('延迟加载：导出模块请求失败后可以重试', async ({ page }) 
   await page.getByRole('button', { name: '导出榜单', exact: true }).click()
   const pending = page.getByRole('dialog', { name: '导出榜单加载', exact: true })
   await expect(pending).toContainText('加载失败')
-  await pending.getByRole('button', { name: '刷新页面', exact: true }).click()
+  await Promise.all([
+    page.waitForEvent('framenavigated', frame => frame === page.mainFrame()),
+    pending.getByRole('button', { name: '刷新页面', exact: true }).click(),
+  ])
   await expect(page.locator('.deferred-dialog')).toHaveCount(0)
   await openMobileTools(page)
   await page.getByRole('button', { name: '导出榜单', exact: true }).click()

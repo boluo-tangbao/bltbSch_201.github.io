@@ -645,4 +645,45 @@ CLS 全表仍为 0，断言告警仍是 2 条（移动榜单 LCP、移动旅行 
 
 `rank/tests/serve-fixture.mjs` 用 `configFile: false` 另起 Vite 服务并拷一份 `src`，所以 `vite.config.ts` 里的虚拟模块在 fixture 模式下**一个都不存在**——本轮新增四个虚拟模块后，fixture 与 empty 两套服务直接白屏，12 项浏览器测试报「元素等不到」。修法是在 fixture 服务里同样实现 `virtual:places-board`／`virtual:place-tags`／`virtual:board-meta`（读拷贝后的 fixture JSON）并写一份 `public/fixture-board-updates.json` + `<meta name="board-updates">`。**新增虚拟模块时必须同时补 fixture 实现**，否则只在生产构建里通过。
 
+### 后续修正：Matter 块被共享模块拖进首屏（2026-12-08）
+
+线上基线一跑就露出一个本地没注意的副作用：`rank/guide/` 的脚本从 106.0 涨到 134.9 KiB（本地同口径）。原因是 rolldown 把 `model`／`shopDirectory`／`cities` 等共享小模块并进了 `tagPhysics-*.js`——也就是 Matter 物理那块，于是 `PlaceCompare` 静态 `import` 到的 `tierLabel` 落在物理块里，guide 一加载对比入口就必须连带下载 27 KiB 的 Matter；同时各入口还会给这个动态块发 `modulepreload`，手机根本不用标签玩具也照下。
+
+两处一起改（`rank/vite.config.ts`）：
+
+```ts
+build: {
+  modulePreload: { resolveDependencies: (_id, deps) => deps.filter(dep => !dep.includes('tagPhysics')) },
+  rolldownOptions: {
+    output: { advancedChunks: { groups: [{ name: 'tagPhysics', test: /[\\/]src[\\/]utils[\\/]tagPhysics\.ts/ }] } },
+  },
+}
+```
+
+前者把动态块从入口的 preload 列表里摘掉（玩具挂载时仍按需 `import()`），后者把 Matter 钉进独立块，避免共享工具再被卷进来。本地同机复核（Edge 149／local／3 次中位数）：`rank/guide/` 脚本 **134.9 → 108.6 KiB**、总传输 **274.7 → 248.4 KiB**、Performance 100／LCP 0.90 s 不变；首页榜单 96 分、脚本 99.5 KiB、总传输 243.0 KiB 不变；`place-tags` 验收 6 通过／6 跳过，桌面拖拽与「触屏平板不加载物理模块」均仍成立。
+
+## 线上基线（2026-12-08）
+
+第一次把 Actions 的 `online` 模式跑通：run [48011647582](https://github.com/boluo-tangbao/bltbSch_201.github.io/actions/runs/48011647582)，2026-12-08 07:33 UTC 手动 dispatch，`ubuntu-24.04` + Chrome 158.0.8127.88，10 页 × 2 设备 × 3 次，`complete=true`，快照已写入 `lighthouse-history` 分支。审计对象是部署版本 `a7d8436`（即本轮首屏 JS 改动 + 自动提交）。
+
+| 组合 | Performance | LCP | FCP | TBT | SI | 总传输 | JS | 请求数 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 首页 `''` 移动／桌面 | 100／94 | 0.95／1.60 s | 0.95／0.29 s | 0／0 ms | 0.95／0.40 s | 677.4／1696.9 KiB | 21.0／21.0 KiB | 31／30 |
+| 榜单 `rank/` 移动／桌面 | **93**／99 | 3.10／0.83 s | 1.12／0.29 s | 97／0 ms | 1.21／0.39 s | 249.0／248.5 KiB | 103.5／103.5 KiB | 37／42 |
+| 地图 `rank/guide/` 移动／桌面 | 100／99 | 1.11／0.85 s | 1.11／0.30 s | 30／0 ms | 1.11／0.32 s | 280.5／280.8 KiB | 139.7／139.8 KiB | 32／32 |
+| 城市指南 `rank/cities/` | 100／100 | 0.79／0.24 s | — | 0／0 ms | — | 56.8／56.8 KiB | 15.4／15.6 KiB | 11／11 |
+| 活动记录 移动／桌面 | 98／100 | 2.48／0.75 s | 0.97／0.31 s | 0／0 ms | 0.97／0.33 s | 637.5／723.7 KiB | 25.2／25.3 KiB | 36／39 |
+| 文体生活 移动／桌面 | 98／100 | 2.49／0.72 s | — | 0／0 ms | — | 174.8／176.2 KiB | 21.8／21.8 KiB | 21／21 |
+| 二次元 移动／桌面 | 100／100 | 0.94／0.71 s | — | 0／0 ms | — | 223.4／303.3 KiB | 22.0／22.0 KiB | 22／22 |
+| 旅行 移动／桌面 | 97／100 | 2.52／0.69 s | — | 0／0 ms | — | 473.2／283.9 KiB | 20.5／20.4 KiB | 22／22 |
+| 广州手记 移动／桌面 | 98／100 | 2.34／0.69 s | — | 0／0 ms | — | 312.3／228.6 KiB | 13.9／13.8 KiB | 12／13 |
+| 日本旅行 移动／桌面 | 98／100 | 2.47／0.28 s | — | 0／0 ms | — | 117.3／101.4 KiB | 31.0／30.9 KiB | 19／19 |
+
+**20 个组合全部 ≥90 分**（最低移动榜单 93，13 个组合满分），CLS 全表 0。
+
+与同日 06:06 UTC 的定时 `online`（`c2aa1a7`，首屏 JS 改动之前）同环境对照，移动榜单：Performance 96→**93**、LCP 2.43→**3.10 s**、TBT 150→**97 ms**、总传输 279.7→**249.0 KiB**、JS 125.7→**103.5 KiB**。字节与本机主线程都改善，唯独 LCP 反升 0.67 s——而本地 loopback 同口径是 2.64→2.55 s（改善）。两次线上运行之间没有可比的第三个样本，且线上 LCP 受 CDN 与 Umami 加载抖动影响较大，**本轮按「单次线上基线」记录，不下结论**；等下一次定时（周一 18:17 UTC）或再手动跑一次形成 2 个可比快照后再判断是否需要回退。
+
+`transferBudgets.online` 按本次实测中位数各留 25% 余量落地（字节向上取 8 KiB、请求向上取 5）。其中 `rank/guide/` 的上限是按**修正前**那次测量写的（280.5 KiB／139.7 KiB），比修正后的本地值（248.4／108.6）宽，属有意留出的上界，等下一次线上跑完再收紧。
+
+
 

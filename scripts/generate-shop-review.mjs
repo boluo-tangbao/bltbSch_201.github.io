@@ -41,27 +41,39 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const root = fileURLToPath(new URL('../', import.meta.url))
   const args = process.argv.slice(2), options = {}
   for (let i = 0; i < args.length; i += 2) {
-    if (!['--date', '--output'].includes(args[i]) || !args[i + 1]) throw new Error('支持 --date YYYY-MM-DD 与 --output 文件路径')
+    if (!['--date', '--output', '--area'].includes(args[i]) || !args[i + 1]) throw new Error('支持 --date YYYY-MM-DD、--output 文件路径与 --area 商圈／城市关键词')
     options[args[i]] = args[i + 1]
   }
   const today = options['--date'] || shopCalendarDate()
   const json = path => JSON.parse(readFileSync(resolve(root, path), 'utf8'))
   const places = Object.entries(json('rank/src/data/places.json')).flatMap(([city, list]) => list.map(place => ({ ...place, city })))
   const items = shopReviewItems({ places, directories: json('rank/src/data/shop-directories.json'), today })
+  const area = options['--area']?.trim()
+  const scoped = area ? items.filter(item => `${item.place} ${item.placeId}`.includes(area)) : items
+  if (area && !scoped.length) {
+    console.error(`没有匹配「${area}」的待复核项；先不带 --area 看全量分布。`)
+    process.exit(1)
+  }
   const clean = text => text.replaceAll('|', '／').replaceAll('\n', ' ').replaceAll('[', '（').replaceAll(']', '）')
   const lines = ['# 作者待复核清单', '', `本轮日期：${today}。这是维护任务，不是最新营业结论；未做本轮外部站内搜索或链接存活检测。`, '',
     '只读取生产数据，不修改营业状态、核对日期、来源或前台计数。不作为网站页面发布；本仓库公开，清单并非私密资料。', '',
     '已确认营业门店按现有确认结果处理，不因来源日期缺失、来源较旧或目录核对时间较久要求重新确认。阶段性与90天提醒仅针对目录中尚未确认的部分。楼层补充与明确活动档期待办是资料维护，不代表否定营业结论。', '',
-    '处理方式：打开对应地点及原研究报告，复用已有依据，只核实明确缺口。取得新证据后修改原店单／研究报告，再重新生成清单。不要在本生成文件里保存唯一的人工笔记。普通促销、账号停更、未知日期不自动判闭店。', '']
+    '处理方式：打开对应地点及原研究报告，复用已有依据，只核实明确缺口。取得新证据后修改原店单／研究报告，再重新生成清单。不要在本生成文件里保存唯一的人工笔记。普通促销、账号停更、未知日期不自动判闭店。', '',
+    ...(area ? [`本清单是分批视图（\`--area ${area}\`）：${scoped.length} 项；全量 ${items.length} 项见 \`docs/maintenance/review-queue.md\`。`, ''] : [])]
   for (const [priority, title] of [[1, '优先核实状态'], [2, '补齐信息与档期'], [3, '安排周期复核']]) {
     lines.push(`## ${title}`, '', '| 地点／店铺 | 原核对日 | 待办事项 |', '| --- | --- | --- |')
-    for (const item of items.filter(i => i.priority === priority)) {
+    for (const item of scoped.filter(i => i.priority === priority)) {
       const link = `https://boluo-tangbao.github.io/bltbSch_201.github.io/rank/guide/#/place/${item.placeId}?find=${encodeURIComponent(item.shop.startsWith('目录') ? '' : item.shop)}`
       lines.push(`| [${clean(item.place)} · ${clean(item.shop)}](${link}) | ${item.checkedAt} | ${item.reasons.map(clean).join('；')} |`)
     }
     lines.push('')
   }
-  const output = resolve(root, options['--output'] || 'docs/maintenance/review-queue.md')
-  mkdirSync(dirname(output), { recursive: true }); writeFileSync(output, lines.join('\n') + '\n')
-  console.log(`已生成作者复核清单：${items.length} 项；未改动生产数据。`)
+  const output = options['--output'] && resolve(root, options['--output'])
+  // A filtered view prints to stdout by default, so a batch can never clobber the canonical queue.
+  if (output) { mkdirSync(dirname(output), { recursive: true }); writeFileSync(output, lines.join('\n') + '\n') }
+  else if (area) process.stdout.write(lines.join('\n') + '\n')
+  else writeFileSync(resolve(root, 'docs/maintenance/review-queue.md'), lines.join('\n') + '\n')
+  const tally = key => [...scoped.reduce((map, item) => map.set(key(item), (map.get(key(item)) ?? 0) + 1), new Map())]
+    .sort((a, b) => b[1] - a[1]).map(([label, count]) => `${label} ${count}`).join('、')
+  console.log(`待复核 ${scoped.length} 项${area ? `（--area ${area}／全量 ${items.length}）` : ''}；优先级：${tally(item => item.priority)}；商圈／城市：${tally(item => item.place)}；未改动生产数据。`)
 }
