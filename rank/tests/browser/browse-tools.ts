@@ -6,6 +6,7 @@ export async function dismissVisitNotices(page: Page) {
 
 export async function openMobileTools(page: Page) {
   const toggle = page.locator('.mobile-tools-toggle')
+  await toggle.waitFor({ state: 'attached' })
   if (await toggle.isVisible() && await toggle.getAttribute('aria-expanded') === 'false') await toggle.click()
 }
 

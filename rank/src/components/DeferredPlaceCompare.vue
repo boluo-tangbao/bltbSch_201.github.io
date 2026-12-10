@@ -25,7 +25,7 @@ function close() { open.value = false }
 
 <template>
   <button type="button" class="button compare-launch" :class="{ 'compare-launch-tile': menuTile }" aria-haspopup="dialog" @click="start"><MenuIcon v-if="menuTile" name="compare" /><span class="menu-tile-copy">商圈对比<span v-if="count" class="compare-launch-count"><span v-if="!menuTile"> · </span>{{ count }}</span><small v-if="menuTile" class="menu-tile-caption" aria-hidden="true">COMPARE</small></span></button>
-  <Compare v-if="open" :places="places" :current-place="currentPlace" :menu-tile="menuTile" auto-open hide-trigger @close="close" />
+  <Compare v-if="open" :places="places" :current-place="currentPlace" :menu-tile="menuTile" auto-open hide-trigger @count="count = $event" @close="close" />
 </template>
 
 <style scoped>

@@ -9,11 +9,14 @@ test('手机控制台覆盖页尾清单与选店底栏，榜单说明保留原�
   await context.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL!).origin ? route.continue() : route.abort())
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
+  await expect(page.getByRole('heading', { name: '最近更新', exact: true })).toBeVisible()
   const evidence = resolve('../test-results/acceptance/rank-reading')
   mkdirSync(evidence, { recursive: true })
   const expectConsoleAbove = async (selector: string) => {
     await page.locator('.sc-launcher').click()
     await expect(page.locator('.sc-panel')).toBeVisible()
+    // The mobile launcher is in the header, so clicking it may scroll away from the footer.
+    await page.locator(selector).scrollIntoViewIfNeeded()
     const overlap = await page.evaluate(target => {
       const panel = document.querySelector('.sc-panel')!.getBoundingClientRect()
       const card = document.querySelector(target)!.getBoundingClientRect()
@@ -21,11 +24,10 @@ test('手机控制台覆盖页尾清单与选店底栏，榜单说明保留原�
       const top = Math.max(panel.top, card.top, 0), bottom = Math.min(panel.bottom, card.bottom, innerHeight)
       return { width: right - left, height: bottom - top, consoleOnTop: !!document.elementFromPoint((left + right) / 2, (top + bottom) / 2)?.closest('#site-console') }
     }, selector)
-    expect(overlap.width).toBeGreaterThan(0)
-    expect(overlap.height).toBeGreaterThan(0)
-    expect(overlap.consoleOnTop, '控制台在与清单相交的位置应实际绘制在上层').toBe(true)
+    expect(overlap.width, `控制台应与 ${selector} 水平相交`).toBeGreaterThan(0)
+    expect(overlap.height, `控制台应与 ${selector} 垂直相交`).toBeGreaterThan(0)
+    expect(overlap.consoleOnTop, `控制台应绘制在 ${selector} 上层`).toBe(true)
   }
-  await page.locator('.trip-plan-entry').scrollIntoViewIfNeeded()
   await expectConsoleAbove('.trip-plan-entry')
   await page.screenshot({ path: resolve(evidence, `console-${info.project.name}.png`) })
   await page.getByRole('button', { name: '关闭控制台', exact: true }).click()

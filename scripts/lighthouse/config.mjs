@@ -67,7 +67,50 @@ export const transferBudgets = {
       desktop: { total: 104, images: 32, js: 40, css: 16, requests: 25 },
     },
   },
-  online: {},
+  // Filled from the first complete Actions `online` run (2026-12-08, run 48011647582, Chrome 158,
+  // deployed commit a7d8436): medians of 3 runs per page and device with the same 25% headroom.
+  online: {
+    '': {
+      mobile: { total: 848, images: 792, js: 32, css: 24, requests: 40 },
+      desktop: { total: 2128, images: 2072, js: 32, css: 24, requests: 40 },
+    },
+    'rank/': {
+      mobile: { total: 312, images: 96, js: 136, css: 40, requests: 50 },
+      desktop: { total: 312, images: 96, js: 136, css: 40, requests: 55 },
+    },
+    'rank/guide/': {
+      mobile: { total: 352, images: 88, js: 176, css: 32, requests: 40 },
+      desktop: { total: 352, images: 88, js: 176, css: 32, requests: 40 },
+    },
+    'rank/cities/': {
+      mobile: { total: 72, images: 8, js: 24, css: 8, requests: 15 },
+      desktop: { total: 72, images: 8, js: 24, css: 16, requests: 15 },
+    },
+    'activities.html': {
+      mobile: { total: 800, images: 672, js: 32, css: 16, requests: 45 },
+      desktop: { total: 912, images: 776, js: 32, css: 16, requests: 50 },
+    },
+    'culture.html': {
+      mobile: { total: 224, images: 112, js: 32, css: 16, requests: 30 },
+      desktop: { total: 224, images: 112, js: 32, css: 16, requests: 30 },
+    },
+    'anime.html': {
+      mobile: { total: 280, images: 232, js: 32, css: 16, requests: 30 },
+      desktop: { total: 384, images: 232, js: 32, css: 16, requests: 30 },
+    },
+    'travel.html': {
+      mobile: { total: 592, images: 544, js: 32, css: 24, requests: 30 },
+      desktop: { total: 360, images: 304, js: 32, css: 24, requests: 30 },
+    },
+    'guangzhou-travel.html': {
+      mobile: { total: 392, images: 368, js: 24, css: 8, requests: 15 },
+      desktop: { total: 288, images: 264, js: 24, css: 8, requests: 20 },
+    },
+    'japan-travel.html': {
+      mobile: { total: 152, images: 8, js: 40, css: 16, requests: 25 },
+      desktop: { total: 128, images: 8, js: 40, css: 24, requests: 25 },
+    },
+  },
 }
 
 export const resourceMetrics = [

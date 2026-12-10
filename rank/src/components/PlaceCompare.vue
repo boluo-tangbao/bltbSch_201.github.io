@@ -9,7 +9,7 @@ import PlaceImage from './PlaceImage.vue'
 import MenuIcon from './MenuIcon.vue'
 
 const props = defineProps<{ places: Place[]; currentPlace?: Place; menuTile?: boolean; autoOpen?: boolean; hideTrigger?: boolean }>()
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; count: [number] }>()
 const storageKey = 'tangbao-place-comparison-v1'
 const directories = useDirectoryDigest()
 const today = useShopToday()
@@ -23,7 +23,10 @@ function readSelection(): string[] {
   } catch { return [] }
 }
 const ids = ref(readSelection())
-watch(ids, value => { try { localStorage.setItem(storageKey, JSON.stringify(value)) } catch {} })
+watch(ids, value => {
+  try { localStorage.setItem(storageKey, JSON.stringify(value)) } catch {}
+  emit('count', value.length)
+}, { immediate: true })
 const selected = computed(() => ids.value.flatMap(id => props.places.find(p => p.id === id) ?? []))
 const cities = computed(() => [...new Set(props.places.map(p => p.city))])
 const candidates = computed(() => props.places.filter(p => (!city.value || p.city === city.value) &&
