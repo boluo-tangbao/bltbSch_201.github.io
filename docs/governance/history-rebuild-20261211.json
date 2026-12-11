@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-11",
+  "retained_versions": 36,
+  "original_tags_retained": false,
+  "source_main": "5a4a27aa59a7a0f022d0014617ffa9a008538ab8",
+  "note": "原提交号仅作离线备份查找依据；重建后的提交没有连接原祖先链。",
+  "versions": [
+    {
+      "version": "v1.0.0",
+      "old_commit": "d6066cdf41758bafc22caa8a97167fd212be973f",
+      "new_commit": "c529e8b1f5ea44228e7a9326bd536808068f688b",
+      "tree": "b95ff899270a8e5420cba5e848ab343b45472a8d"
+    },
+    {
+      "version": "v2.0.0",
+      "old_commit": "057fa57d7bb9d84c55c1e0966b29bd7930c41ec1",
+      "new_commit": "0692be4848c1f6bd47e5732a06a26a9b1bfbd236",
+      "tree": "16e0ee6423573c447334fdf52c3697335a02df7b"
+    },
+    {
+      "version": "v2.4.0",
+      "old_commit": "99e7fe36fa8220368d5b2b7652d478698bbf5e37",
+      "new_commit": "407c814efcac8264ad210a6a7e6458b9f3bad764",
+      "tree": "022498d80b12db2661af1139de9eeaa0e2f3c712"
+    },
+    {
+      "version": "v2.5.0",
+      "old_commit": "5105bb4e22cb1ca5ae55f9e1b0dcf53edc94a6a7",
+      "new_commit": "59717e0862219a7d8d37a4eead2b0e1cf9da496b",
+      "tree": "baa7cec9654ebc016f930a46ed922c69627e6186"
+    },
+    {
+      "version": "v2.7.0",
+      "old_commit": "8f87a2317d176847400823b37886efc85a248e94",
+      "new_commit": "7dc6e3fd855a7d68f3530cb6b78fb99e45f802a8",
+      "tree": "ef65a29e598e9e6eeb1c22cc99eb75c8c50dcb49"
+    },
+    {
+      "version": "v2.8.0",
+      "old_commit": "1045821acb3a5726cc5d282d1eda7ddda0106778",
+      "new_commit": "fa2b81e350aec22cc250e6f53ab3e61f434178eb",
+      "tree": "7d7d3df17b476cdd5b18411df6eaa69a71c999bb"
+    },
+    {
+      "version": "v2.8.2",
+      "old_commit": "0246fb1585eeb99b6bac5fc9565e68143d4cdc4b",
+      "new_commit": "8d75af4ea57c33bd3c351ccd101cdb10751bd4ad",
+      "tree": "e0c5a872de78ce8406816d6175789d4adc327473"
+    },
+    {
+      "version": "v2.9.3",
+      "old_commit": "6172471866c3026f6004d119a793bb744894e567",
+      "new_commit": "18518dec8ecf6ff28b656eaae5fc65e94647fbd3",
+      "tree": "695f1bd1ed87ba68fa2e102fa3c5aae4deef8062"
+    },
+    {
+      "version": "v2.9.5",
+      "old_commit": "cb0f30c73df3149e06beb266356e712c458d60ec",
+      "new_commit": "e6930e6e4ec0e1d22c8696d40328fca5f3309ec9",
+      "tree": "e5dd458aef7a4c70f58a157cafa45be1e9c40c9d"
+    },
+    {
+      "version": "v2.9.6",
+      "old_commit": "5c6fe0ec80ea7e80794ffd62d5e60596de8cd4db",
+      "new_commit": "9a044ad3a8c6f04f95016fa73d5dcff7d77b89fb",
+      "tree": "b81bacc9b5a63a0e19e16a391fbfbaa343bac8db"
+    },
+    {
+      "version": "v3.0.0",
+      "old_commit": "062b821f2d2cf919e6ab556c905d3b429a84e0fe",
+      "new_commit": "1c66c498e02528d31fd2887dd5acf7fcbf01fedb",
+      "tree": "9952478297bfa61e17c98b56c644480a21a82172"
+    },
+    {
+      "version": "v3.4.1",
+      "old_commit": "1dccbfb8e57c074030e578360b1f49f6e33313a2",
+      "new_commit": "6ae5d9ac599745a65f8c368abac4a33f8f511a79",
+      "tree": "8b9c23b8715d8ff0a7981af3c6743ee749cc6dd7"
+    },
+    {
+      "version": "v7.3.0",
+      "old_commit": "580b20ceeb24f6e15f3313ff59395353d0f9c8f9",
+      "new_commit": "6bd35330585f5325a06d20823b92145531b5f1d1",
+      "tree": "3511eae74c4dac03c6d6be19133f408646fd13ff"
+    },
+    {
+      "version": "v7.3.2",
+      "old_commit": "1430cff3d31fce56affb73effa6c8f7455a096d4",
+      "new_commit": "922bf1e480258a8e524c9efacc3f2acb04cbf9cd",
+      "tree": "6780e6b02051c9b65304af8b1195cc7e90073a32"
+    },
+    {
+      "version": "v7.5.0",
+      "old_commit": "fa0f01b23e93e650c497cd932fb25674535a02b0",
+      "new_commit": "48e69e2dcd7158455f69ad49dd9b9120d27a6bea",
+      "tree": "4711c120c42df613123b7ebffe621afb4e5a933f"
+    },
+    {
+      "version": "v8.0.0",
+      "old_commit": "2d34d96558d946094aca16182ca2e2643f26aa30",
+      "new_commit": "52769e5972aeff8de048ee72c92a8588196f65a9",
+      "tree": "1a64beaffd5581a7b4e8441f9949c08abcd7a742"
+    },
+    {
+      "version": "v8.1.0",
+      "old_commit": "f5a3489d7ee1ce94e031a06bf910a2ededdcf9bf",
+      "new_commit": "4e7539820a30032e00ac63318c94b1783f54c13b",
+      "tree": "947dd5e7d5948b278791a2dfbd654421b96fffb6"
+    },
+    {
+      "version": "v8.4.0",
+      "old_commit": "6038bcc6aaca9790d8052a97908f8b78386219eb",
+      "new_commit": "1fb9162e6522c9f55d73d7b7c09c5f269f6b1016",
+      "tree": "e944c653cc037123fec521c0108c012dca13c0bb"
+    },
+    {
+      "version": "v8.5.0",
+      "old_commit": "0a149d00b0c515e4e0a42e9905cdfb2cb14dfa1a",
+      "new_commit": "bf149e24a6d1aaeb25551c636dd90fa20dbaca8d",
+      "tree": "55ab5209df98146883cdbbdd64d4a96a94144bfc"
+    },
+    {
+      "version": "v8.6.0",
+      "old_commit": "fc0389b8d6e43d446fe62fabd1fd5efecce560e9",
+      "new_commit": "422b0045c7bccfd16978a218e185966bb45cad7d",
+      "tree": "561d11b310bbfedba2aa179a5e432ca670f8231b"
+    },
+    {
+      "version": "v8.7.0",
+      "old_commit": "9dfd8b66004e301e232cecd41bd59a43e6cdba9c",
+      "new_commit": "c2f791000be8dbe000e1b9d0fb812d7148511546",
+      "tree": "753036ef284dc019621a3cd8d36455df6404a4b2"
+    },
+    {
+      "version": "v8.8.10",
+      "old_commit": "8fb1e42a0f0da595b67b18e033690e46795633fa",
+      "new_commit": "78b3bdf219e8c633f4c90056930d8a6554ef92ab",
+      "tree": "119448a8ad1c3214ce1c14d23ea762c613493661"
+    },
+    {
+      "version": "v8.9.0",
+      "old_commit": "aec46a6cc4ca660bcff42c755bedd66326bbdc41",
+      "new_commit": "f3e9971a631a100199a12d790cd6d44796c875bb",
+      "tree": "86b074390029d7df24efc3f847e70eed9fee0561"
+    },
+    {
+      "version": "v9.0.0",
+      "old_commit": "e8d38f5368862a022071fb209eb6ad2823793827",
+      "new_commit": "ce7b6f5fa1f6d75d78381eb1d799a681b2c4b97b",
+      "tree": "de5ab6a294f20d38ba7b9af22832963fb8008f61"
+    },
+    {
+      "version": "v9.1.0",
+      "old_commit": "e38550b4009130bb9cf84eaa814d6f27c372bbea",
+      "new_commit": "86f5f9b231c82f88255b8b537c5f157a2e2a74e5",
+      "tree": "e66654cc26408c7202431a66045b964bb0ead60d"
+    },
+    {
+      "version": "v9.2.0",
+      "old_commit": "c62b0319233861d613fdb85c503868be21bddb5c",
+      "new_commit": "5953d00314da2987fe595cef550e998e09a0c4fd",
+      "tree": "ed0d3092a8ed3e03fce65fc52febb454c0041b0b"
+    },
+    {
+      "version": "v9.2.1",
+      "old_commit": "91a605b28b03f34434142a926c09553ea4f75675",
+      "new_commit": "a9d80a58e79505543101b7133b6e7873ef985b05",
+      "tree": "1dbe3966c0992a692613d29f8e699bd5df891661"
+    },
+    {
+      "version": "v9.3.0",
+      "old_commit": "0c5d04df8b91c2f878458a5de82734dc6ac79522",
+      "new_commit": "6b25ce5d5a818df9c299fa4cf49b209d0a0eb9ae",
+      "tree": "59a9429ba7628fd04e221f09811a87f3f54b8072"
+    },
+    {
+      "version": "v9.3.2",
+      "old_commit": "d1cf08e24c2d17bddc2cb6a965e8b6a704e6cee3",
+      "new_commit": "e3f614d8026ab846189fc0fbd8e70f07472aee22",
+      "tree": "1e5b9afb39a1d0dbaf363cfb5444e4dbec29551b"
+    },
+    {
+      "version": "v9.4.0",
+      "old_commit": "914904b84cbdb079b11b66b00058da4d5feab737",
+      "new_commit": "d5106757e6ecd91d987a17d250776fe6eab3627e",
+      "tree": "f7e4da066ec2e742ee5bb7ec90a48fed1b103a2b"
+    },
+    {
+      "version": "v9.4.1",
+      "old_commit": "91075d3ed71fc43fdb582d55cac4a48d37b6b842",
+      "new_commit": "9bca5478a84175ccd98ddd19f936eb985075ac10",
+      "tree": "3ec7eff112f4c50ecd6961509376e668e2bfaf76"
+    },
+    {
+      "version": "v9.5.0",
+      "old_commit": "ea772652373b9e3afad0fc9999c8df9c4800a78b",
+      "new_commit": "a14f80deee63e97f3f0f722df54e7e2fc035226e",
+      "tree": "44309de04664ad62e83615f839ebecc85cab3cea"
+    },
+    {
+      "version": "v9.5.2",
+      "old_commit": "2374c3f51a07a579fc81e94c18e610122dec5e27",
+      "new_commit": "7b84fe0664922714e4e2f5b3acfdbd73178259d8",
+      "tree": "d724fb52adf38b79ba9e4182225e7cc53f777aca"
+    },
+    {
+      "version": "v9.5.5",
+      "old_commit": "1204c10ce996028a6177e97a3bcadd349f2b66e6",
+      "new_commit": "f6d340b2bfbf3f3602700e64fccc8db1c7d6be36",
+      "tree": "bbb857850d9aa86918785419748feeae919ba65a"
+    },
+    {
+      "version": "v9.6.1",
+      "old_commit": "bd4b2998978cc4c02e2de4c4cf425783f6363026",
+      "new_commit": "f3ffd7022aeee10f1c9b26ce88d2c19a36ee32e9",
+      "tree": "35208ee226e54055e53915698313ce594e4481bc"
+    },
+    {
+      "version": "v10.0.0",
+      "old_commit": "5a4a27aa59a7a0f022d0014617ffa9a008538ab8",
+      "new_commit": "f3d03dd8ce317ff341284bc9027d1a29ee329387",
+      "tree": "6f0fb5329846fe244ddd54b5572d1b0c6528e4de"
+    }
+  ]
+}

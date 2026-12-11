@@ -64,7 +64,7 @@ jobs:
         run: node scripts/generate-rank-updates.mjs
         working-directory: rank
         env:
-          RANK_BASE_SHA: ${{ github.event.before }}
+          RANK_BASE_SHA: ${{ github.event.forced && github.sha || github.event.before }}
       - name: Refresh the public Rank visit summary
         if: inputs.verify_rank_visits_from == '' && inputs.verify_umami_share != true
         run: node scripts/refresh-rank-visits.mjs

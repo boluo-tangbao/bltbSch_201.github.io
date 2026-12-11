@@ -160,6 +160,8 @@ flowchart LR
 | `lighthouse-pages.yml` | 部署成功后 | 对实际发布包审计，核对构建 SHA |
 | `lighthouse-history.yml` | 定时（每周一） | 线上审计并把快照写入 `lighthouse-history` 分支 `history.json` |
 
+强制推送替换历史时，`deploy.yml` 的排名比较基准使用当前 `github.sha`，避免新检出引用不存在的旧 `before` 提交；普通推送仍比较 `github.event.before`，定时任务的行为保持原定义。历史重建方式及版本对照见 [ADR 0010](adr/0010-selected-history-rebuild.md)。
+
 ## 关键约定
 
 - 稳定 ID：地点 `城市-shop-NNN`、活动 `event.json.id`、更新记录 `updates.json.id` 一经发布不改；链接、店单、图集全部经 ID 关联。
