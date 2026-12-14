@@ -1564,6 +1564,11 @@
             "label": "Silence本址韩娱谷店探店，直接关联集研社",
             "url": "https://www.xiaohongshu.com/explore/68a05b32000000001d00af76",
             "date": "2025-08-16"
+          },
+          {
+            "url": "https://www.xiaohongshu.com/user/profile/67dbce37000000000e01d67d",
+            "label": "江苏超人气k泡&谷子集合店@集研社 入驻上海啦\n📍上海长宁巴黎春天B1层最西边",
+            "dateLabel": "原文未标日期"
           }
         ],
         "kindSources": [
@@ -1586,7 +1591,29 @@
             "url": "https://www.xiaohongshu.com/user/profile/67dbce37000000000e01d67d",
             "scope": "brand"
           }
-        ]
+        ],
+        "monitor": {
+          "id": "b1c25600b5cb53ad983400fa",
+          "receipts": [
+            "ea169cef199d927e4a5ce96c69d1aefce3e2e37e68e4f8d396c1fdb330cd4615"
+          ],
+          "evidence": [
+            {
+              "url": "https://www.xiaohongshu.com/user/profile/67dbce37000000000e01d67d",
+              "quote": "江苏超人气k泡&谷子集合店@集研社 入驻上海啦\n📍上海长宁巴黎春天B1层最西边",
+              "publisher": "账号简介",
+              "publishedAt": null,
+              "readAt": "2026-12-14T21:08:45.065Z",
+              "effectiveOn": null,
+              "accountUrl": "https://www.xiaohongshu.com/user/profile/67dbce37000000000e01d67d",
+              "appliedOn": "2026-12-15",
+              "type": "shop-opening"
+            }
+          ],
+          "lastStatusEvidenceAt": "2026-12-14T21:08:45.065Z",
+          "asOf": "2026-12-14"
+        },
+        "operatingConfirmation": "official-listing"
       },
       {
         "name": "GeeGoodly × VAYONN Youth Today",
