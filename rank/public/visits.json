@@ -1,17 +1,17 @@
 {
   "status": "active",
-  "total": 993,
-  "updatedAt": "2026-12-13T13:39:00.000Z",
-  "domainTotal": 3085,
-  "domainUpdatedAt": "2026-12-13T13:39:00.000Z",
+  "total": 996,
+  "updatedAt": "2026-12-14T05:41:13.000Z",
+  "domainTotal": 3089,
+  "domainUpdatedAt": "2026-12-14T05:41:13.000Z",
   "recentVisitors": {
     "count": 69,
-    "startAt": "2026-12-06T13:39:00.000Z",
-    "endAt": "2026-12-13T13:39:00.000Z"
+    "startAt": "2026-12-07T05:41:13.000Z",
+    "endAt": "2026-12-14T05:41:13.000Z"
   },
   "recentViews": {
-    "count": 456,
-    "startAt": "2026-12-06T13:39:00.000Z",
-    "endAt": "2026-12-13T13:39:00.000Z"
+    "count": 453,
+    "startAt": "2026-12-07T05:41:13.000Z",
+    "endAt": "2026-12-14T05:41:13.000Z"
   }
 }
