@@ -3207,25 +3207,69 @@
       },
       {
         "name": "GOODSLOVE CAFE《光与夜之恋》五周年音乐盛典主题",
-        "aliases": ["GOODSLOVE CAFE", "光夜音乐盛典餐厅"],
+        "aliases": [
+          "GOODSLOVE CAFE",
+          "光夜音乐盛典餐厅"
+        ],
         "floor": "C馆二层",
         "kind": "主题餐饮、主题饮品",
         "description": "在五角场万达C馆二层举办的光夜音乐盛典主题餐厅，提供本期主题餐饮；入场与周边购买方式以官方当期指引为准。",
-        "status": "recent",
-        "operatingConfirmation": "official-listing",
-        "limited": {"scope": "theme", "period": "上海主题：2026年9月10日—12月13日", "startsOn": "2026-09-10", "endsOn": "2026-12-13"},
+        "status": "closed",
+        "limited": {
+          "scope": "theme",
+          "period": "上海主题：2026年9月10日—12月13日",
+          "startsOn": "2026-09-10",
+          "endsOn": "2026-12-13"
+        },
         "note": "本人9月14日预约原帖第2张海报明确上海五角场万达店在淞沪路77号C馆2F，上海本期9月10日—12月13日；10月公告确认继续营业及外带。十月装修海报只列武汉、广州、重庆，不能套上海。B1 B1066—1068属于3月旧主题地址，与C馆空间关系尚未证实，不据此宣称整店搬迁或新增另一家常设店。",
         "sources": [
-          {"label": "GOODSLOVE CAFE本人预约海报第2张·上海五角场万达C馆二层与本期档期", "url": "https://www.xiaohongshu.com/explore/6aa7c5b80000000011034c44", "date": "2026-09-14"},
-          {"label": "GOODSLOVE CAFE本人上海主题继续营业至12月13日", "url": "https://www.xiaohongshu.com/explore/6abcee6800000000140034f6", "date": "2026-10-06"},
-          {"label": "GOODSLOVE CAFE本人上海外带10月12日开启", "url": "https://www.xiaohongshu.com/explore/6ac70ad5000000000a025886", "date": "2026-10-08"},
-          {"label": "GOODSLOVE CAFE本人音乐盛典主题开幕与上海档期", "url": "https://www.xiaohongshu.com/explore/6a7e8fc9000000002402e621", "date": "2026-08-14"},
-          {"label": "GOODSLOVE CAFE官方3月B1旧场地及当期主题，仅作位置历史线索", "url": "https://www.sina.cn/news/detail/5282137621660860.html", "date": "2026-03-30"},
-          {"label": "GOODSLOVE CAFE本人装修时间线·适用武汉广州重庆，不含上海", "url": "https://www.xiaohongshu.com/explore/6aca06ec0000000018007daf", "dateLabel": "原文编辑于10-12 上海，读取2026-10-26；仅解释2026年编辑，非原发表日"}
+          {
+            "label": "GOODSLOVE CAFE本人预约海报第2张·上海五角场万达C馆二层与本期档期",
+            "url": "https://www.xiaohongshu.com/explore/6aa7c5b80000000011034c44",
+            "date": "2026-09-14"
+          },
+          {
+            "label": "GOODSLOVE CAFE本人上海主题继续营业至12月13日",
+            "url": "https://www.xiaohongshu.com/explore/6abcee6800000000140034f6",
+            "date": "2026-10-06"
+          },
+          {
+            "label": "GOODSLOVE CAFE本人上海外带10月12日开启",
+            "url": "https://www.xiaohongshu.com/explore/6ac70ad5000000000a025886",
+            "date": "2026-10-08"
+          },
+          {
+            "label": "GOODSLOVE CAFE本人音乐盛典主题开幕与上海档期",
+            "url": "https://www.xiaohongshu.com/explore/6a7e8fc9000000002402e621",
+            "date": "2026-08-14"
+          },
+          {
+            "label": "GOODSLOVE CAFE官方3月B1旧场地及当期主题，仅作位置历史线索",
+            "url": "https://www.sina.cn/news/detail/5282137621660860.html",
+            "date": "2026-03-30"
+          },
+          {
+            "label": "GOODSLOVE CAFE本人装修时间线·适用武汉广州重庆，不含上海",
+            "url": "https://www.xiaohongshu.com/explore/6aca06ec0000000018007daf",
+            "dateLabel": "原文编辑于10-12 上海，读取2026-10-26；仅解释2026年编辑，非原发表日"
+          }
         ],
         "accounts": [
-          {"platform": "xiaohongshu", "name": "GOODSLOVE CAFE", "handle": "27760585669", "url": "https://www.xiaohongshu.com/user/profile/63169fda000000001501c39d", "scope": "brand"}
-        ]
+          {
+            "platform": "xiaohongshu",
+            "name": "GOODSLOVE CAFE",
+            "handle": "27760585669",
+            "url": "https://www.xiaohongshu.com/user/profile/63169fda000000001501c39d",
+            "scope": "brand"
+          }
+        ],
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "a2cb550b93a32766b820e66d",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2026-12-14"
+        }
       },
       {
         "name": "漫魂ComicSoul 五角场万达旧店",
