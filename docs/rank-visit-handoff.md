@@ -96,11 +96,15 @@ Umami 侧只读核对（Actions run 47308310322）：`rank_home_open` 仅从 202
 
 据此把交接点后移到 2026-12-04T17:39:05，`old.metric` 使用 `combined_views`：归档 775 加交接前 Pageview 66 得 **841**；`verified` 取同区间事件 **31 次**。首页累计由 775 连续增长到 841，不因换源回落。
 
+### 交接后入库核对（2026-12-15）
+
+[data/rank-visit-archive.json](../data/rank-visit-archive.json) 的 `syncCheckpoint`（更新于 `2026-12-14T21:13:39Z`）记录：交接后 `umamiOpens` **165**、首页累计 `total` **1006**（交接基数 841），`after` 逐日 2026-12-04～2026-12-14 分别为 14、17、7、20、18、22、6、12、21、16、12，全部为正（12-15 为 `null`，当日未完整）。同域 `domain` 段为基点 2,434＋693 Pageview＝**3,127**。公开汇总 `rank/public/visits.json` 同步为 `total` 1006、`domainTotal` 3127。`rank_home_open` 持续入库已确认，事件状态由「待核对」改为已上线。
+
 ## 免费版看板自动同步
 
 1. 在 Umami 的 **Boards** 列表找到当前站点的 Website Board。添加 Metrics bar 和 Events chart，点 **Share**，在无痕窗口确认看板公开内容与可选日期。查询需要域名和事件筛选权限，分享设置如有 **Allow filters**，请开启。 [Umami 看板分享](https://docs.umami.is/docs/add-a-board)
 2. 将生成的 `https://cloud.umami.is/share/…` 原始链接存入仓库 **Settings → Secrets and variables → Actions**，名称为 `UMAMI_SHARE_URL`。链接和获取的分享令牌只用于 Actions 的只读查询。Umami 看板的分享视图对持链接者可见。
-3. 工作流随代码发布后，在 Actions 手动运行 Pages 工作流并勾选 `verify_umami_share`。这次运行只验证各项汇总的读取权限，不更新文件或触发部署。若首页打开采集尚未上线，事件暂时为 0 也可完成权限验证。正式交接仍需在采集上线后确认 `rank_home_open` 入库。
+3. 工作流随代码发布后，在 Actions 手动运行 Pages 工作流并勾选 `verify_umami_share`。这次运行只验证各项汇总的读取权限，不更新文件或触发部署。正式交接已完成（2026-12-04），`rank_home_open` 入库已核对（2026-12-15，见上节）。
 4. 正常部署和每天北京时间约 08:23 的定时运行，会使用看板读取汇总。同步失败时沿用最近成功值与原截止时间，各项分别更新。有 `UMAMI_API_KEY` 时，正常同步优先使用授权 API。 [Umami 分享授权接口](https://docs.umami.is/docs/api-reference/get-share-by-slug)
 
 ## 免费版手动补录

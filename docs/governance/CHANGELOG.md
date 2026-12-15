@@ -4,6 +4,11 @@
 
 旧条目中的原提交号按历史出处保留；2026-12-11 重建后的版本编号以对照表为准。
 
+## 2026-12-15 P1 收口：访问统计入库核对与线上基线观察
+
+- **`rank_home_open` 入库核对通过**：[data/rank-visit-archive.json](../data/rank-visit-archive.json) 的 `syncCheckpoint`（更新于 `2026-12-14T21:13:39Z`）记录交接后 `umamiOpens` 165、首页累计 `total` 1006（交接基数 841），`after` 逐日 12-04～12-14 全部为正；同域累计为基点 2,434＋693 Pageview＝3,127。公开汇总 `rank/public/visits.json` 同步为 `total` 1006、`domainTotal` 3127。[METRICS 事件字典](METRICS.md)将 `rank_home_open` 状态改为已上线，P1 访问统计两项（建站以来访问总览、Rank 页脚交接）收口。
+- **线上 Lighthouse 观察项仍在等定时快照**：2026-12-14 18:17 UTC 的每周定时 `online` 截至 2026-12-15 上午尚未出现在 Actions 运行列表（此前两次实际启动延迟约 14 h、12 h）；12-09 起 `lighthouse-history` 新增 4 条均为部署后 `local` 模式审计，不参与 `online` 对照。移动榜单线上 LCP 2.43→3.10 s 的噪声／回退判定继续挂在 [ROADMAP](ROADMAP.md) 观察项。
+
 ## 2026-12-11 按选定版本重建仓库历史
 
 - 按用户确认保留 36 份完整版本快照，剔除原清单中含 LFS 的 15 个版本；每份保留快照的 tree 与原版一致，版本名称写入新提交说明，原标签不再保留。[版本提交号对照](history-rebuild-20261211.json)

@@ -156,9 +156,9 @@ flowchart LR
 | 工作流 | 触发 | 职责 |
 | --- | --- | --- |
 | `deploy.yml` | push main / 手动 / 定时 | 排名更新与访问汇总 → npm ci → 测试 → 校验 → 构建 → 组装 → 验收（verify + Playwright）→ 空间维护 → 上传 Pages。定时未生成新汇总时跳过构建；仅部署作业持 `pages: write` |
-| `lighthouse.yml` | PR / 手动 local+online | 合并候选或选定分支的全站审计 |
+| `lighthouse.yml` | PR / 手动 local+online / 每周一定时 online | 合并候选、选定分支或线上站点的全站审计 |
 | `lighthouse-pages.yml` | 部署成功后 | 对实际发布包审计，核对构建 SHA |
-| `lighthouse-history.yml` | 定时（每周一） | 线上审计并把快照写入 `lighthouse-history` 分支 `history.json` |
+| `lighthouse-history.yml` | 由 `lighthouse.yml` 与 `lighthouse-pages.yml` 调用 | 把快照追加写入 `lighthouse-history` 分支 `history.json` |
 
 强制推送替换历史时，`deploy.yml` 的排名比较基准使用当前 `github.sha`，避免新检出引用不存在的旧 `before` 提交；普通推送仍比较 `github.event.before`，定时任务的行为保持原定义。历史重建方式及版本对照见 [ADR 0010](adr/0010-selected-history-rebuild.md)。
 
@@ -172,4 +172,4 @@ flowchart LR
 ## 规划中（未实现，勿当作现状引用）
 
 - 素材外置重构：原件本地归档并另行备份，云端仅靠仓库内网页素材构建；须同步改生成脚本、引用、提交范围、`.gitignore` 与工作流（`docs/visual-assets.md` 2026-11-09 目标，当前部分构建仍依赖仓库原图）。
-- Umami 业务事件上报：服务接口 `rank/src/utils/analytics.ts` 已就绪，白名单为空，属架构预留而非现有能力。
+- Umami 业务事件扩展：白名单目前仅含已上线的 `rank_home_open`（榜单首页完整打开／刷新）；其余业务事件尚未登记，属架构预留，须先在 METRICS.md 登记后实现。
