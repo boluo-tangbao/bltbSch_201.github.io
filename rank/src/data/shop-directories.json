@@ -1,8 +1,8 @@
 {
   "shanghai-shop-011": {
-    "area": "悦荟广场3、4层（南京东路353号；恰恰谷位于4层）",
-    "checkedAt": "2026-10-31",
-    "notice": "阶段性结果：Rejet、达家玩、暖暖BJD体验店及東方墨兰茶饮店已确认；FUN MAGNET待核，鱼小铺与深睡羊旧址外迁历史另列。三层、部分旧店去向及快闪档期仍有缺口，非完整名单。",
+    "area": "悦荟广场4层（南京东路353号；恰恰谷位于4层。谷店一直在4层，原「3、4层」表述系早期笔误，2026-12-17用户确认更正）",
+    "checkedAt": "2026-12-17",
+    "notice": "阶段性结果：Rejet、达家玩、暖暖BJD体验店及FUN MAGNET（Funism已并入）已确认；東方墨兰为茶饮店已移出谷店店单；深睡羊、鱼小铺外迁旧址及漫魂ComicSoul等10家经用户实地确认闭店的旧店另列历史。部分旧店去向及快闪档期仍有缺口，非完整名单。",
     "shops": [
       {
         "name": "Rejet Shop（悦荟广场店）",
@@ -86,40 +86,25 @@
         ]
       },
       {
-        "name": "東方墨兰（悦荟广场店）",
-        "aliases": [
-          "东方墨兰"
-        ],
-        "floor": "四层406B",
-        "kind": "茶饮店（联名饮品及配套周边）",
-        "status": "recent",
-        "operatingConfirmation": "official-listing",
-        "note": "上海悦荟认证商场2026-08-05作品明确本店L4-406B及一人之下联名饮品、包材和周边，确认本址茶饮店经营。商品及包材以门店实际为准，不保证联名库存；未提供店内主题空间或开放档期，不把饮品联名另造快闪活动。",
-        "sources": [
-          {
-            "label": "上海悦荟认证抖音·東方墨兰一人之下联名及L4-406B",
-            "url": "https://www.douyin.com/note/7670478664773573306",
-            "dateLabel": "发布时间原文2026-08-05 05:34:45；2026-10-30读官方主页正文，2026-10-31在作品详情补齐发表时间"
-          }
-        ]
-      },
-      {
         "name": "FUN MAGNET（悦荟广场店）",
         "aliases": [
-          "Fun Magnet"
+          "Fun Magnet",
+          "Funism"
         ],
-        "floor": "四层409AB（本人简介；与未记日期旧导览位置有差异）",
-        "kind": "动漫／游戏周边、卡牌、盲盒",
-        "status": "unverified",
-        "pendingReview": {
-          "category": "verification"
-        },
-        "note": "复用2026-10-18已读品牌本人简介，明确上海悦荟商场4楼409AB。新增已读2025-05-16本人到货帖同时标静安大悦城和悦荟，仍未独立确认悦荟续营；用户检索仅找到既有品牌号。与未记日期导览位置差异待核，不据此认定外迁或停业。",
+        "floor": "四层404A&C（2026-12-17现场导览图；官号简介原记409AB，沿革待核）",
+        "kind": "潮玩、盲盒、动漫／游戏周边、卡牌",
+        "status": "recent",
+        "note": "2026-12-17用户确认Funism与FUN MAGNET为同一家店，合并为本条目（Funism记别名）。用户复读品牌官号简介确认可公开信息列三店：悦荟4楼、LCM旭辉里4楼、静安大悦城8楼，悦荟分店在营。用户2026-12-17现场拍摄恰恰谷导览图：Funism标404A&C，图上未见409AB标签；2026-10-18已读简介的409AB与现行导览不符，或为旧铺号或简介有误，待核。导览图证据不支持外迁或停业判定。",
         "sources": [
           {
-            "label": "Fun Magnet本人品牌主页·悦荟4楼409AB",
+            "label": "Fun Magnet官号品牌简介·三店地址（悦荟／LCM旭辉里／静安大悦城）",
             "url": "https://www.xiaohongshu.com/user/profile/5f9a639a0000000001005f33",
-            "dateLabel": "主页未标发表日；原读取2026-10-18，本轮复用；多分店经营标题未独立关联悦荟"
+            "dateLabel": "主页未标发表日；原读取2026-10-18，2026-12-17用户复读官号简介确认悦荟4楼在列；简介未含铺号，409AB沿用旧读记录"
+          },
+          {
+            "label": "用户现场拍摄·悦荟广场恰恰谷导览图（Funism 404A&C，未见409AB标签）",
+            "providedBy": "user",
+            "dateLabel": "2026-12-17用户现场拍摄并确认；用户确认Funism与FUN MAGNET为同一家店；铺号以图面为准"
           },
           {
             "label": "Fun Magnet本人·一番赏到货啦！！！",
@@ -129,9 +114,14 @@
         ],
         "kindSources": [
           {
-            "label": "Fun Magnet本人品牌主页·悦荟4楼409AB",
+            "label": "Fun Magnet官号品牌简介·三店地址（悦荟／LCM旭辉里／静安大悦城）",
             "url": "https://www.xiaohongshu.com/user/profile/5f9a639a0000000001005f33",
-            "dateLabel": "主页未标发表日；原读取2026-10-18，本轮复用；多分店经营标题未独立关联悦荟"
+            "dateLabel": "主页未标发表日；原读取2026-10-18，2026-12-17用户复读官号简介确认悦荟4楼在列；简介未含铺号，409AB沿用旧读记录"
+          },
+          {
+            "label": "用户现场拍摄·悦荟广场恰恰谷导览图（Funism 404A&C）",
+            "providedBy": "user",
+            "dateLabel": "2026-12-17用户现场确认潮玩、盲盒主营并与FUN MAGNET并为一家"
           }
         ]
       },
@@ -191,6 +181,166 @@
             "handle": "8936568830",
             "url": "https://www.xiaohongshu.com/user/profile/64a24782000000001f004e0a",
             "scope": "store"
+          }
+        ]
+      },
+      {
+        "name": "漫魂ComicSoul（悦荟旧址）",
+        "status": "closed",
+        "inactive": {
+          "reason": "closed",
+          "history": "旧版楼层导览照片曾列本址；2026-12-17用户实地确认已闭店，闭店日期与具体铺号未知"
+        },
+        "note": "仅保留旧导览名单闭店历史；楼层、铺号与主营无证据，均省略。",
+        "sources": [
+          {
+            "label": "用户实地确认·旧导览十字名单全部闭店",
+            "providedBy": "user",
+            "dateLabel": "2026-12-17用户实地确认旧导览十个名字均已闭店"
+          }
+        ]
+      },
+      {
+        "name": "吃古谷（悦荟旧址）",
+        "status": "closed",
+        "inactive": {
+          "reason": "closed",
+          "history": "旧版楼层导览照片曾列本址；2026-12-17用户实地确认已闭店，闭店日期与具体铺号未知"
+        },
+        "note": "仅保留旧导览名单闭店历史；楼层、铺号与主营无证据，均省略。",
+        "sources": [
+          {
+            "label": "用户实地确认·旧导览十字名单全部闭店",
+            "providedBy": "user",
+            "dateLabel": "2026-12-17用户实地确认旧导览十个名字均已闭店"
+          }
+        ]
+      },
+      {
+        "name": "匿名心跳（悦荟旧址）",
+        "status": "closed",
+        "inactive": {
+          "reason": "closed",
+          "history": "旧版楼层导览照片曾列本址；2026-12-17用户实地确认已闭店，闭店日期与具体铺号未知"
+        },
+        "note": "仅保留旧导览名单闭店历史；楼层、铺号与主营无证据，均省略。",
+        "sources": [
+          {
+            "label": "用户实地确认·旧导览十字名单全部闭店",
+            "providedBy": "user",
+            "dateLabel": "2026-12-17用户实地确认旧导览十个名字均已闭店"
+          }
+        ]
+      },
+      {
+        "name": "星星糖谷小屋（悦荟旧址）",
+        "status": "closed",
+        "inactive": {
+          "reason": "closed",
+          "history": "旧版楼层导览照片曾列本址；2026-12-17用户实地确认已闭店，闭店日期与具体铺号未知"
+        },
+        "note": "仅保留旧导览名单闭店历史；楼层、铺号与主营无证据，均省略。",
+        "sources": [
+          {
+            "label": "用户实地确认·旧导览十字名单全部闭店",
+            "providedBy": "user",
+            "dateLabel": "2026-12-17用户实地确认旧导览十个名字均已闭店"
+          }
+        ]
+      },
+      {
+        "name": "雪鱼饼（悦荟旧址）",
+        "status": "closed",
+        "inactive": {
+          "reason": "closed",
+          "history": "旧版楼层导览照片曾列本址；2026-12-17用户实地确认已闭店，闭店日期与具体铺号未知"
+        },
+        "note": "仅保留旧导览名单闭店历史；楼层、铺号与主营无证据，均省略。",
+        "sources": [
+          {
+            "label": "用户实地确认·旧导览十字名单全部闭店",
+            "providedBy": "user",
+            "dateLabel": "2026-12-17用户实地确认旧导览十个名字均已闭店"
+          }
+        ]
+      },
+      {
+        "name": "DearDolls（悦荟旧址）",
+        "status": "closed",
+        "inactive": {
+          "reason": "closed",
+          "history": "旧版楼层导览照片曾列本址；2026-12-17用户实地确认已闭店，闭店日期与具体铺号未知"
+        },
+        "note": "仅保留旧导览名单闭店历史；楼层、铺号与主营无证据，均省略。",
+        "sources": [
+          {
+            "label": "用户实地确认·旧导览十字名单全部闭店",
+            "providedBy": "user",
+            "dateLabel": "2026-12-17用户实地确认旧导览十个名字均已闭店"
+          }
+        ]
+      },
+      {
+        "name": "CardHobby（悦荟旧址）",
+        "status": "closed",
+        "inactive": {
+          "reason": "closed",
+          "history": "旧版楼层导览照片曾列本址；2026-12-17用户实地确认已闭店，闭店日期与具体铺号未知"
+        },
+        "note": "仅保留旧导览名单闭店历史；楼层、铺号与主营无证据，均省略。",
+        "sources": [
+          {
+            "label": "用户实地确认·旧导览十字名单全部闭店",
+            "providedBy": "user",
+            "dateLabel": "2026-12-17用户实地确认旧导览十个名字均已闭店"
+          }
+        ]
+      },
+      {
+        "name": "心跳动漫（悦荟旧址）",
+        "status": "closed",
+        "inactive": {
+          "reason": "closed",
+          "history": "旧版楼层导览照片曾列本址；2026-12-17用户实地确认已闭店，闭店日期与具体铺号未知"
+        },
+        "note": "仅保留旧导览名单闭店历史；楼层、铺号与主营无证据，均省略。",
+        "sources": [
+          {
+            "label": "用户实地确认·旧导览十字名单全部闭店",
+            "providedBy": "user",
+            "dateLabel": "2026-12-17用户实地确认旧导览十个名字均已闭店"
+          }
+        ]
+      },
+      {
+        "name": "繁花谷（悦荟旧址）",
+        "status": "closed",
+        "inactive": {
+          "reason": "closed",
+          "history": "旧版楼层导览照片曾列本址；2026-12-17用户实地确认已闭店，闭店日期与具体铺号未知"
+        },
+        "note": "仅保留旧导览名单闭店历史；楼层、铺号与主营无证据，均省略。",
+        "sources": [
+          {
+            "label": "用户实地确认·旧导览十字名单全部闭店",
+            "providedBy": "user",
+            "dateLabel": "2026-12-17用户实地确认旧导览十个名字均已闭店"
+          }
+        ]
+      },
+      {
+        "name": "魔伊岛（悦荟旧址）",
+        "status": "closed",
+        "inactive": {
+          "reason": "closed",
+          "history": "旧版楼层导览照片曾列本址；2026-12-17用户实地确认已闭店，闭店日期与具体铺号未知"
+        },
+        "note": "仅保留旧导览名单闭店历史；楼层、铺号与主营无证据，均省略。",
+        "sources": [
+          {
+            "label": "用户实地确认·旧导览十字名单全部闭店",
+            "providedBy": "user",
+            "dateLabel": "2026-12-17用户实地确认旧导览十个名字均已闭店"
           }
         ]
       }
@@ -1214,6 +1364,17 @@
           "trackingStartsOn": "2026-08-07",
           "trackingStartBasis": "announced-start"
         }
+      },
+      {
+        "name": "Goooom",
+        "floor": "B2",
+        "kind": "谷子",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；该文另列迪美负一层、环球港B2等分店，核实前分商圈分列；未核本店主体与当前营业。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
       }
     ]
   },
@@ -1482,6 +1643,17 @@
             "url": "https://www.xiaohongshu.com/explore/6a4e22b7000000000702e356",
             "date": "2026-07-08"
           }
+        ]
+      },
+      {
+        "name": "Goooom",
+        "floor": "B2",
+        "kind": "谷子",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；该文另列迪美负一层、美罗城B2等分店，核实前分商圈分列；未核本店主体与当前营业。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
         ]
       }
     ]
@@ -3126,7 +3298,7 @@
   },
   "shanghai-shop-009": {
     "area": "A馆、商业步行街负一层及C馆",
-    "checkedAt": "2026-10-26",
+    "checkedAt": "2026-12-17",
     "shops": [
       {
         "name": "三月兽（含万代官方扭蛋专卖店）",
@@ -3356,6 +3528,70 @@
         "limited": {"scope": "theme", "period": "2026年9月10日—10月11日（已结束）", "startsOn": "2026-09-10", "endsOn": "2026-10-11"},
         "note": "旗舰店官方明确该期零售主题已结束，常设店继续保留；不能把此结束日套到官方另行公布至12月13日的上海主题餐厅。",
         "sources": [{"label": "GOODSLOVE旗舰店官方音乐盛典主题实拍及档期", "url": "https://www.sina.cn/news/detail/5341670435717704.html", "date": "2026-09-10"}]
+      },
+      {
+        "name": "《重返未来：1999》×GOODSLOVE「祝星夜」主题餐厅（上海五角场万达店）",
+        "aliases": ["祝星夜主题餐厅", "GOODSLOVE CAFE 祝星夜上海店"],
+        "floor": "C馆2F 层-A-4",
+        "kind": "主题餐饮、动漫周边",
+        "description": "《重返未来：1999》×GOODSLOVE「祝星夜」主题餐厅，提供本期主题餐品与联动周边贩售；入场、预约与周边购买方式以官方当期指引为准。",
+        "status": "listed",
+        "operatingConfirmation": "official-listing",
+        "limited": {
+          "scope": "theme",
+          "period": "2026年12月18日—2027年1月24日",
+          "startsOn": "2026-12-18",
+          "endsOn": "2027-01-24"
+        },
+        "note": "品牌官方12月6日公告明确本店为淞沪路77号五角场万达广场C馆2F层-A-4；12月7日公告明确档期与预约规则（首轮预约12月8日18:00开放，用餐预约覆盖12月18日—2027年1月3日且视客流可能延长，周边12月18—20日需预约、12月21日起免预约）。与常设旗舰店（C馆2F 2F-A-5）为不同铺位，不合并；旧光夜主题餐厅12月13日已结束，与本期无关。",
+        "sources": [
+          {"label": "GOODSLOVE官方「祝星夜」主题餐厅门店地址与菜单公告", "url": "https://www.sina.cn/news/detail/5373187799915499.html", "date": "2026-12-06"},
+          {"label": "GOODSLOVE官方「祝星夜」主题餐厅预约与档期公告", "url": "https://www.sina.cn/news/detail/5373550274024189.html", "date": "2026-12-07"}
+        ],
+        "accounts": [
+          {"platform": "xiaohongshu", "name": "GOODSLOVE CAFE", "handle": "27760585669", "url": "https://www.xiaohongshu.com/user/profile/63169fda000000001501c39d", "scope": "brand"}
+        ]
+      },
+      {
+        "name": "《重返未来：1999》×GOODSLOVE「祝星夜」主题街区（GOODSLOVE LAND）",
+        "aliases": ["祝星夜主题街区", "GOODSLOVE LAND 祝星夜"],
+        "floor": "C馆二层 GOODSLOVE LAND",
+        "kind": "游戏周边、街区美陈、主题体验",
+        "description": "本期《重返未来：1999》联动主题街区，含基金会礼堂入口、星夜舞台、寄语墙、主题打卡点等氛围美陈及12月26日COSER互动活动；同一主题各项目不拆成多家店。",
+        "status": "listed",
+        "operatingConfirmation": "official-listing",
+        "limited": {
+          "scope": "theme",
+          "period": "2026年12月18日—2027年3月28日（各业态结束时间不同，以海报标注为准）",
+          "startsOn": "2026-12-18",
+          "endsOn": "2027-03-28"
+        },
+        "note": "品牌官方12月11日公告明确街区为五角场万达广场C馆2F GOODSLOVE LAND，档期2026年12月18日—2027年3月28日，并注明各业态结束时间不同、以海报标注为准；同馆主题餐厅另按1月24日档期公告单列。按主题项计数，不新增常设门店；与旗舰店空间关系未证实，不填hostShop。",
+        "sources": [
+          {"label": "GOODSLOVE官方「祝星夜」主题街区公告", "url": "https://www.sina.cn/news/detail/5374999834920141.html", "date": "2026-12-11"}
+        ]
+      },
+      {
+        "name": "漫达拉夫",
+        "floor": "C馆2F",
+        "kind": "Chiikawa 等热门IP周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；攻略仅作起始名单，未核本店主体与当前营业，待补本人账号／官方目录。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "衍萍芒",
+        "floor": "C馆3F",
+        "kind": "Chiikawa 等热门IP周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；攻略仅作起始名单，未核本店主体与当前营业，待补本人账号／官方目录。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
       }
     ]
   },
@@ -4933,7 +5169,7 @@
   },
   "guangzhou-shop-004": {
     "area": "时尚天河",
-    "checkedAt": "2026-10-26",
+    "checkedAt": "2026-12-17",
     "shops": [
       {
         "name": "三月兽",
@@ -5641,8 +5877,8 @@
       {
         "name": "潮玩星球咖啡（犬夜叉主题）",
         "floor": "负一层 · 西一街天河060号",
-        "status": "recent",
-        "note": "本人本期主题店目录确认广州犬夜叉主题及档期；此前元气少女主题结束不等于整家餐厅闭店。",
+        "status": "closed",
+        "note": "本人本期主题店目录确认广州犬夜叉主题及档期；此前元气少女主题结束不等于整家餐厅闭店。2026-12-17复核：档期按原记录已于2026-11-29结束，按到期隐藏归档；未取得延期依据，不推断常设主体当前状态。",
         "sources": [
           {
             "label": "IPSTAR潮玩星球",
@@ -5670,8 +5906,8 @@
       {
         "name": "木木来电 Cafe（某某第三期·下半场）",
         "floor": "负一层 · 西一街",
-        "status": "recent",
-        "note": "采用木灵动漫官方本期下半场公告，广州为时尚天河西一街MumuLand；9月30日上半场结束不推整店关闭。",
+        "status": "closed",
+        "note": "采用木灵动漫官方本期下半场公告，广州为时尚天河西一街MumuLand；9月30日上半场结束不推整店关闭。2026-12-17复核：档期按原记录已于2026-11-21结束，按到期隐藏归档；未取得延期依据，不推断常设主体当前状态。",
         "sources": [
           {
             "label": "木灵动漫（认证）",
@@ -5839,14 +6075,14 @@
         ],
         "floor": "负一层 · 中一街039号",
         "kind": "主题餐饮、动漫周边",
-        "status": "recent",
+        "status": "closed",
         "limited": {
           "scope": "theme",
           "period": "2026-10-16—2026-12-13",
           "startsOn": "2026-10-16",
           "endsOn": "2026-12-13"
         },
-        "note": "品牌本人本期公告明确广州时尚天河地址；10月16—25日用餐需本人预约，零售区购买周边无需预约。与旧西区“GOODS咖啡”泛称关系尚未证实，未据相似名强行合并。",
+        "note": "品牌本人本期公告明确广州时尚天河地址；10月16—25日用餐需本人预约，零售区购买周边无需预约。与旧西区“GOODS咖啡”泛称关系尚未证实，未据相似名强行合并。2026-12-17复核：档期按原记录已于2026-12-13结束，按到期隐藏归档；未取得延期或新档期依据，同铺位后续《祝星夜》主题为新条目。",
         "sources": [
           {
             "label": "🎥时光代理人主题餐厅明日开启！",
@@ -5951,14 +6187,14 @@
         "name": "逆水寒×网易乐谷「万象更新，自在相逢」快闪",
         "floor": "负一层（具体铺位待核）",
         "kind": "游戏周边",
-        "status": "recent",
+        "status": "closed",
         "limited": {
           "scope": "store",
           "period": "2026-09-30 至 2026-10-28（按官方分城公告；未取得广州延期公告）",
           "startsOn": "2026-09-30",
           "endsOn": "2026-10-28"
         },
-        "note": "联合承办方谷知谷知9月27日官方分城公告明确广州9月30日至10月28日，区别于京杭11月1日、上海10月31日，按本分城公告列示。10月9日四城总述虽写至11月1日，但未逐城说明或明确广州延期，不能据此延长广州档期；该总述及原探店差异仍保留。网易乐谷10月20日补货公告确认本期广州时尚天河B1经营，不代表延期或实时库存。",
+        "note": "联合承办方谷知谷知9月27日官方分城公告明确广州9月30日至10月28日，区别于京杭11月1日、上海10月31日，按本分城公告列示。10月9日四城总述虽写至11月1日，但未逐城说明或明确广州延期，不能据此延长广州档期；该总述及原探店差异仍保留。网易乐谷10月20日补货公告确认本期广州时尚天河B1经营，不代表延期或实时库存。2026-12-17复核：档期按分城公告已于2026-10-28结束，按到期隐藏归档；仍未取得广州延期依据。",
         "sources": [
           {
             "label": "近期天河快闪实逛（时尚天河部分）",
@@ -6284,6 +6520,29 @@
           "category": "history",
           "sourceUrl": "https://www.amz520.com/articles/52130.html"
         }
+      },
+      {
+        "name": "《重返未来：1999》×GOODSLOVE「祝星夜」主题餐厅（广州时尚天河店）",
+        "aliases": ["祝星夜主题餐厅", "GOODSLOVE CAFE 祝星夜广州店"],
+        "floor": "负一层 · 中一街039号",
+        "kind": "主题餐饮、动漫周边",
+        "description": "《重返未来：1999》×GOODSLOVE「祝星夜」主题餐厅，提供本期主题餐品与联动周边贩售；入场、预约与周边购买方式以官方当期指引为准。",
+        "status": "listed",
+        "operatingConfirmation": "official-listing",
+        "limited": {
+          "scope": "theme",
+          "period": "2026年12月18日—2027年1月24日",
+          "startsOn": "2026-12-18",
+          "endsOn": "2027-01-24"
+        },
+        "note": "品牌官方12月6日公告明确本店为广州市天河区天河路299号时尚天河商业广场负一层中一街039号；12月7日公告明确档期与预约规则（与上海店同口径：首轮预约12月8日18:00开放，用餐预约覆盖12月18日—2027年1月3日且视客流可能延长，周边12月21日起免预约）。与旧《时光代理人》主题餐厅同铺位（已于12月13日结束），官方未以文字说明承接关系，按本期新条目收录，不作为旧条目延续。",
+        "sources": [
+          {"label": "GOODSLOVE官方「祝星夜」主题餐厅门店地址与菜单公告", "url": "https://www.sina.cn/news/detail/5373187799915499.html", "date": "2026-12-06"},
+          {"label": "GOODSLOVE官方「祝星夜」主题餐厅预约与档期公告", "url": "https://www.sina.cn/news/detail/5373550274024189.html", "date": "2026-12-07"}
+        ],
+        "accounts": [
+          {"platform": "xiaohongshu", "name": "GOODSLOVE CAFE", "handle": "27760585669", "url": "https://www.xiaohongshu.com/user/profile/63169fda000000001501c39d", "scope": "brand"}
+        ]
       }
     ]
   },
@@ -8360,8 +8619,12 @@
       {
         "name": "飞社长",
         "floor": "一层",
-        "status": "unverified",
-        "note": "4月楼层店单与作者9月19日实拍的本店门头、周边货架相互印证，本商圈位置、当时经营及品类证据较强；仍缺匹配官方账号／当前官网确认，保留折叠线索。原无法核验日期的品牌采访只归档。",
+        "status": "closed",
+        "inactive": {
+          "reason": "closed",
+          "history": "2026-04-23楼层店单与作者2026-09-19实拍仍有本址经营；用户手动核对确认2026-11-24那一周闭店，具体闭店日未知。"
+        },
+        "note": "4月楼层店单与作者9月19日实拍的本店门头、周边货架相互印证，本商圈位置、当时经营及品类证据较强；用户手动核对确认2026-11-24那一周闭店，按停止营业归档。原无法核验日期的品牌采访只归档。",
         "sources": [
           {
             "label": "牧野星凪楼层店单",
@@ -8372,6 +8635,11 @@
             "label": "作者2026-09-19实拍：飞社长门头与周边陈列",
             "url": "https://boluo-tangbao.github.io/bltbSch_201.github.io/rank/images/places/Suzhou/Xingyuehui/photo-07.webp",
             "dateLabel": "作者拍摄于2026-09-19（非发帖日）"
+          },
+          {
+            "label": "用户手动核对：飞社长苏州店2026-11-24那一周闭店",
+            "providedBy": "user",
+            "dateLabel": "用户2026-12-17手动核对并确认闭店；具体闭店日未知"
           }
         ],
         "kind": "动漫周边",
@@ -8381,11 +8649,7 @@
             "url": "https://boluo-tangbao.github.io/bltbSch_201.github.io/rank/images/places/Suzhou/Xingyuehui/photo-07.webp",
             "dateLabel": "作者拍摄于2026-09-19（非发帖日）"
           }
-        ],
-        "pendingReview": {
-          "category": "history",
-          "sourceUrl": "https://www.xiaohongshu.com/explore/69ea1ef9000000001e00fcf7"
-        }
+        ]
       },
       {
         "name": "模玩熊",
@@ -8543,13 +8807,31 @@
       {
         "name": "GOODSlove",
         "floor": "二层",
-        "status": "unverified",
-        "note": "2026 年 4 月 23 日楼层店单收录，位置沿用该篇记录。",
+        "status": "recent",
+        "note": "2026 年 4 月 23 日楼层店单收录，位置沿用该篇记录。品牌闭店公告（用户截图，小红书水印号8055559445）列苏州｜星悦汇店营业至2027年1月15日22:00，截至公告仍未闭店；按整店限时留档，2027-01-15 后复核闭店执行情况。海报同列乳山文化街、烟台芝罘吾悦、深圳壹方城、合肥淮河百盛、广州时尚天河等店，基线无对应条目，不扩录。",
+        "limited": {
+          "scope": "store",
+          "period": "品牌闭店公告：营业至2027-01-15 22:00；公告发表日未确认，截至2026-12-17仍在营业",
+          "endsOn": "2027-01-15"
+        },
         "sources": [
+          {
+            "label": "用户手动核对与品牌闭店公告截图（苏州｜星悦汇店营业至2027-01-15 22:00）",
+            "providedBy": "user",
+            "dateLabel": "用户2026-12-17提供截图并手动核对；小红书水印号8055559445；公告发表日未确认"
+          },
           {
             "label": "牧野星凪楼层店单",
             "url": "https://www.xiaohongshu.com/explore/69ea1ef9000000001e00fcf7",
             "date": "2026-04-23"
+          }
+        ],
+        "accounts": [
+          {
+            "platform": "douyin",
+            "name": "GOODSLOVE",
+            "url": "https://www.douyin.com/user/MS4wLjABAAAANNYW6M-rpsAMEQ46h7fu1CU-WYjRu1VNF3FkkqkxPy7kynHPst-6vmf6kCAz1uNn",
+            "scope": "brand"
           }
         ],
         "kind": "国谷、日谷、动漫／游戏周边",
@@ -8558,10 +8840,7 @@
             "label": "GOODSLOVE品牌品类介绍（非门店库存）",
             "url": "https://www.sina.cn/media/8004243464"
           }
-        ],
-        "pendingReview": {
-          "category": "verification"
-        }
+        ]
       },
       {
         "name": "多番鱼",
@@ -8726,19 +9005,21 @@
       {
         "name": "yooo shop",
         "floor": "二层",
-        "status": "unverified",
-        "note": "2026 年 4 月 23 日楼层店单收录，位置沿用该篇记录。",
+        "status": "recent",
+        "operatingConfirmation": "user-confirmed",
+        "note": "2026 年 4 月 23 日楼层店单收录，位置沿用该篇记录。用户2026-12-17手动核对确认本店目前存在；与上海百联ZX「YOOOOSHOP」是否同品牌仍未确认，不合并。",
         "sources": [
+          {
+            "label": "用户手动核对：yooo shop 目前存在",
+            "providedBy": "user",
+            "dateLabel": "用户2026-12-17手动核对确认本店目前存在"
+          },
           {
             "label": "牧野星凪楼层店单",
             "url": "https://www.xiaohongshu.com/explore/69ea1ef9000000001e00fcf7",
             "date": "2026-04-23"
           }
-        ],
-        "pendingReview": {
-          "category": "history",
-          "sourceUrl": "https://www.xiaohongshu.com/explore/69ea1ef9000000001e00fcf7"
-        }
+        ]
       },
       {
         "name": "ONE TWO GOODS",
@@ -8960,43 +9241,6 @@
           }
         ],
         "operatingConfirmation": "official-listing"
-      },
-      {
-        "name": "栗汀",
-        "status": "unverified",
-        "note": "2025年12月25日园区报道明确本商场栗汀的周边首发经营；2026年9月25日顾客帖评论用“栗汀对面”定位萌谷子摊位，分店关联较强，仍缺匹配账号及当前营业确认。",
-        "sources": [
-          {
-            "label": "园区星悦汇本商场经营报道",
-            "url": "https://www.sipac.gov.cn/szgyyq/dthg202512/202512/96628d336c444d42b33f85e86eb3ae83.shtml",
-            "date": "2025-12-25"
-          },
-          {
-            "label": "顾客评论明确栗汀对面为萌谷子摊位",
-            "url": "https://www.xiaohongshu.com/explore/6ab603ec000000001800409a",
-            "dateLabel": "2026-09-25编辑与评论，非原发表日"
-          }
-        ],
-        "pendingReview": {
-          "category": "history",
-          "sourceUrl": "https://www.sipac.gov.cn/szgyyq/dthg202512/202512/96628d336c444d42b33f85e86eb3ae83.shtml"
-        }
-      },
-      {
-        "name": "追星馆",
-        "status": "unverified",
-        "note": "2025年12月25日园区本商场报道点名在店经营；有明确本商圈线索，缺独立门店账号与当前经营复核，保留待核实，不从名称猜主营。",
-        "sources": [
-          {
-            "label": "园区星悦汇本商场经营报道",
-            "url": "https://www.sipac.gov.cn/szgyyq/dthg202512/202512/96628d336c444d42b33f85e86eb3ae83.shtml",
-            "date": "2025-12-25"
-          }
-        ],
-        "pendingReview": {
-          "category": "history",
-          "sourceUrl": "https://www.sipac.gov.cn/szgyyq/dthg202512/202512/96628d336c444d42b33f85e86eb3ae83.shtml"
-        }
       },
       {
         "name": "森罗万象 GOODSFUN",
@@ -12511,6 +12755,94 @@
             "scope": "store"
           }
         ]
+      },
+      {
+        "name": "抢零",
+        "floor": "北区L1",
+        "kind": "日谷周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店（称新开门店）；攻略仅作起始名单，未核本店主体与当前营业，待补本人账号／官方目录。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "36",
+        "floor": "北区L1",
+        "kind": "日谷周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店（称新开门店）；店名极短、易与数字混淆，核实主体前不并入其他条目；未核当前营业。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "魔法猫",
+        "floor": "北区L2",
+        "kind": "日谷周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；同品牌另见该文新地块段（该商圈暂无店单），核实前分商圈分列；未核本店主体与当前营业。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "木木来电",
+        "floor": "北区L2",
+        "kind": "谷子",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店（称新开门店）；与广州时尚天河已归档的「木木来电Cafe」主题店不合并；未核本店主体与当前营业。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "谷悦动",
+        "floor": "北区L2",
+        "kind": "日谷周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；攻略仅作起始名单，未核本店主体与当前营业，待补本人账号／官方目录。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "卡池丽",
+        "floor": "北区L2",
+        "kind": "日谷周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店（称新开门店）；攻略仅作起始名单，未核本店主体与当前营业，待补本人账号／官方目录。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "魔法宇宙",
+        "floor": "南区B2",
+        "kind": "Chiikawa 等热门IP周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店（称新开门店）；攻略仅作起始名单，未核本店主体与当前营业，待补本人账号／官方目录。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "抽冬",
+        "floor": "南区B2",
+        "kind": "Chiikawa 等热门IP周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；同品牌另列迪美负一层，核实前分商圈分列；未核本店主体与当前营业。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
       }
     ]
   },
@@ -13050,6 +13382,105 @@
             "url": "https://www.xiaohongshu.com/explore/6ad43fa8000000002900acd2",
             "dateLabel": "主页已读标题，未取得完整发帖日期；2026-10-18核对"
           }
+        ]
+      },
+      {
+        "name": "Goooom",
+        "floor": "负一层",
+        "kind": "谷子",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店（称新开门店）；该文另列美罗城B2、环球港B2等分店；与既有「谷GO」是否同一店写法不同，核实前不合并；未核本店主体与当前营业。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "有缘New",
+        "floor": "负一层",
+        "kind": "谷子、卡牌",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；攻略仅作起始名单，未核本店主体与当前营业，待补本人账号／官方目录。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "抽布",
+        "floor": "负一层",
+        "kind": "日谷周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；攻略仅作起始名单，未核本店主体与当前营业，待补本人账号／官方目录。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "喵中",
+        "floor": "负一层",
+        "kind": "谷子、卡牌",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；与既往研究中已排除的大连「喵桑」无关，本店未核主体与当前营业。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "漫江缘",
+        "floor": "负一层",
+        "kind": "日谷周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；攻略仅作起始名单，未核本店主体与当前营业，待补本人账号／官方目录。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "游棋",
+        "floor": "负一层",
+        "kind": "谷子、卡牌",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；攻略仅作起始名单，未核本店主体与当前营业，待补本人账号／官方目录。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "抽冬",
+        "floor": "负一层",
+        "kind": "日谷周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；同品牌另列静安大悦城南区B2，核实前分商圈分列；未核本店主体与当前营业。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "哆哆",
+        "floor": "负一层",
+        "kind": "谷子、卡牌",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；攻略仅作起始名单，未核本店主体与当前营业，待补本人账号／官方目录。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "抽冬美妆",
+        "floor": "负一层",
+        "kind": "谷子、卡牌",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；与同段「抽冬」分列两条，是否同一主体核实前不合并；未核当前营业。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
         ]
       }
     ]
@@ -15049,6 +15480,170 @@
           "archiveReason": "官方档期结束",
           "archivedOn": "2026-12-05"
         }
+      },
+      {
+        "name": "皮皮多子",
+        "floor": "3F",
+        "kind": "Chiikawa 等热门IP周边、平价谷子",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；攻略仅作起始名单，未核本店主体与当前营业，待补本人账号／官方目录。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "咕咕狗",
+        "floor": "3F",
+        "kind": "日谷周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；与既有「GuGuGuGu」是否同一店写法不同，核实前不合并；未核本店主体与当前营业。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "七星熊",
+        "floor": "3F",
+        "kind": "日谷周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；攻略仅作起始名单，未核本店主体与当前营业，待补本人账号／官方目录。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "谷子",
+        "floor": "4F",
+        "kind": "日谷周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；店名为通称风险高，核实主体前不与其他「谷子」系店名合并；未核当前营业。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "优秀Shop",
+        "floor": "4F",
+        "kind": "国谷周边、平价谷子",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店（原文「国谷居多」）；攻略仅作起始名单，未核本店主体与当前营业。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "库米兄弟",
+        "floor": "5F",
+        "kind": "日谷周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；同品牌另见该文金桥LaLaport段（该商圈暂无店单），核实前分商圈分列；未核本店主体与当前营业。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "咚漫",
+        "floor": "5F",
+        "kind": "谷子、卡牌",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；同品牌另见该文金桥LaLaport段（该商圈暂无店单），核实前分商圈分列；未核本店主体与当前营业。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "谷子万岁",
+        "floor": "6F",
+        "kind": "日谷周边",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；攻略仅作起始名单，未核本店主体与当前营业，待补本人账号／官方目录。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      },
+      {
+        "name": "卡达",
+        "floor": "6F",
+        "kind": "谷子、卡牌",
+        "status": "unverified",
+        "note": "2026-07-01知乎「消费理论」实探攻略列店；攻略仅作起始名单，未核本店主体与当前营业，待补本人账号／官方目录。",
+        "pendingReview": { "category": "verification" },
+        "sources": [
+          {"label": "知乎「消费理论」上海谷店实探攻略，读取2026-12-17", "url": "https://zhuanlan.zhihu.com/p/10173198221", "date": "2026-07-01"}
+        ]
+      }
+    ]
+  },
+  "shanghai-shop-022": {
+    "area": "又又中心（长宁；中山公园地铁站8号口旁）",
+    "checkedAt": "2026-12-17",
+    "notice": "用户2026-12-17线下实探确认商场谷店已全部关闭；本目录仅留历史店铺闭店记录，无当前在营店铺。地址口径：places.json 用「天山路823号」（用户口径，按要求保留）；地图POI与点评帖作「长宁路823号」。",
+    "shops": [
+      {
+        "name": "GETOY 次元贩售（又又中心店）",
+        "aliases": [
+          "GETOY CLUB",
+          "Getoy Club"
+        ],
+        "kind": "盲盒／一番赏／动漫游戏周边",
+        "status": "closed",
+        "inactive": {
+          "reason": "closed",
+          "history": "品牌上海连锁门店，2025-05点评索引帖仍列本店于又又中心；作者2026-03与2026-10实拍店内陈设；用户2026-12-17实探确认已关闭，具体关闭日期未知。"
+        },
+        "note": "门头照清晰读作「GETOY 次元贩售」（盲盒／抽赏／二次元），与2026-10店内实拍判为同一店铺。楼层铺号未确认：B2线索属KOKOROGOODS（2024-09），与本关系未明。店方账号未取得。品牌脉络（仅记于本说明，原链接未留存）：2023-09-22搜狐帖列日月光中心1F泰康区、2024-01-30微博@新世界城列新世界城4楼开业2024-01-26、2025-01-19微信全市综述ONE EAST段落列「1月15日起GETOY次元贩售开业」（均2026-12-17百度索引读取）。",
+        "sources": [
+          {
+            "label": "用户实探：又又中心谷店已全部关闭",
+            "providedBy": "user",
+            "dateLabel": "用户2026-12-17线下实探确认又又中心谷店已全部关闭、均为历史店铺"
+          },
+          {
+            "label": "作者2026-03-02实拍：GETOY次元贩售门头与周边货架",
+            "url": "https://boluo-tangbao.github.io/bltbSch_201.github.io/rank/images/places/Shanghai/正片/长宁又又中心/2026-03-02/1771942021016.jpg",
+            "dateLabel": "作者拍摄于2026-03-02（非发帖日）"
+          },
+          {
+            "label": "作者2026-10-28实拍：店内扭蛋墙与手办柜",
+            "url": "https://boluo-tangbao.github.io/bltbSch_201.github.io/rank/images/places/Shanghai/正片/长宁又又中心/2026-10-28/1793243713977.jpg",
+            "dateLabel": "作者拍摄于2026-10-28（非发帖日）"
+          },
+          {
+            "label": "大众点评又又中心二周年庆帖（正文登录墙，仅索引摘要）",
+            "url": "https://m.dianping.com/ugcdetail/355880365",
+            "dateLabel": "发表于2025-05-05；2026-12-17读取索引摘要；列「Getoy Club(又又中心店)」与KOKOROGOODS"
+          }
+        ]
+      },
+      {
+        "name": "KOKOROGOODS（又又中心店）",
+        "kind": "动漫游戏周边（谷子／手办／扭蛋／卡牌／游戏五板块）",
+        "status": "closed",
+        "inactive": {
+          "reason": "closed",
+          "history": "2024-09自媒体帖记录B2开业；2025-05点评索引帖仍列该店200㎡五板块；用户2026-12-17实探确认商场谷店已全部关闭，具体关闭日期未知。"
+        },
+        "note": "楼层线索仅2024-09-21自媒体帖「又又中心B2层KOKOROGOODS，二号线地铁站地下通道直达」（2026-12-17百度索引摘要读取，原链接未留存，仅记于本说明）。与GETOY次元贩售关系未确认（不同店或前身后店），不推断。店方账号未取得；2025-05之后无公开记录。",
+        "sources": [
+          {
+            "label": "用户实探：又又中心谷店已全部关闭",
+            "providedBy": "user",
+            "dateLabel": "用户2026-12-17线下实探确认又又中心谷店已全部关闭、均为历史店铺"
+          },
+          {
+            "label": "大众点评又又中心二周年庆帖（正文登录墙，仅索引摘要）",
+            "url": "https://m.dianping.com/ugcdetail/355880365",
+            "dateLabel": "发表于2025-05-05；2026-12-17读取索引摘要；列KOKOROGOODS 200㎡五板块"
+          }
+        ]
       }
     ]
   }
