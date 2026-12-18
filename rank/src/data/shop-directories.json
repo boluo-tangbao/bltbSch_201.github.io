@@ -38,11 +38,11 @@
           "达家玩一番赏",
           "D达家玩"
         ],
-        "floor": "四层 恰恰谷",
+        "floor": "四层 恰恰谷 412EFG",
         "kind": "潮玩、一番赏",
         "status": "recent",
         "operatingConfirmation": "official-listing",
-        "note": "2025开业报道明确列入四层恰恰谷；2026-09-15商场官方供稿明确达家玩以常态化产品更新和主题活动持续经营。确认本址常设店，不把普通商品上新计为独立快闪。",
+        "note": "2025开业报道明确列入四层恰恰谷；2026-09-15商场官方供稿明确达家玩以常态化产品更新和主题活动持续经营。D达家玩品牌主页简介同时列博荟店和南京东路店，悦荟店写明F4层412EFG。确认本址常设店，不把普通商品上新计为独立快闪。",
         "sources": [
           {
             "label": "上海黄浦·悦荟四层恰恰谷开业报道",
@@ -53,6 +53,20 @@
             "label": "上海悦荟广场官方供稿·9月在营品牌更新（美通社）",
             "url": "https://www.prnasia.com/story/547941-1.shtml",
             "dateLabel": "发表于2026-09-15 18:48；2026-10-30读取；消息来源上海悦荟广场"
+          },
+          {
+            "label": "D达家玩品牌主页简介·南京东路店412EFG",
+            "url": "https://www.xiaohongshu.com/user/profile/6a9fbc4c000000001400c806",
+            "dateLabel": "简介无发表日期；2026-12-18（北京时间）读取，原文为「南京东路店：南京东路353号悦荟广场F4层412EFG」"
+          }
+        ],
+        "accounts": [
+          {
+            "platform": "xiaohongshu",
+            "name": "D达家玩",
+            "handle": "42381031844",
+            "url": "https://www.xiaohongshu.com/user/profile/6a9fbc4c000000001400c806",
+            "scope": "brand"
           }
         ]
       },
@@ -91,10 +105,11 @@
           "Fun Magnet",
           "Funism"
         ],
-        "floor": "四层404A&C（2026-12-17现场导览图；官号简介原记409AB，沿革待核）",
+        "floor": "四层 404A&C",
         "kind": "潮玩、盲盒、动漫／游戏周边、卡牌",
         "status": "recent",
-        "note": "2026-12-17用户确认Funism与FUN MAGNET为同一家店，合并为本条目（Funism记别名）。用户复读品牌官号简介确认可公开信息列三店：悦荟4楼、LCM旭辉里4楼、静安大悦城8楼，悦荟分店在营。用户2026-12-17现场拍摄恰恰谷导览图：Funism标404A&C，图上未见409AB标签；2026-10-18已读简介的409AB与现行导览不符，或为旧铺号或简介有误，待核。导览图证据不支持外迁或停业判定。",
+        "operatingConfirmation": "user-confirmed",
+        "note": "2026-12-17用户确认Funism与FUN MAGNET为同一家店，合并为本条目（Funism记别名）。用户复读品牌官号简介确认可公开信息列三店：悦荟4楼、LCM旭辉里4楼、静安大悦城8楼，悦荟分店在营；用户补充各分店共用同一品牌号。用户2026-12-17现场拍摄恰恰谷导览图：Funism标404A&C，图上未见409AB标签；2026-10-18已读简介的409AB与现行导览不符，或为旧铺号或简介有误，待核。导览图证据不支持外迁或停业判定。",
         "sources": [
           {
             "label": "Fun Magnet官号品牌简介·三店地址（悦荟／LCM旭辉里／静安大悦城）",
@@ -110,6 +125,21 @@
             "label": "Fun Magnet本人·一番赏到货啦！！！",
             "url": "https://www.xiaohongshu.com/explore/6826e098000000000f039da2",
             "dateLabel": "发表于2025-05-16；2026-10-31读取；正文同时标静安大悦城与悦荟商场，未独立确认悦荟分店续营"
+          },
+          {
+            "label": "用户提供·Fun Magnet共用品牌号分享入口",
+            "url": "https://xhslink.com/o/9FMNZYsIQNq",
+            "providedBy": "user",
+            "dateLabel": "2026-12-17用户提供分享链接并确认各分店共用品牌号；账号资料复用既有档案"
+          }
+        ],
+        "accounts": [
+          {
+            "platform": "xiaohongshu",
+            "name": "Fun Magnet",
+            "handle": "1060515999",
+            "url": "https://www.xiaohongshu.com/user/profile/5f9a639a0000000001005f33",
+            "scope": "brand"
           }
         ],
         "kindSources": [

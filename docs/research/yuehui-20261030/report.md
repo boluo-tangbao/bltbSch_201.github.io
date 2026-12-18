@@ -104,3 +104,10 @@ Node.js 24.22.1：10月31日暖暖接入后现行77项单元测试、build均通
 3. **旧导览十字名字全部闭店**（用户实地到访确认）：漫魂ComicSoul、吃古谷、匿名心跳、星星糖谷小屋、雪鱼饼、DearDolls、CardHobby、心跳动漫、繁花谷、魔伊岛十家单列停止营业历史（closed／inactive.reason=closed，来源providedBy=user，2026-12-17实地确认；闭店日期、楼层、铺号与主营无证据均省略），替代上方「维持待核」结论。
 
 最终店单（checkedAt 2026-12-17，共16条）：在营4（Rejet Shop、达家玩、暖暖bjd体验店、FUN MAGNET含Funism别名）；停止营业历史12（深睡羊、鱼小铺外迁＋上述10家闭店）；常规待核0。updates.json新增 `yuehui-directory-20261217` 记录。JSON解析通过、无重名；`validate-data.mjs`全量校验仍待补跑。
+
+### 悦荟两家店补录品牌号
+
+- **达家玩**。2026-12-18（北京时间）从用户提供的分享链接读取主页抬头及简介，昵称为 **D达家玩**，小红书号 **42381031844**。简介同时列上海博荟店及南京东路店，原文「南京东路店：南京东路353号悦荟广场F4层412EFG」，据此补记悦荟四层 **412EFG**，账号归属标为品牌号。主页没有发表日，读取日期仅作留档。页面要求登录才能查看笔记，触发提示后停止操作。营业依据沿用商场供稿。[用户分享链接](https://xhslink.com/o/1fGryxaJYjO) · [品牌主页](https://www.xiaohongshu.com/user/profile/6a9fbc4c000000001400c806)
+- **FUN MAGNET**。用户补充各分店共用同一个账号。复用本报告既有品牌号 **Fun Magnet**（小红书号 **1060515999**）及静安大悦城店已登记的同一主页。分享短链留作用户出处，受前一步登录提示限制未另行直读。悦荟营业确认采用此前用户复读品牌简介和现场确认的结果，填入 `operatingConfirmation: user-confirmed`。现场铺号沿用四层 **404A&C**，品牌简介旧记 **409AB** 的沿革继续待核。[用户分享链接](https://xhslink.com/o/9FMNZYsIQNq) · [品牌主页](https://www.xiaohongshu.com/user/profile/5f9a639a0000000001005f33)
+
+**验收**。`npm --prefix rank run validate:data` 通过，共 30 个地点、66 条更新。按店单前台分组规则，常规确认 4 家、待核 0 家、停止营业历史 12 家。两家各展示一个品牌号，营业核对日期沿用 2026-12-17。
