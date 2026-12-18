@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 import { isVideoCopy } from '../../scripts/video-copies.mjs'
+import { shopSourcePath } from '../src/utils/shopSourceUrl.ts'
 
-export function prepareOriginalLinks(root, previews) {
+export function prepareOriginalLinks(root, previews, shopSourceUrls = []) {
   const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8', windowsHide: true })
   const links = {}
   const repo = git(['rev-parse', '--show-toplevel']).trim()
@@ -14,12 +15,21 @@ export function prepareOriginalLinks(root, previews) {
     const [meta, path] = entry.split('\t')
     return [path, meta.split(' ')[2]]
   }))
+  const paths = new Set()
   for (const [path, preview] of Object.entries(previews)) {
     if (path.endsWith('.mp4') && isVideoCopy(resolve(root, 'public', path))) continue
-    if (!path.startsWith('images/places/') || !preview.small || !preview.large || !(preview.display || preview.playback)) continue
+    if (preview.small && preview.large && (preview.display || preview.playback)) paths.add(path)
+  }
+  for (const url of shopSourceUrls) {
+    const path = shopSourcePath(url)
+    if (path && /\.(?:avif|gif|jpe?g|png|webp)$/i.test(path)) paths.add(path)
+  }
+  for (const path of paths) {
     const repoPath = prefix + path, sha = tracked.get(repoPath)
     if (!sha) continue
-    const bytes = readFileSync(resolve(root, 'public', path))
+    const file = resolve(root, 'public', path)
+    if (!existsSync(file)) continue
+    const bytes = readFileSync(file)
     const blob = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex')
     let matches = blob === sha
     if (!matches && path.endsWith('.mp4')) {

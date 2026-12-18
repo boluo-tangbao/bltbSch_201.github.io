@@ -112,6 +112,8 @@ flowchart LR
 
 发布链路的每一步都可本地复现：`rank` 构建 → 根目录组装 → 三条 verify → `npm run test:acceptance`（详见 README「开发与验证」与 [BENCHMARK.md](BENCHMARK.md)）。
 
+店单引用的本站商圈原图也参与固定版本链接生成，包括未加入图集的依据照片。构建核对照片与已提交文件一致后，前台和发布验收共用 GitHub 固定版本入口，店单保留原始来源 URL，发布包无需重复收录原图。
+
 ## 模块职责
 
 ### 主站（原生 HTML/JS，无框架）

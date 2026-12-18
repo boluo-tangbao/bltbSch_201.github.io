@@ -127,6 +127,9 @@ export async function prepareMedia(root) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('../', import.meta.url))
   await prepareCharacters(root)
-  await prepareMedia(root)
-  prepareOriginalLinks(root, JSON.parse(readFileSync(resolve(root, 'src/data/media-previews.json'), 'utf8')))
+  const previews = await prepareMedia(root)
+  const directories = JSON.parse(readFileSync(resolve(root, 'src/data/shop-directories.json'), 'utf8'))
+  const shopSourceUrls = Object.values(directories).flatMap(directory => directory.shops.flatMap(shop =>
+    [...shop.sources, ...(shop.kindSources ?? [])].map(source => source.url).filter(Boolean)))
+  prepareOriginalLinks(root, previews, shopSourceUrls)
 }
