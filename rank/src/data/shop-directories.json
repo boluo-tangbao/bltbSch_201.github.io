@@ -2208,7 +2208,7 @@
   },
   "shanghai-shop-006": {
     "area": "百联ZX造趣场（五角场，四平路2500号）",
-    "checkedAt": "2026-10-27",
+    "checkedAt": "2026-12-22",
     "notice": "部分数据参考了META ZX小程序，本网站内容结合探店线索给出更高可信度的店铺名单",
     "shops": [
       {
@@ -2635,13 +2635,15 @@
       {
         "name": "繁花谷（百联ZX造趣场店）",
         "floor": "二层",
-        "status": "unverified",
-        "pendingReview": {
-          "category": "history",
-          "sourceUrl": "https://www.xiaohongshu.com/explore/692b9907000000001d03bdc0"
-        },
-        "note": "2025年楼层攻略记录本店；品牌本人主页与用户卡简介也关联造趣场二层，但已读近期作品多属迪美、鑫耀光环等其他分店，本分店带日期的经营正文仍待补。已结束的灵笼一层快闪不推断为二层常设店关闭，候选品牌号暂不作本店营业账号。",
+        "status": "recent",
+        "operatingConfirmation": "official-listing",
+        "note": "商场本人2026-12-16原帖明确五角场造趣场 L2 繁花谷为本店生日应援无料领取点并提及@繁花谷；结合2025年楼层攻略与品牌主页，确认本分店当前营业。品牌已读近期作品仍分属其他分店，暂不接入为本店营业账号。",
         "sources": [
+          {
+            "label": "百联ZX造趣场：L2繁花谷生日应援无料领取",
+            "url": "https://www.xiaohongshu.com/explore/6b222384000000001203f3ab",
+            "date": "2026-12-16"
+          },
           {
             "label": "添添鸭楼层探店：二层繁花谷",
             "url": "https://www.xiaohongshu.com/explore/692b9907000000001d03bdc0",
@@ -2739,21 +2741,32 @@
         ]
       },
       {
-        "name": "COMIPLUS+（五角场线索）",
+        "name": "COMIPLUS+（百联ZX造趣场店）",
         "aliases": [
           "COMLPLUS＋"
         ],
         "floor": "二层",
-        "status": "unverified",
-        "pendingReview": {
-          "category": "verification"
-        },
-        "note": "2025年楼层攻略原写COMLPLUS＋，提到苏丹游戏周边及饮品；正式名与当前经营待核。抖音COMIPLUS五角场用户结果未匹配本店。商场本月苏丹拍贴原帖实为负一层机器，没有提本店，不能用来确认二层门店或推断搬迁。",
+        "kind": "IP主题餐饮、动漫周边",
+        "status": "recent",
+        "operatingConfirmation": "official-listing",
+        "note": "商场本人2026-12-20原帖明确五角场造趣场二层 COMIPLUS+，并公布12月18日至1月10日联动饮品与周边；正式名与L2本店地址对应，原2025楼层攻略写法COMLPLUS＋保留为别名。活动为店内当期联动，不代表整店限时开放。",
         "sources": [
+          {
+            "label": "百联ZX造趣场：COMIPLUS+ × 记忆管理局联动周边",
+            "url": "https://www.xiaohongshu.com/explore/6b27bb87000000000d03a5c4",
+            "date": "2026-12-20"
+          },
           {
             "label": "添添鸭楼层探店：COMLPLUS＋原写法",
             "url": "https://www.xiaohongshu.com/explore/692b9907000000001d03bdc0",
             "dateLabel": "编辑于2025-11-30；原发表日未知"
+          }
+        ],
+        "kindSources": [
+          {
+            "label": "百联ZX造趣场：COMIPLUS+联动饮品与全新周边",
+            "url": "https://www.xiaohongshu.com/explore/6b27bb87000000000d03a5c4",
+            "date": "2026-12-20"
           }
         ]
       },
