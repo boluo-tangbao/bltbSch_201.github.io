@@ -4,6 +4,929 @@
     {
       "schema": 1,
       "mode": "local",
+      "startedAt": "2026-12-22T04:46:13.229Z",
+      "runId": "50973513855",
+      "runAttempt": 1,
+      "workflowCommit": "0b119a452d8a88ccc7b7be85147b984d09a05715",
+      "runner": "ubuntu24-x64",
+      "chrome": "Google Chrome 158.0.8127.88 ",
+      "network": "loopback-only-v1",
+      "runUrl": "https://github.com/boluo-tangbao/bltbSch_201.github.io/actions/runs/50974840682",
+      "lhci": "0.16.0",
+      "commit": "6790d5442a6c463890a07eba4739a6516df2f96e",
+      "mapConfigured": true,
+      "site": "/bltbSch_201.github.io/",
+      "rows": {
+        "mobile:": {
+          "values": {
+            "performance": 100,
+            "lcp": 1084.3313,
+            "fcp": 1084.3313,
+            "cls": 0,
+            "tbt": 30,
+            "si": 1100.9049,
+            "total": 688127,
+            "images": 647253,
+            "js": 16144,
+            "css": 14132,
+            "requests": 29
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "mobile",
+              "throttling": {
+                "rttMs": 150,
+                "throughputKbps": 1638.4,
+                "requestLatencyMs": 562.5,
+                "downloadThroughputKbps": 1474.5600000000002,
+                "uploadThroughputKbps": 675,
+                "cpuSlowdownMultiplier": 4
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": true,
+                "width": 412,
+                "height": 823,
+                "deviceScaleFactor": 1.75,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
+            }
+          }
+        },
+        "mobile:rank/": {
+          "values": {
+            "performance": 94,
+            "lcp": 2553.453599999999,
+            "fcp": 1293.4357,
+            "cls": 0,
+            "tbt": 176,
+            "si": 1381.7268,
+            "total": 250214,
+            "images": 77354,
+            "js": 101851,
+            "css": 27262,
+            "requests": 34
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "map": true,
+            "settings": {
+              "formFactor": "mobile",
+              "throttling": {
+                "rttMs": 150,
+                "throughputKbps": 1638.4,
+                "requestLatencyMs": 562.5,
+                "downloadThroughputKbps": 1474.5600000000002,
+                "uploadThroughputKbps": 675,
+                "cpuSlowdownMultiplier": 4
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": true,
+                "width": 412,
+                "height": 823,
+                "deviceScaleFactor": 1.75,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
+            }
+          }
+        },
+        "mobile:rank/guide/": {
+          "values": {
+            "performance": 100,
+            "lcp": 1145.2177,
+            "fcp": 1145.2177,
+            "cls": 0,
+            "tbt": 37.499999999999886,
+            "si": 1193.6020136231264,
+            "total": 255250,
+            "images": 68961,
+            "js": 111201,
+            "css": 23996,
+            "requests": 30
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "map": true,
+            "settings": {
+              "formFactor": "mobile",
+              "throttling": {
+                "rttMs": 150,
+                "throughputKbps": 1638.4,
+                "requestLatencyMs": 562.5,
+                "downloadThroughputKbps": 1474.5600000000002,
+                "uploadThroughputKbps": 675,
+                "cpuSlowdownMultiplier": 4
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": true,
+                "width": 412,
+                "height": 823,
+                "deviceScaleFactor": 1.75,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
+            }
+          }
+        },
+        "mobile:rank/cities/": {
+          "values": {
+            "performance": 100,
+            "lcp": 1052.11995,
+            "fcp": 1052.11995,
+            "cls": 0,
+            "tbt": 0,
+            "si": 1052.11995,
+            "total": 19850,
+            "images": 0,
+            "js": 10456,
+            "css": 6558,
+            "requests": 9
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "mobile",
+              "throttling": {
+                "rttMs": 150,
+                "throughputKbps": 1638.4,
+                "requestLatencyMs": 562.5,
+                "downloadThroughputKbps": 1474.5600000000002,
+                "uploadThroughputKbps": 675,
+                "cpuSlowdownMultiplier": 4
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": true,
+                "width": 412,
+                "height": 823,
+                "deviceScaleFactor": 1.75,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
+            }
+          }
+        },
+        "mobile:activities.html": {
+          "values": {
+            "performance": 100,
+            "lcp": 1742.2264499999999,
+            "fcp": 1146.6562,
+            "cls": 0.0006824632103252744,
+            "tbt": 40,
+            "si": 1146.6562,
+            "total": 599721,
+            "images": 545224,
+            "js": 20512,
+            "css": 12295,
+            "requests": 34
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "mobile",
+              "throttling": {
+                "rttMs": 150,
+                "throughputKbps": 1638.4,
+                "requestLatencyMs": 562.5,
+                "downloadThroughputKbps": 1474.5600000000002,
+                "uploadThroughputKbps": 675,
+                "cpuSlowdownMultiplier": 4
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": true,
+                "width": 412,
+                "height": 823,
+                "deviceScaleFactor": 1.75,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
+            }
+          }
+        },
+        "mobile:culture.html": {
+          "values": {
+            "performance": 100,
+            "lcp": 1654.701825,
+            "fcp": 1051.97955,
+            "cls": 0,
+            "tbt": 0,
+            "si": 1051.97955,
+            "total": 125502,
+            "images": 88408,
+            "js": 17185,
+            "css": 12295,
+            "requests": 19
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "mobile",
+              "throttling": {
+                "rttMs": 150,
+                "throughputKbps": 1638.4,
+                "requestLatencyMs": 562.5,
+                "downloadThroughputKbps": 1474.5600000000002,
+                "uploadThroughputKbps": 675,
+                "cpuSlowdownMultiplier": 4
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": true,
+                "width": 412,
+                "height": 823,
+                "deviceScaleFactor": 1.75,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
+            }
+          }
+        },
+        "mobile:anime.html": {
+          "values": {
+            "performance": 100,
+            "lcp": 1063.8851,
+            "fcp": 1063.8851,
+            "cls": 0,
+            "tbt": 27,
+            "si": 1063.8851,
+            "total": 222932,
+            "images": 185261,
+            "js": 17185,
+            "css": 12295,
+            "requests": 20
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "mobile",
+              "throttling": {
+                "rttMs": 150,
+                "throughputKbps": 1638.4,
+                "requestLatencyMs": 562.5,
+                "downloadThroughputKbps": 1474.5600000000002,
+                "uploadThroughputKbps": 675,
+                "cpuSlowdownMultiplier": 4
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": true,
+                "width": 412,
+                "height": 823,
+                "deviceScaleFactor": 1.75,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
+            }
+          }
+        },
+        "mobile:travel.html": {
+          "values": {
+            "performance": 95,
+            "lcp": 2928.4621500000003,
+            "fcp": 1056.7097999999999,
+            "cls": 0,
+            "tbt": 33,
+            "si": 1056.7097999999999,
+            "total": 478720,
+            "images": 442438,
+            "js": 15525,
+            "css": 14967,
+            "requests": 20
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "mobile",
+              "throttling": {
+                "rttMs": 150,
+                "throughputKbps": 1638.4,
+                "requestLatencyMs": 562.5,
+                "downloadThroughputKbps": 1474.5600000000002,
+                "uploadThroughputKbps": 675,
+                "cpuSlowdownMultiplier": 4
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": true,
+                "width": 412,
+                "height": 823,
+                "deviceScaleFactor": 1.75,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
+            }
+          }
+        },
+        "mobile:guangzhou-travel.html": {
+          "values": {
+            "performance": 98,
+            "lcp": 2328.1977,
+            "fcp": 902.1318000000001,
+            "cls": 0,
+            "tbt": 0,
+            "si": 902.1318000000001,
+            "total": 314342,
+            "images": 296807,
+            "js": 8819,
+            "css": 5580,
+            "requests": 10
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "mobile",
+              "throttling": {
+                "rttMs": 150,
+                "throughputKbps": 1638.4,
+                "requestLatencyMs": 562.5,
+                "downloadThroughputKbps": 1474.5600000000002,
+                "uploadThroughputKbps": 675,
+                "cpuSlowdownMultiplier": 4
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": true,
+                "width": 412,
+                "height": 823,
+                "deviceScaleFactor": 1.75,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
+            }
+          }
+        },
+        "mobile:japan-travel.html": {
+          "values": {
+            "performance": 100,
+            "lcp": 1664.7562500000001,
+            "fcp": 1136.5787999999998,
+            "cls": 0.001633178306445189,
+            "tbt": 39,
+            "si": 1136.5787999999998,
+            "total": 80778,
+            "images": 0,
+            "js": 26543,
+            "css": 13024,
+            "requests": 17
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "mobile",
+              "throttling": {
+                "rttMs": 150,
+                "throughputKbps": 1638.4,
+                "requestLatencyMs": 562.5,
+                "downloadThroughputKbps": 1474.5600000000002,
+                "uploadThroughputKbps": 675,
+                "cpuSlowdownMultiplier": 4
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": true,
+                "width": 412,
+                "height": 823,
+                "deviceScaleFactor": 1.75,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
+            }
+          }
+        },
+        "desktop:": {
+          "values": {
+            "performance": 96,
+            "lcp": 1446.2214749999998,
+            "fcp": 286.89234999999996,
+            "cls": 0,
+            "tbt": 0,
+            "si": 297.45603869129104,
+            "total": 1731365,
+            "images": 1690491,
+            "js": 16144,
+            "css": 14132,
+            "requests": 28
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "desktop",
+              "throttling": {
+                "rttMs": 40,
+                "throughputKbps": 10240,
+                "requestLatencyMs": 0,
+                "downloadThroughputKbps": 0,
+                "uploadThroughputKbps": 0,
+                "cpuSlowdownMultiplier": 1
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": false,
+                "width": 1350,
+                "height": 940,
+                "deviceScaleFactor": 1,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
+            }
+          }
+        },
+        "desktop:rank/": {
+          "values": {
+            "performance": 100,
+            "lcp": 578.2202,
+            "fcp": 419.4405,
+            "cls": 0,
+            "tbt": 8,
+            "si": 446.36930410277057,
+            "total": 249361,
+            "images": 76501,
+            "js": 101851,
+            "css": 27262,
+            "requests": 39
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "map": true,
+            "settings": {
+              "formFactor": "desktop",
+              "throttling": {
+                "rttMs": 40,
+                "throughputKbps": 10240,
+                "requestLatencyMs": 0,
+                "downloadThroughputKbps": 0,
+                "uploadThroughputKbps": 0,
+                "cpuSlowdownMultiplier": 1
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": false,
+                "width": 1350,
+                "height": 940,
+                "deviceScaleFactor": 1,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
+            }
+          }
+        },
+        "desktop:rank/guide/": {
+          "values": {
+            "performance": 100,
+            "lcp": 581.9596000000001,
+            "fcp": 370.5038,
+            "cls": 0,
+            "tbt": 0,
+            "si": 374.88790000000006,
+            "total": 255250,
+            "images": 68961,
+            "js": 111201,
+            "css": 23996,
+            "requests": 30
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "map": true,
+            "settings": {
+              "formFactor": "desktop",
+              "throttling": {
+                "rttMs": 40,
+                "throughputKbps": 10240,
+                "requestLatencyMs": 0,
+                "downloadThroughputKbps": 0,
+                "uploadThroughputKbps": 0,
+                "cpuSlowdownMultiplier": 1
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": false,
+                "width": 1350,
+                "height": 940,
+                "deviceScaleFactor": 1,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
+            }
+          }
+        },
+        "desktop:rank/cities/": {
+          "values": {
+            "performance": 100,
+            "lcp": 282.07015,
+            "fcp": 282.07015,
+            "cls": 0,
+            "tbt": 0,
+            "si": 282.07015,
+            "total": 19850,
+            "images": 0,
+            "js": 10456,
+            "css": 6558,
+            "requests": 9
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "desktop",
+              "throttling": {
+                "rttMs": 40,
+                "throughputKbps": 10240,
+                "requestLatencyMs": 0,
+                "downloadThroughputKbps": 0,
+                "uploadThroughputKbps": 0,
+                "cpuSlowdownMultiplier": 1
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": false,
+                "width": 1350,
+                "height": 940,
+                "deviceScaleFactor": 1,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
+            }
+          }
+        },
+        "desktop:activities.html": {
+          "values": {
+            "performance": 100,
+            "lcp": 681.8162,
+            "fcp": 287.02165,
+            "cls": 0.0002398190106020355,
+            "tbt": 0,
+            "si": 287.02165,
+            "total": 685333,
+            "images": 630836,
+            "js": 20512,
+            "css": 12295,
+            "requests": 37
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "desktop",
+              "throttling": {
+                "rttMs": 40,
+                "throughputKbps": 10240,
+                "requestLatencyMs": 0,
+                "downloadThroughputKbps": 0,
+                "uploadThroughputKbps": 0,
+                "cpuSlowdownMultiplier": 1
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": false,
+                "width": 1350,
+                "height": 940,
+                "deviceScaleFactor": 1,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
+            }
+          }
+        },
+        "desktop:culture.html": {
+          "values": {
+            "performance": 100,
+            "lcp": 406.901,
+            "fcp": 284.1406,
+            "cls": 0,
+            "tbt": 0,
+            "si": 284.1406,
+            "total": 125502,
+            "images": 88408,
+            "js": 17185,
+            "css": 12295,
+            "requests": 19
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "desktop",
+              "throttling": {
+                "rttMs": 40,
+                "throughputKbps": 10240,
+                "requestLatencyMs": 0,
+                "downloadThroughputKbps": 0,
+                "uploadThroughputKbps": 0,
+                "cpuSlowdownMultiplier": 1
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": false,
+                "width": 1350,
+                "height": 940,
+                "deviceScaleFactor": 1,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
+            }
+          }
+        },
+        "desktop:anime.html": {
+          "values": {
+            "performance": 100,
+            "lcp": 406.47175000000004,
+            "fcp": 283.88305,
+            "cls": 0,
+            "tbt": 0,
+            "si": 283.88305,
+            "total": 222932,
+            "images": 185261,
+            "js": 17185,
+            "css": 12295,
+            "requests": 20
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "desktop",
+              "throttling": {
+                "rttMs": 40,
+                "throughputKbps": 10240,
+                "requestLatencyMs": 0,
+                "downloadThroughputKbps": 0,
+                "uploadThroughputKbps": 0,
+                "cpuSlowdownMultiplier": 1
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": false,
+                "width": 1350,
+                "height": 940,
+                "deviceScaleFactor": 1,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
+            }
+          }
+        },
+        "desktop:travel.html": {
+          "values": {
+            "performance": 100,
+            "lcp": 463.93434999999994,
+            "fcp": 307.6229,
+            "cls": 0,
+            "tbt": 0,
+            "si": 307.6229,
+            "total": 284893,
+            "images": 248611,
+            "js": 15525,
+            "css": 14967,
+            "requests": 20
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "desktop",
+              "throttling": {
+                "rttMs": 40,
+                "throughputKbps": 10240,
+                "requestLatencyMs": 0,
+                "downloadThroughputKbps": 0,
+                "uploadThroughputKbps": 0,
+                "cpuSlowdownMultiplier": 1
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": false,
+                "width": 1350,
+                "height": 940,
+                "deviceScaleFactor": 1,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
+            }
+          }
+        },
+        "desktop:guangzhou-travel.html": {
+          "values": {
+            "performance": 100,
+            "lcp": 463.45135000000005,
+            "fcp": 254.12439999999998,
+            "cls": 0,
+            "tbt": 0,
+            "si": 254.12439999999998,
+            "total": 228650,
+            "images": 211115,
+            "js": 8819,
+            "css": 5580,
+            "requests": 11
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "desktop",
+              "throttling": {
+                "rttMs": 40,
+                "throughputKbps": 10240,
+                "requestLatencyMs": 0,
+                "downloadThroughputKbps": 0,
+                "uploadThroughputKbps": 0,
+                "cpuSlowdownMultiplier": 1
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": false,
+                "width": 1350,
+                "height": 940,
+                "deviceScaleFactor": 1,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
+            }
+          }
+        },
+        "desktop:japan-travel.html": {
+          "values": {
+            "performance": 100,
+            "lcp": 283.54060000000004,
+            "fcp": 283.54060000000004,
+            "cls": 0.0009499194617772488,
+            "tbt": 0,
+            "si": 283.54060000000004,
+            "total": 80778,
+            "images": 0,
+            "js": 26543,
+            "css": 13024,
+            "requests": 17
+          },
+          "profile": {
+            "mode": "local",
+            "runner": "ubuntu24-x64",
+            "browser": "HeadlessChrome/158",
+            "site": "/bltbSch_201.github.io/",
+            "network": "loopback-only-v1",
+            "lhci": "0.16.0",
+            "lighthouse": "13.6.0",
+            "runs": 3,
+            "settings": {
+              "formFactor": "desktop",
+              "throttling": {
+                "rttMs": 40,
+                "throughputKbps": 10240,
+                "requestLatencyMs": 0,
+                "downloadThroughputKbps": 0,
+                "uploadThroughputKbps": 0,
+                "cpuSlowdownMultiplier": 1
+              },
+              "throttlingMethod": "simulate",
+              "screenEmulation": {
+                "mobile": false,
+                "width": 1350,
+                "height": 940,
+                "deviceScaleFactor": 1,
+                "disabled": false
+              },
+              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
+            }
+          }
+        }
+      },
+      "complete": true
+    },
+    {
+      "schema": 1,
+      "mode": "local",
       "startedAt": "2026-12-21T14:22:54.477Z",
       "runId": "50819537518",
       "runAttempt": 1,
@@ -10115,929 +11038,6 @@
             "tbt": 0,
             "si": 282.2029,
             "total": 84597,
-            "images": 0,
-            "js": 26543,
-            "css": 13024,
-            "requests": 17
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "desktop",
-              "throttling": {
-                "rttMs": 40,
-                "throughputKbps": 10240,
-                "requestLatencyMs": 0,
-                "downloadThroughputKbps": 0,
-                "uploadThroughputKbps": 0,
-                "cpuSlowdownMultiplier": 1
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": false,
-                "width": 1350,
-                "height": 940,
-                "deviceScaleFactor": 1,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-            }
-          }
-        }
-      },
-      "complete": true
-    },
-    {
-      "schema": 1,
-      "mode": "local",
-      "startedAt": "2026-12-07T14:33:33.221Z",
-      "runId": "47841228983",
-      "runAttempt": 1,
-      "workflowCommit": "7caf5c8e87ceb394bc840bee439a6771dc2a8d3a",
-      "runner": "ubuntu24-x64",
-      "chrome": "Google Chrome 158.0.8127.88 ",
-      "network": "loopback-only-v1",
-      "runUrl": "https://github.com/boluo-tangbao/bltbSch_201.github.io/actions/runs/47843233434",
-      "lhci": "0.16.0",
-      "commit": "c2aa1a711de9e1a8c785e230f740082f4310a93b",
-      "mapConfigured": true,
-      "site": "/bltbSch_201.github.io/",
-      "rows": {
-        "mobile:": {
-          "values": {
-            "performance": 100,
-            "lcp": 1099.4444,
-            "fcp": 1099.4444,
-            "cls": 0,
-            "tbt": 25.5,
-            "si": 1099.4444,
-            "total": 688127,
-            "images": 647253,
-            "js": 16144,
-            "css": 14132,
-            "requests": 29
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "mobile",
-              "throttling": {
-                "rttMs": 150,
-                "throughputKbps": 1638.4,
-                "requestLatencyMs": 562.5,
-                "downloadThroughputKbps": 1474.5600000000002,
-                "uploadThroughputKbps": 675,
-                "cpuSlowdownMultiplier": 4
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": true,
-                "width": 412,
-                "height": 823,
-                "deviceScaleFactor": 1.75,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
-            }
-          }
-        },
-        "mobile:rank/": {
-          "values": {
-            "performance": 95,
-            "lcp": 2526.782974999999,
-            "fcp": 1392.435,
-            "cls": 0,
-            "tbt": 145,
-            "si": 1392.435,
-            "total": 285209,
-            "images": 77354,
-            "js": 124799,
-            "css": 28207,
-            "requests": 35
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "map": true,
-            "settings": {
-              "formFactor": "mobile",
-              "throttling": {
-                "rttMs": 150,
-                "throughputKbps": 1638.4,
-                "requestLatencyMs": 562.5,
-                "downloadThroughputKbps": 1474.5600000000002,
-                "uploadThroughputKbps": 675,
-                "cpuSlowdownMultiplier": 4
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": true,
-                "width": 412,
-                "height": 823,
-                "deviceScaleFactor": 1.75,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
-            }
-          }
-        },
-        "mobile:rank/guide/": {
-          "values": {
-            "performance": 100,
-            "lcp": 1391.3749,
-            "fcp": 1391.3749,
-            "cls": 0,
-            "tbt": 55,
-            "si": 1391.3749,
-            "total": 274265,
-            "images": 68961,
-            "js": 108544,
-            "css": 23997,
-            "requests": 27
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "map": true,
-            "settings": {
-              "formFactor": "mobile",
-              "throttling": {
-                "rttMs": 150,
-                "throughputKbps": 1638.4,
-                "requestLatencyMs": 562.5,
-                "downloadThroughputKbps": 1474.5600000000002,
-                "uploadThroughputKbps": 675,
-                "cpuSlowdownMultiplier": 4
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": true,
-                "width": 412,
-                "height": 823,
-                "deviceScaleFactor": 1.75,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
-            }
-          }
-        },
-        "mobile:rank/cities/": {
-          "values": {
-            "performance": 100,
-            "lcp": 1051.29795,
-            "fcp": 1051.29795,
-            "cls": 0,
-            "tbt": 7.421800000000076,
-            "si": 1051.29795,
-            "total": 19850,
-            "images": 0,
-            "js": 10456,
-            "css": 6558,
-            "requests": 9
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "mobile",
-              "throttling": {
-                "rttMs": 150,
-                "throughputKbps": 1638.4,
-                "requestLatencyMs": 562.5,
-                "downloadThroughputKbps": 1474.5600000000002,
-                "uploadThroughputKbps": 675,
-                "cpuSlowdownMultiplier": 4
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": true,
-                "width": 412,
-                "height": 823,
-                "deviceScaleFactor": 1.75,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
-            }
-          }
-        },
-        "mobile:activities.html": {
-          "values": {
-            "performance": 100,
-            "lcp": 1734.636075,
-            "fcp": 1132.3975999999998,
-            "cls": 0.0006824632103252744,
-            "tbt": 30,
-            "si": 1132.3975999999998,
-            "total": 599721,
-            "images": 545224,
-            "js": 20512,
-            "css": 12295,
-            "requests": 34
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "mobile",
-              "throttling": {
-                "rttMs": 150,
-                "throughputKbps": 1638.4,
-                "requestLatencyMs": 562.5,
-                "downloadThroughputKbps": 1474.5600000000002,
-                "uploadThroughputKbps": 675,
-                "cpuSlowdownMultiplier": 4
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": true,
-                "width": 412,
-                "height": 823,
-                "deviceScaleFactor": 1.75,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
-            }
-          }
-        },
-        "mobile:culture.html": {
-          "values": {
-            "performance": 100,
-            "lcp": 1652.984625,
-            "fcp": 1051.98975,
-            "cls": 0,
-            "tbt": 0,
-            "si": 1051.98975,
-            "total": 129321,
-            "images": 88408,
-            "js": 17185,
-            "css": 12295,
-            "requests": 19
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "mobile",
-              "throttling": {
-                "rttMs": 150,
-                "throughputKbps": 1638.4,
-                "requestLatencyMs": 562.5,
-                "downloadThroughputKbps": 1474.5600000000002,
-                "uploadThroughputKbps": 675,
-                "cpuSlowdownMultiplier": 4
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": true,
-                "width": 412,
-                "height": 823,
-                "deviceScaleFactor": 1.75,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
-            }
-          }
-        },
-        "mobile:anime.html": {
-          "values": {
-            "performance": 100,
-            "lcp": 1052.8063499999998,
-            "fcp": 1052.8063499999998,
-            "cls": 0,
-            "tbt": 14,
-            "si": 1052.8063499999998,
-            "total": 222932,
-            "images": 185261,
-            "js": 17185,
-            "css": 12295,
-            "requests": 20
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "mobile",
-              "throttling": {
-                "rttMs": 150,
-                "throughputKbps": 1638.4,
-                "requestLatencyMs": 562.5,
-                "downloadThroughputKbps": 1474.5600000000002,
-                "uploadThroughputKbps": 675,
-                "cpuSlowdownMultiplier": 4
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": true,
-                "width": 412,
-                "height": 823,
-                "deviceScaleFactor": 1.75,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
-            }
-          }
-        },
-        "mobile:travel.html": {
-          "values": {
-            "performance": 95,
-            "lcp": 2928.51465,
-            "fcp": 1053.7636499999999,
-            "cls": 0,
-            "tbt": 26,
-            "si": 1053.7636499999999,
-            "total": 478720,
-            "images": 442438,
-            "js": 15525,
-            "css": 14967,
-            "requests": 20
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "mobile",
-              "throttling": {
-                "rttMs": 150,
-                "throughputKbps": 1638.4,
-                "requestLatencyMs": 562.5,
-                "downloadThroughputKbps": 1474.5600000000002,
-                "uploadThroughputKbps": 675,
-                "cpuSlowdownMultiplier": 4
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": true,
-                "width": 412,
-                "height": 823,
-                "deviceScaleFactor": 1.75,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
-            }
-          }
-        },
-        "mobile:guangzhou-travel.html": {
-          "values": {
-            "performance": 98,
-            "lcp": 2327.5701,
-            "fcp": 901.7134000000001,
-            "cls": 0,
-            "tbt": 0,
-            "si": 901.7134000000001,
-            "total": 314342,
-            "images": 296807,
-            "js": 8819,
-            "css": 5580,
-            "requests": 10
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "mobile",
-              "throttling": {
-                "rttMs": 150,
-                "throughputKbps": 1638.4,
-                "requestLatencyMs": 562.5,
-                "downloadThroughputKbps": 1474.5600000000002,
-                "uploadThroughputKbps": 675,
-                "cpuSlowdownMultiplier": 4
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": true,
-                "width": 412,
-                "height": 823,
-                "deviceScaleFactor": 1.75,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
-            }
-          }
-        },
-        "mobile:japan-travel.html": {
-          "values": {
-            "performance": 100,
-            "lcp": 1658.46695,
-            "fcp": 1127.3113,
-            "cls": 0.001633178306445189,
-            "tbt": 25,
-            "si": 1127.3113,
-            "total": 80778,
-            "images": 0,
-            "js": 26543,
-            "css": 13024,
-            "requests": 17
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "mobile",
-              "throttling": {
-                "rttMs": 150,
-                "throughputKbps": 1638.4,
-                "requestLatencyMs": 562.5,
-                "downloadThroughputKbps": 1474.5600000000002,
-                "uploadThroughputKbps": 675,
-                "cpuSlowdownMultiplier": 4
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": true,
-                "width": 412,
-                "height": 823,
-                "deviceScaleFactor": 1.75,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
-            }
-          }
-        },
-        "desktop:": {
-          "values": {
-            "performance": 96,
-            "lcp": 1445.0958,
-            "fcp": 287.03020000000004,
-            "cls": 0,
-            "tbt": 0,
-            "si": 288.73615,
-            "total": 1731365,
-            "images": 1690491,
-            "js": 16144,
-            "css": 14132,
-            "requests": 28
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "desktop",
-              "throttling": {
-                "rttMs": 40,
-                "throughputKbps": 10240,
-                "requestLatencyMs": 0,
-                "downloadThroughputKbps": 0,
-                "uploadThroughputKbps": 0,
-                "cpuSlowdownMultiplier": 1
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": false,
-                "width": 1350,
-                "height": 940,
-                "deviceScaleFactor": 1,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-            }
-          }
-        },
-        "desktop:rank/": {
-          "values": {
-            "performance": 100,
-            "lcp": 592.615,
-            "fcp": 471.246,
-            "cls": 0,
-            "tbt": 0,
-            "si": 471.246,
-            "total": 280537,
-            "images": 76501,
-            "js": 124799,
-            "css": 28207,
-            "requests": 40
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "map": true,
-            "settings": {
-              "formFactor": "desktop",
-              "throttling": {
-                "rttMs": 40,
-                "throughputKbps": 10240,
-                "requestLatencyMs": 0,
-                "downloadThroughputKbps": 0,
-                "uploadThroughputKbps": 0,
-                "cpuSlowdownMultiplier": 1
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": false,
-                "width": 1350,
-                "height": 940,
-                "deviceScaleFactor": 1,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-            }
-          }
-        },
-        "desktop:rank/guide/": {
-          "values": {
-            "performance": 100,
-            "lcp": 565.83575,
-            "fcp": 405.4661,
-            "cls": 0,
-            "tbt": 0,
-            "si": 405.4661,
-            "total": 274265,
-            "images": 68961,
-            "js": 108544,
-            "css": 23997,
-            "requests": 27
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "map": true,
-            "settings": {
-              "formFactor": "desktop",
-              "throttling": {
-                "rttMs": 40,
-                "throughputKbps": 10240,
-                "requestLatencyMs": 0,
-                "downloadThroughputKbps": 0,
-                "uploadThroughputKbps": 0,
-                "cpuSlowdownMultiplier": 1
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": false,
-                "width": 1350,
-                "height": 940,
-                "deviceScaleFactor": 1,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-            }
-          }
-        },
-        "desktop:rank/cities/": {
-          "values": {
-            "performance": 100,
-            "lcp": 281.8918,
-            "fcp": 281.8918,
-            "cls": 0,
-            "tbt": 0,
-            "si": 281.8918,
-            "total": 19850,
-            "images": 0,
-            "js": 10456,
-            "css": 6558,
-            "requests": 9
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "desktop",
-              "throttling": {
-                "rttMs": 40,
-                "throughputKbps": 10240,
-                "requestLatencyMs": 0,
-                "downloadThroughputKbps": 0,
-                "uploadThroughputKbps": 0,
-                "cpuSlowdownMultiplier": 1
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": false,
-                "width": 1350,
-                "height": 940,
-                "deviceScaleFactor": 1,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-            }
-          }
-        },
-        "desktop:activities.html": {
-          "values": {
-            "performance": 100,
-            "lcp": 687.571025,
-            "fcp": 284.55055000000004,
-            "cls": 0.0015646153221693065,
-            "tbt": 0,
-            "si": 284.55055000000004,
-            "total": 685333,
-            "images": 630836,
-            "js": 20512,
-            "css": 12295,
-            "requests": 37
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "desktop",
-              "throttling": {
-                "rttMs": 40,
-                "throughputKbps": 10240,
-                "requestLatencyMs": 0,
-                "downloadThroughputKbps": 0,
-                "uploadThroughputKbps": 0,
-                "cpuSlowdownMultiplier": 1
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": false,
-                "width": 1350,
-                "height": 940,
-                "deviceScaleFactor": 1,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-            }
-          }
-        },
-        "desktop:culture.html": {
-          "values": {
-            "performance": 100,
-            "lcp": 404.58650000000006,
-            "fcp": 282.75190000000003,
-            "cls": 0,
-            "tbt": 0,
-            "si": 282.75190000000003,
-            "total": 125502,
-            "images": 88408,
-            "js": 17185,
-            "css": 12295,
-            "requests": 19
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "desktop",
-              "throttling": {
-                "rttMs": 40,
-                "throughputKbps": 10240,
-                "requestLatencyMs": 0,
-                "downloadThroughputKbps": 0,
-                "uploadThroughputKbps": 0,
-                "cpuSlowdownMultiplier": 1
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": false,
-                "width": 1350,
-                "height": 940,
-                "deviceScaleFactor": 1,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-            }
-          }
-        },
-        "desktop:anime.html": {
-          "values": {
-            "performance": 100,
-            "lcp": 403.99125,
-            "fcp": 282.39475,
-            "cls": 0,
-            "tbt": 0,
-            "si": 282.39475,
-            "total": 222932,
-            "images": 185261,
-            "js": 17185,
-            "css": 12295,
-            "requests": 20
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "desktop",
-              "throttling": {
-                "rttMs": 40,
-                "throughputKbps": 10240,
-                "requestLatencyMs": 0,
-                "downloadThroughputKbps": 0,
-                "uploadThroughputKbps": 0,
-                "cpuSlowdownMultiplier": 1
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": false,
-                "width": 1350,
-                "height": 940,
-                "deviceScaleFactor": 1,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-            }
-          }
-        },
-        "desktop:travel.html": {
-          "values": {
-            "performance": 100,
-            "lcp": 443.7887,
-            "fcp": 284.374,
-            "cls": 0,
-            "tbt": 0,
-            "si": 284.374,
-            "total": 284893,
-            "images": 248611,
-            "js": 15525,
-            "css": 14967,
-            "requests": 20
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "desktop",
-              "throttling": {
-                "rttMs": 40,
-                "throughputKbps": 10240,
-                "requestLatencyMs": 0,
-                "downloadThroughputKbps": 0,
-                "uploadThroughputKbps": 0,
-                "cpuSlowdownMultiplier": 1
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": false,
-                "width": 1350,
-                "height": 940,
-                "deviceScaleFactor": 1,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-            }
-          }
-        },
-        "desktop:guangzhou-travel.html": {
-          "values": {
-            "performance": 100,
-            "lcp": 462.3424,
-            "fcp": 242.49169999999998,
-            "cls": 0,
-            "tbt": 0,
-            "si": 242.49169999999998,
-            "total": 228650,
-            "images": 211115,
-            "js": 8819,
-            "css": 5580,
-            "requests": 11
-          },
-          "profile": {
-            "mode": "local",
-            "runner": "ubuntu24-x64",
-            "browser": "HeadlessChrome/158",
-            "site": "/bltbSch_201.github.io/",
-            "network": "loopback-only-v1",
-            "lhci": "0.16.0",
-            "lighthouse": "13.6.0",
-            "runs": 3,
-            "settings": {
-              "formFactor": "desktop",
-              "throttling": {
-                "rttMs": 40,
-                "throughputKbps": 10240,
-                "requestLatencyMs": 0,
-                "downloadThroughputKbps": 0,
-                "uploadThroughputKbps": 0,
-                "cpuSlowdownMultiplier": 1
-              },
-              "throttlingMethod": "simulate",
-              "screenEmulation": {
-                "mobile": false,
-                "width": 1350,
-                "height": 940,
-                "deviceScaleFactor": 1,
-                "disabled": false
-              },
-              "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-            }
-          }
-        },
-        "desktop:japan-travel.html": {
-          "values": {
-            "performance": 100,
-            "lcp": 282.1603,
-            "fcp": 282.1603,
-            "cls": 0.0009499194617772488,
-            "tbt": 0,
-            "si": 282.1603,
-            "total": 80778,
             "images": 0,
             "js": 26543,
             "css": 13024,
