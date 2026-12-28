@@ -7182,11 +7182,16 @@
       },
       {
         "name": "逆转裁判25周年官方授权主题店（广州店）",
-        "floor": "商场待核",
+        "floor": "西一街天河060号",
         "status": "recent",
         "operatingConfirmation": "official-listing",
-        "note": "IPSTAR 潮玩星球确认12月5日开业。暂按往期场地归类，本期商场和结束日待核，出发前请先确认。",
+        "note": "IPSTAR 潮玩星球 · 时尚天河商业广场西一街天河060号，每日 10:00–22:00。",
         "sources": [
+          {
+            "label": "用户复核 IPSTAR 官方置顶评论：时尚天河商业广场西一街天河060号，2026-12-05 至 2027-01-10，每日 10:00–22:00",
+            "providedBy": "user",
+            "dateLabel": "2026-12-28 人工复核"
+          },
           {
             "label": "逆转裁判25周年官方授权主题店（广州店） · 原帖 1",
             "url": "https://www.xiaohongshu.com/explore/6b0954b9000000002b032085"
@@ -7199,8 +7204,8 @@
         "limited": {
           "scope": "theme",
           "startsOn": "2026-12-05",
-          "period": "2026-12-05 至 结束日待确认",
-          "venuePending": true
+          "endsOn": "2027-01-10",
+          "period": "2026-12-05 至 2027-01-10，每日 10:00–22:00"
         }
       }
     ]
@@ -10540,11 +10545,16 @@
       },
       {
         "name": "逆转裁判25周年官方授权主题店（上海店）",
-        "floor": "商场待核",
+        "floor": "4楼 B14–15号（二店）",
         "status": "recent",
         "operatingConfirmation": "official-listing",
-        "note": "IPSTAR 潮玩星球确认12月5日开业。暂按往期场地归类，本期商场和结束日待核，出发前请先确认。",
+        "note": "IPSTAR 潮玩星球 · 新世界城4楼 B14–15号（二店），每日 10:00–22:00。",
         "sources": [
+          {
+            "label": "用户复核 IPSTAR 官方置顶评论：新世界城4楼 B14–15号（二店），2026-12-05 至 2027-01-10，每日 10:00–22:00",
+            "providedBy": "user",
+            "dateLabel": "2026-12-28 人工复核"
+          },
           {
             "label": "逆转裁判25周年官方授权主题店（上海店） · 原帖 1",
             "url": "https://www.xiaohongshu.com/explore/6b0954b9000000002b032085"
@@ -10557,8 +10567,8 @@
         "limited": {
           "scope": "theme",
           "startsOn": "2026-12-05",
-          "period": "2026-12-05 至 结束日待确认",
-          "venuePending": true
+          "endsOn": "2027-01-10",
+          "period": "2026-12-05 至 2027-01-10，每日 10:00–22:00"
         }
       }
     ]
