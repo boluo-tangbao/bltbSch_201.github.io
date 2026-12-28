@@ -4,7 +4,7 @@ import siteData from './data/site.json'
 import placeData from 'virtual:places-board'
 import boardMeta from 'virtual:board-meta'
 import type { Place, PlacesByCity, ShopDirectoryDigest, Site } from './types'
-import { createPlaceSearchIndex, matchPlaces, parsePlaceRoute, placeDetailHash } from './utils/search'
+import { popupResults, createPlaceSearchIndex, matchPlaces, parsePlaceRoute, placeDetailHash } from './utils/search'
 import { useDirectoryDigest } from './utils/useDirectoryDigest'
 import { useBoardUpdates } from './utils/useBoardUpdates'
 import { flattenPlaces, filterPlaces, publicUpdates, recentBadge, tiers } from './utils/model'
@@ -174,7 +174,16 @@ onBeforeUnmount(() => {
   window.removeEventListener('pageshow', restoreBoardFocus)
   if (restoreFrame) window.cancelAnimationFrame(restoreFrame)
 })
-const searchMatches = computed(() => query.value.trim() ? matchPlaces(searchIndex.value, query.value) : new Map())
+const popups = computed(() => popupResults(filterPlaces(places, city.value, '', tag.value),
+  useDirectoryDigest().value as Record<string, ShopDirectoryDigest>, query.value, today.value))
+const popupGroups = computed(() => [false, true].map(uncertain => ({
+  title: uncertain ? '档期或场址待核 · 出发前请确认' : '正在举办',
+  items: popups.value?.filter(item => item.uncertain === uncertain) ?? [],
+})))
+const searchMatches = computed(() => {
+  if (popups.value) return new Map(popups.value.map(row => [row.id, { label: '限时', text: row.name, location: row.location, terms: [] }]))
+  return query.value.trim() ? matchPlaces(searchIndex.value, query.value) : new Map()
+})
 const filtered = computed(() => filterPlaces(places, city.value, query.value, tag.value, searchMatches.value))
 const firstPhotoId = computed(() => tiers.map(tier => filtered.value.find(place => place.tier === tier.id && place.cover)).find(Boolean)?.id)
 const tags = computed(() => [...new Set(all.flatMap(p => p.tags))].sort((a, b) => a.localeCompare(b, 'zh-CN')))
@@ -249,6 +258,17 @@ watch(currentPlace, p => { document.title = `${p ? p.name + ' · ' : ''}${site.t
           <label class="search-filter"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.5"/></svg><input v-model="query" type="search" placeholder="搜索地点、店铺、城市或标签…" aria-label="关键词搜索" /></label>
           <div class="filter-result"><span role="status" aria-live="polite">{{ filtered.length }} 个结果</span><button class="text-button" :disabled="!hasFilters" @click="reset">重置</button></div>
         </div>
+        <button type="button" class="text-button popup-toggle" @click="query = popups ? '' : '在办快闪'">{{ popups ? '退出快闪搜索' : '查看在办快闪' }}</button>
+        <template v-if="popups">
+          <section v-for="group in popupGroups" v-show="group.items.length" :key="group.title" class="popup-list">
+            <h3>{{ group.title }}（{{ group.items.length }}）</h3>
+            <a v-for="row in group.items" :key="row.id + row.name" :href="linkTo(base + placeDetailHash(row.id, row.period.venuePending ? '' : row.name))">
+              <strong>{{ row.name }}</strong>
+              <span>{{ row.location }}</span>
+              <span>{{ row.period.startsOn || '开始日待核' }} 至 {{ row.period.endsOn || '结束日待核' }} ↗</span>
+            </a>
+          </section>
+        </template>
         <div class="board-tools">
           <button type="button" class="mobile-tools-toggle" :aria-expanded="toolsOpen" aria-controls="board-tools-content" @click="toolsOpen = !toolsOpen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--ui-paper)"/><circle cx="15" cy="17" r="3" fill="var(--ui-paper)"/></svg><span class="tools-title">筛选与工具<small v-if="tag"> · # {{ tag }}</small></span><span class="tools-summary" aria-hidden="true">BROWSE NOTES</span><span class="tools-chevron" aria-hidden="true">⌄</span></button>
           <div id="board-tools-content" class="board-tools-content" :class="{ 'is-open': toolsOpen }">
@@ -293,6 +313,12 @@ watch(currentPlace, p => { document.title = `${p ? p.name + ' · ' : ''}${site.t
 </template>
 
 <style scoped>
+.popup-toggle { margin-block: .6rem; }
+.popup-list { margin: 1rem 0; }
+.popup-list a { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: .5rem; align-items: center; color: inherit; text-decoration: none; padding: .8rem .4rem; border-bottom: 1px solid #8885; }
+.popup-list span { font-size: .88rem; }
+.popup-list a:hover strong { text-decoration: underline; }
+@media (max-width: 760px) { .popup-list a { grid-template-columns: 1fr; gap: .25rem; } }
 .board-browse-content { display: contents; }
 .tier-rule-return { min-height: 44px; }
 .photo-board .tier-action { display: block; font-size: 12px; line-height: 1.5; font-weight: 500; margin: 6px 0; }

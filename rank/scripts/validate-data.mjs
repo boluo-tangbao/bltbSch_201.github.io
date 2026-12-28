@@ -198,6 +198,7 @@ export function validateShopDirectories(directories, places) {
         else if (review.category === 'history' && (!url(review.sourceUrl) || !shop.sources?.some(source => source.url === review.sourceUrl))) fail(id, `${shop.name} 探店攻略历史必须引用已有营业／位置来源`)
         else if (review.category === 'verification' && review.sourceUrl !== undefined) fail(id, `${shop.name} 待验证分组不能混填历史来源`)
       }
+      if (shop.closesOn !== undefined && (!validDate(shop.closesOn) || shop.limited)) fail(id, shop.name + ' 常设店末日须为有效日期且不能兼有限时档期')
       if (shop.limited !== undefined) {
         const limited = shop.limited
         if (!object(limited) || !['store', 'theme'].includes(limited.scope) || !text(limited.period)) fail(id, `${shop.name} 限时信息须注明 store/theme 范围与非空档期 period`)

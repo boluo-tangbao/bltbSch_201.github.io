@@ -1,6 +1,6 @@
 import type { DirectoryShopDigest, Place } from '../types/index.ts'
 import { parseRichText } from './richText.ts'
-import { shopCalendarDate, shopDisplayStatus } from './shopDirectory.ts'
+import { limitedPhase, shopCalendarDate, shopDisplayStatus } from './shopDirectory.ts'
 
 export type SearchTarget = { kind: 'heading' | 'summary' } | { kind: 'paragraph' | 'note'; index: number } | { kind: 'shop' | 'tag'; name: string }
 export interface PlaceSearchMatch { label: string; text: string; terms: string[]; target?: SearchTarget; location?: string }
@@ -50,6 +50,24 @@ export function createPlaceSearchIndex(places: Place[], directories: Record<stri
     for (const tag of place.tags) add('标签', tag, { kind: 'tag', name: tag })
     return [place.id, fields]
   }))
+}
+
+export function popupResults(places: Place[], directories: Record<string, { shops: readonly DirectoryShopDigest[] }>, query: string, today = shopCalendarDate()) {
+  const terms = searchTerms(query)
+  const command = terms.find(term => /^(在办的?|进行中|当前|正在进行的?)?快闪(店)?$/.test(term))
+  if (!command) return undefined
+  return places.filter(place => place.published).flatMap(place =>
+    (directories[place.id]?.shops ?? []).flatMap(shop => {
+      const period = shop.limited
+      if (!period || period.category === 'screen' || limitedPhase(shop, today) !== 'ongoing') return []
+      const status = shopDisplayStatus(shop, today)
+      if (status === 'closed' || (status !== 'open' && !period.venuePending)) return []
+      const location = [place.city, period.venuePending ? '商场待核' : place.name, period.venuePending ? undefined : shop.floor].filter(Boolean).join(' · ')
+      const text = cleanText([location, shop.name, ...(shop.aliases ?? [])].join(' ')).toLocaleLowerCase()
+      if (!terms.every(term => term === command || text.includes(term))) return []
+      return [{ id: place.id, name: shop.name, location, period, uncertain: !period.startsOn || !period.endsOn || !!period.venuePending }]
+    })
+  ).sort((a, b) => (a.period.endsOn ?? '9999').localeCompare(b.period.endsOn ?? '9999'))
 }
 
 export function matchPlaces(index: PlaceSearchIndex, query: string): Map<string, PlaceSearchMatch> {

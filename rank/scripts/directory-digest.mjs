@@ -4,12 +4,13 @@
 export function directoryDigest(directories) {
   return Object.fromEntries(Object.entries(directories).map(([id, directory]) => [id, {
     checkedAt: directory.checkedAt,
-    shops: directory.shops.map(({ name, aliases, floor, status, operatingConfirmation, evidenceLabel, limited, accounts, inactive }) => {
+    shops: directory.shops.map(({ name, aliases, floor, status, operatingConfirmation, evidenceLabel, limited, closesOn, accounts, inactive }) => {
       const shop = { name, status }
       if (aliases?.length) shop.aliases = aliases
       if (floor) shop.floor = floor
       if (operatingConfirmation) shop.operatingConfirmation = operatingConfirmation
       if (evidenceLabel) shop.evidenceLabel = evidenceLabel
+      if (closesOn) shop.closesOn = closesOn
       if (limited) shop.limited = limited
       if (accounts?.length) shop.accountCount = accounts.length
       if (inactive) shop.inactive = { reason: inactive.reason }

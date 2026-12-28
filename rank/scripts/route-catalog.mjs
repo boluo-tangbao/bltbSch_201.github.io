@@ -8,8 +8,8 @@ export function routeCatalog(groups, directories) {
     const directory = directories[place.id]
     return directory ? [[place.id, {
       checkedAt: directory.checkedAt,
-      shops: directory.shops.map(({ name, floor, status, limited, operatingConfirmation, accounts, inactive, evidenceLabel }) => ({
-        name, floor, status, limited, operatingConfirmation,
+      shops: directory.shops.map(({ name, floor, status, limited, closesOn, operatingConfirmation, accounts, inactive, evidenceLabel }) => ({
+        name, floor, status, limited, closesOn, operatingConfirmation,
         // Status checks only need account presence, never account URLs or names.
         accounts: accounts?.length ? [true] : undefined,
         inactive: inactive ? { reason: inactive.reason } : undefined, evidenceLabel,

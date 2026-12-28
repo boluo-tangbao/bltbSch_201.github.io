@@ -350,8 +350,8 @@
       "name": "新世界城",
       "tier": "top",
       "order": 50,
-      "summary": "店够多、位置够好，最古中古+卡普空NHK",
-      "details": "新世界城的优势也是快闪。\n\n但相比于其他主打快闪的地方，这里的谷店质量明显更高。\n\n**那家中古店就值得一来了**，还有**NHK和Capcom的官店**。\n\n我觉得有明确目标时，它**非常值得一来！**",
+      "summary": "店够多、位置够好，最古中古和 NHK",
+      "details": "新世界城的优势也是快闪。\n\n但相比于其他主打快闪的地方，这里的谷店质量明显更高。\n\n**那家中古店就值得一来了**，还有**NHK 的官店**。\n\n我觉得有明确目标时，它**非常值得一来！**",
       "tags": [
         "中古",
         "galgame",
@@ -437,7 +437,7 @@
         }
       ],
       "visitedAt": "2026-08-02",
-      "updatedAt": "2026-11-13",
+      "updatedAt": "2026-12-28",
       "published": true,
       "location": {
         "lat": 31.23704,
@@ -2169,6 +2169,27 @@
       "updatedAt": "2026-11-13",
       "published": true,
       "location": null
+    },
+    {
+      "id": "shanghai-shop-023",
+      "name": "迪美 M3（金沙江路）",
+      "tier": "above",
+      "order": 55,
+      "summary": "金沙江路的迪美 M3。",
+      "details": "上海市普陀区金沙江路1685号。灵笼猎荒馆于2026年12月3日开业。",
+      "tags": [
+        "金沙江路"
+      ],
+      "cover": null,
+      "gallery": [],
+      "visitedAt": null,
+      "updatedAt": "2026-12-28",
+      "published": true,
+      "location": null,
+      "aliases": [
+        "金沙江路迪美 M3",
+        "迪美M3"
+      ]
     }
   ],
   "广州": [

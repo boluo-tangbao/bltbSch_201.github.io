@@ -3480,13 +3480,21 @@
       },
       {
         "name": "羚邦动漫游 · 2026-12-24",
-        "note": "⏰快闪活动时间：2026年12月24日—2027年1月26日\n📌活动地点：上海市杨浦区四平路2500号百联ZX造趣场（五角场店）B1入口",
+        "note": "羚邦动漫游多 IP 快闪，包含 BLEACH、排球少年、咒术回战、我推的孩子等。",
         "status": "recent",
         "sources": [
           {
             "url": "https://www.xiaohongshu.com/explore/6b28f94b000000000e0033d6",
             "label": "⏰快闪活动时间：2026年12月24日—2027年1月26日\n📌活动地点：上海市杨浦区四平路2500号百联ZX造趣场（五角场店）B1入口",
             "dateLabel": "2026-12-21T10:02:51.000Z"
+          },
+          {
+            "label": "羚邦动漫游活动公告",
+            "url": "https://www.xiaohongshu.com/explore/6b29016e000000001b02ba98"
+          },
+          {
+            "label": "羚邦动漫游活动公告",
+            "url": "https://www.xiaohongshu.com/explore/6b28ecae000000000a03e26f"
           }
         ],
         "monitor": {
@@ -3518,9 +3526,18 @@
           "scope": "store",
           "startsOn": "2026-12-24",
           "endsOn": "2027-01-26",
-          "period": "⏰快闪活动时间：2026年12月24日—2027年1月26日\n📌活动地点：上海市杨浦区四平路2500号百联ZX造趣场（五角场店）B1入口"
+          "period": "2026-12-24 至 2027-01-26"
         },
-        "operatingConfirmation": "official-listing"
+        "operatingConfirmation": "official-listing",
+        "floor": "B1 入口",
+        "aliases": [
+          "BLEACH",
+          "死神",
+          "排球少年",
+          "咒术回战",
+          "我推的孩子",
+          "多IP快闪"
+        ]
       },
       {
         "name": "爆宝堆×地狱少女谶语主题快闪 · 2026-12-24",
@@ -3565,6 +3582,96 @@
           "period": "《地狱少女》20周年谶语主题上海限时快闪正式定档2026年12月24日\n📝快闪时间：12月24日-1月17日 10:00-22:00\n📍快闪地点：上海市杨浦区四平路2500号百联ZX造趣场（五角场店）L1互动空间"
         },
         "operatingConfirmation": "official-listing"
+      },
+      {
+        "name": "Paaaku Shop 五角场店",
+        "floor": "B1",
+        "status": "recent",
+        "operatingConfirmation": "user-confirmed",
+        "note": "四平路2500号百联ZX造趣场，2026年12月18日开业。",
+        "sources": [
+          {
+            "providedBy": "user",
+            "label": "Paaaku Shop 五角场店收录确认",
+            "dateLabel": "2026-12-28 人工复核"
+          },
+          {
+            "label": "Paaaku Shop 五角场店 · 原帖 1",
+            "url": "https://www.xiaohongshu.com/explore/6b27456d000000000b00754f"
+          }
+        ]
+      },
+      {
+        "name": "漫威主题快闪",
+        "floor": "L2",
+        "status": "recent",
+        "operatingConfirmation": "user-confirmed",
+        "note": "五角场百联ZX造趣场二层，结束时间以商场公告为准。",
+        "sources": [
+          {
+            "providedBy": "user",
+            "label": "漫威主题快闪收录确认",
+            "dateLabel": "2026-12-28 人工复核"
+          },
+          {
+            "label": "漫威主题快闪 · 原帖 1",
+            "url": "https://www.xiaohongshu.com/explore/6b20e267000000001203c89c"
+          }
+        ],
+        "limited": {
+          "scope": "store",
+          "startsOn": "2026-12-16",
+          "period": "2026-12-16 至 结束日待确认"
+        }
+      },
+      {
+        "name": "段忌尘生日大屏",
+        "status": "closed",
+        "operatingConfirmation": "user-confirmed",
+        "note": "限时应援，12月19日结束。",
+        "sources": [
+          {
+            "providedBy": "user",
+            "label": "段忌尘生日大屏收录确认",
+            "dateLabel": "2026-12-28 人工复核"
+          },
+          {
+            "label": "段忌尘生日大屏 · 原帖 1",
+            "url": "https://www.xiaohongshu.com/explore/6b222384000000001203f3ab"
+          }
+        ],
+        "limited": {
+          "scope": "theme",
+          "startsOn": "2026-12-18",
+          "endsOn": "2026-12-19",
+          "period": "2026-12-18 至 2026-12-19",
+          "category": "screen"
+        }
+      },
+      {
+        "name": "LOFTER 企划大屏打卡",
+        "floor": "B1 下沉式广场4号口龙门屏",
+        "status": "recent",
+        "operatingConfirmation": "user-confirmed",
+        "note": "三期分别为12月18–22日、23–27日、12月28日–次年1月1日。",
+        "sources": [
+          {
+            "providedBy": "user",
+            "label": "LOFTER 企划大屏打卡收录确认",
+            "dateLabel": "2026-12-28 人工复核"
+          },
+          {
+            "label": "LOFTER 企划大屏打卡 · 原帖 1",
+            "url": "https://www.xiaohongshu.com/explore/6b238204000000000e000e36"
+          }
+        ],
+        "limited": {
+          "scope": "theme",
+          "startsOn": "2026-12-18",
+          "endsOn": "2027-01-01",
+          "period": "2026-12-18 至 2027-01-01",
+          "category": "screen"
+        }
       }
     ]
   },
@@ -5956,8 +6063,17 @@
         "name": "GOODSLOVE",
         "floor": "负一层 · 中一街",
         "status": "recent",
-        "note": "已核品牌零售号9月28日发售帖明确广州时尚天河为门店之一；10月1—15为商品上新满赠期，不是整店开放期。与中一街039号主题餐厅分别收录，具体库存以到店为准。",
+        "note": "品牌公告确认本店营业至 2027-02-27 22:00。已核品牌零售号9月28日发售帖明确广州时尚天河为门店之一；10月1—15为商品上新满赠期，不是整店开放期。与中一街039号主题餐厅分别收录，具体库存以到店为准。",
         "sources": [
+          {
+            "providedBy": "user",
+            "label": "确认营业截止时间 2027-02-27 22:00",
+            "dateLabel": "2026-12-28 人工复核"
+          },
+          {
+            "label": "GOODSLOVE 闭店公告 · 图2",
+            "url": "https://www.xiaohongshu.com/explore/6b0d4a40000000001603ed01"
+          },
           {
             "label": "💖STORE 新品预告｜【魔法少女小圆】💖",
             "url": "https://www.xiaohongshu.com/explore/6ab9e99c000000001b02ed35",
@@ -5985,7 +6101,10 @@
             "url": "https://www.xiaohongshu.com/user/profile/67c662ad000000000e01295a",
             "scope": "brand"
           }
-        ]
+        ],
+        "closingTime": "22:00",
+        "closesOn": "2027-02-27",
+        "operatingConfirmation": "user-confirmed"
       },
       {
         "name": "JOYOUTH 九九又",
@@ -7060,6 +7179,29 @@
             "scope": "brand"
           }
         ]
+      },
+      {
+        "name": "逆转裁判25周年官方授权主题店（广州店）",
+        "floor": "商场待核",
+        "status": "recent",
+        "operatingConfirmation": "official-listing",
+        "note": "IPSTAR 潮玩星球确认12月5日开业。暂按往期场地归类，本期商场和结束日待核，出发前请先确认。",
+        "sources": [
+          {
+            "label": "逆转裁判25周年官方授权主题店（广州店） · 原帖 1",
+            "url": "https://www.xiaohongshu.com/explore/6b0954b9000000002b032085"
+          },
+          {
+            "label": "逆转裁判25周年官方授权主题店（广州店） · 原帖 2",
+            "url": "https://www.xiaohongshu.com/explore/6b18ce8c00000000280104a4"
+          }
+        ],
+        "limited": {
+          "scope": "theme",
+          "startsOn": "2026-12-05",
+          "period": "2026-12-05 至 结束日待确认",
+          "venuePending": true
+        }
       }
     ]
   },
@@ -9325,13 +9467,17 @@
         "name": "GOODSlove",
         "floor": "二层",
         "status": "recent",
-        "note": "2026 年 4 月 23 日楼层店单收录，位置沿用该篇记录。品牌闭店公告（用户截图，小红书水印号8055559445）列苏州｜星悦汇店营业至2027年1月15日22:00，截至公告仍未闭店；按整店限时留档，2027-01-15 后复核闭店执行情况。海报同列乳山文化街、烟台芝罘吾悦、深圳壹方城、合肥淮河百盛、广州时尚天河等店，基线无对应条目，不扩录。",
-        "limited": {
-          "scope": "store",
-          "period": "品牌闭店公告：营业至2027-01-15 22:00；公告发表日未确认，截至2026-12-17仍在营业",
-          "endsOn": "2027-01-15"
-        },
+        "note": "品牌公告确认本店营业至 2027-01-15 22:00。2026 年 4 月 23 日楼层店单收录，位置沿用该篇记录。",
         "sources": [
+          {
+            "providedBy": "user",
+            "label": "确认营业截止时间 2027-01-15 22:00",
+            "dateLabel": "2026-12-28 人工复核"
+          },
+          {
+            "label": "GOODSLOVE 闭店公告 · 图2",
+            "url": "https://www.xiaohongshu.com/explore/6b0d4a40000000001603ed01"
+          },
           {
             "label": "用户手动核对与品牌闭店公告截图（苏州｜星悦汇店营业至2027-01-15 22:00）",
             "providedBy": "user",
@@ -9357,7 +9503,10 @@
             "label": "GOODSLOVE品牌品类介绍（非门店库存）",
             "url": "https://www.sina.cn/media/8004243464"
           }
-        ]
+        ],
+        "closingTime": "22:00",
+        "closesOn": "2027-01-15",
+        "operatingConfirmation": "user-confirmed"
       },
       {
         "name": "多番鱼",
@@ -9837,10 +9986,14 @@
         ],
         "floor": "四层 · B08",
         "kind": "游戏周边（CAPCOM）",
-        "status": "listed",
-        "operatingConfirmation": "official-listing",
-        "note": "CAPCOM 当前官网门店目录列出上海新世界城四楼 B08；小红书门店号发布上海中心上新与2025新年活动。具体到货以本店公告为准。",
+        "status": "closed",
+        "note": "原位于上海新世界城四层 B08，2026年12月13日闭店。",
         "sources": [
+          {
+            "providedBy": "user",
+            "label": "原位于上海新世界城四层 B08，2026年12月13日闭店。",
+            "dateLabel": "2026-12-28 人工复核"
+          },
           {
             "label": "CAPCOM 官网当前门店目录（上海店）",
             "url": "https://www.capcom.co.jp/amusement/brands/capcomstore/"
@@ -9854,7 +10007,11 @@
             "url": "https://www.xiaohongshu.com/user/profile/6481e8f2000000001001fb99",
             "scope": "store"
           }
-        ]
+        ],
+        "inactive": {
+          "reason": "closed",
+          "history": "原位于上海新世界城四层 B08，2026年12月13日闭店。"
+        }
       },
       {
         "name": "小小谷努咪",
@@ -10353,6 +10510,55 @@
           "scope": "theme",
           "period": "截至2026-07-12（开始日期未核实）",
           "endsOn": "2026-07-12"
+        }
+      },
+      {
+        "name": "米哈游×潮玩星球（上海新世界店）",
+        "floor": "4F A03",
+        "status": "recent",
+        "operatingConfirmation": "user-confirmed",
+        "note": "南京西路2–68号新世界城，2026年12月17日官方实拍确认开业。",
+        "sources": [
+          {
+            "providedBy": "user",
+            "label": "米哈游×潮玩星球（上海新世界店）收录确认",
+            "dateLabel": "2026-12-28 人工复核"
+          },
+          {
+            "label": "米哈游×潮玩星球（上海新世界店） · 原帖 1",
+            "url": "https://www.xiaohongshu.com/explore/6b23aa5c000000002a00cf8b"
+          },
+          {
+            "label": "米哈游×潮玩星球（上海新世界店） · 原帖 2",
+            "url": "https://www.xiaohongshu.com/explore/6b191e20000000000202d93f"
+          },
+          {
+            "label": "米哈游×潮玩星球（上海新世界店） · 原帖 3",
+            "url": "https://www.xiaohongshu.com/explore/6b1a74e1000000000d03aad7"
+          }
+        ]
+      },
+      {
+        "name": "逆转裁判25周年官方授权主题店（上海店）",
+        "floor": "商场待核",
+        "status": "recent",
+        "operatingConfirmation": "official-listing",
+        "note": "IPSTAR 潮玩星球确认12月5日开业。暂按往期场地归类，本期商场和结束日待核，出发前请先确认。",
+        "sources": [
+          {
+            "label": "逆转裁判25周年官方授权主题店（上海店） · 原帖 1",
+            "url": "https://www.xiaohongshu.com/explore/6b0954b9000000002b032085"
+          },
+          {
+            "label": "逆转裁判25周年官方授权主题店（上海店） · 原帖 2",
+            "url": "https://www.xiaohongshu.com/explore/6b18ce8c00000000280104a4"
+          }
+        ],
+        "limited": {
+          "scope": "theme",
+          "startsOn": "2026-12-05",
+          "period": "2026-12-05 至 结束日待确认",
+          "venuePending": true
         }
       }
     ]
@@ -16315,6 +16521,33 @@
             "label": "大众点评又又中心二周年庆帖（正文登录墙，仅索引摘要）",
             "url": "https://m.dianping.com/ugcdetail/355880365",
             "dateLabel": "发表于2025-05-05；2026-12-17读取索引摘要；列KOKOROGOODS 200㎡五板块"
+          }
+        ]
+      }
+    ]
+  },
+  "shanghai-shop-023": {
+    "area": "普陀区金沙江路1685号 · 迪美 M3",
+    "checkedAt": "2026-12-28",
+    "shops": [
+      {
+        "name": "灵笼猎荒馆",
+        "status": "recent",
+        "operatingConfirmation": "user-confirmed",
+        "note": "2026年12月3日开业，位于金沙江路迪美 M3。",
+        "sources": [
+          {
+            "providedBy": "user",
+            "label": "灵笼猎荒馆收录确认",
+            "dateLabel": "2026-12-28 人工复核"
+          },
+          {
+            "label": "灵笼猎荒馆 · 原帖 1",
+            "url": "https://www.xiaohongshu.com/explore/6b0ec326000000002803cb99"
+          },
+          {
+            "label": "灵笼猎荒馆 · 原帖 2",
+            "url": "https://www.xiaohongshu.com/explore/6b1025f7000000002c025e85"
           }
         ]
       }

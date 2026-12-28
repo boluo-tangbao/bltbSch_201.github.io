@@ -10,7 +10,8 @@ export interface DirectoryShop {
   operatingConfirmation?: 'official-listing' | 'user-confirmed'
   evidenceLabel?: '可能营业'
   pendingReview?: { category: 'history'; sourceUrl: string } | { category: 'verification' }
-  limited?: { scope: 'store' | 'theme'; period: string; startsOn?: string; endsOn?: string }
+  closesOn?: string; closingTime?: string
+  limited?: { category?: 'screen'; venuePending?: boolean; scope: 'store' | 'theme'; period: string; startsOn?: string; endsOn?: string }
   hostShop?: string
   inactive?: { reason: 'closed' | 'relocated' | 'renovation' | 'unconfirmed'; history: string }
   status: 'recent' | 'listed' | 'older' | 'unverified' | 'closed'
@@ -18,7 +19,7 @@ export interface DirectoryShop {
 }
 export interface ShopDirectory { area: string; checkedAt: string; notice?: string; shops: DirectoryShop[] }
 /** Build-time digest for the first screen: search, comparison and trip facts without evidence text. */
-export interface DirectoryShopDigest extends Pick<DirectoryShop, 'name' | 'aliases' | 'floor' | 'status' | 'operatingConfirmation' | 'evidenceLabel' | 'limited'> {
+export interface DirectoryShopDigest extends Pick<DirectoryShop, 'name' | 'aliases' | 'floor' | 'status' | 'operatingConfirmation' | 'evidenceLabel' | 'limited' | 'closesOn'> {
   /** Only the account count is kept; account links stay in the on-demand full directory. */
   accountCount?: number
   inactive?: { reason: NonNullable<DirectoryShop['inactive']>['reason'] }

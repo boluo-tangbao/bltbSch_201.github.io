@@ -1,6 +1,6 @@
 import type { DirectoryShop, ShopSource } from '../types/index.ts'
 
-export type ShopStatusFacts = Pick<DirectoryShop, 'status' | 'limited' | 'operatingConfirmation' | 'evidenceLabel'> & {
+export type ShopStatusFacts = Pick<DirectoryShop, 'status' | 'closesOn' | 'limited' | 'operatingConfirmation' | 'evidenceLabel'> & {
   accounts?: readonly unknown[]
   /** Digest directories keep the account count instead of the account objects. */
   accountCount?: number
@@ -36,7 +36,8 @@ export function mergeShopSources(shop: Pick<DirectoryShop, 'sources' | 'kindSour
 }
 
 export function shopDisplayStatus(shop: ShopStatusFacts, today = shopCalendarDate()): 'open' | 'evidence' | 'closed' {
-  if (shop.status === 'closed' || limitedPhase(shop, today) === 'ended') return 'closed'
+  if ((shop.closesOn && shop.closesOn < today) || shop.status === 'closed' || limitedPhase(shop, today) === 'ended') return 'closed'
+  if (shop.limited?.venuePending) return 'evidence'
   return shop.operatingConfirmation || shop.accounts?.length || shop.accountCount ? 'open' : 'evidence'
 }
 
@@ -47,6 +48,7 @@ export function shopStatusLabel(shop: ShopStatusFacts, today = shopCalendarDate(
     return shop.inactive ? { closed: '已停止营业', relocated: '已停止营业', renovation: '装修停业', unconfirmed: '停业待核实' }[shop.inactive.reason] : '已公布闭店'
   }
   if (status === 'open') {
+    if (shop.limited?.startsOn && shop.limited.startsOn <= today && !shop.limited.endsOn) return '结束日待核'
     const phase = limitedPhase(shop, today)
     return phase ? { upcoming: '即将开始', ongoing: '进行中', unknown: '档期见原文', ended: '已结束' }[phase] : '营业中'
   }

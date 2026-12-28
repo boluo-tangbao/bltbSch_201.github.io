@@ -30,12 +30,13 @@ const sections = computed(() => {
   const grouped = shopDirectoryGroups(shops.value, today.value)
   return [
     { key: 'regular', title: '常规谷店', ...grouped.regular },
-    { key: 'limited', title: '快闪活动', ...grouped.limited },
+    { key: 'limited', title: '快闪活动', open: grouped.limited.open.filter(s => !s.limited?.category), evidence: grouped.limited.evidence },
+    { key: 'screen', title: '限时大屏活动', open: grouped.limited.open.filter(s => s.limited?.category === 'screen'), evidence: [] },
     { key: 'inactive', title: '停止营业', open: grouped.inactive, evidence: [] },
   ].filter(section => section.open.length || section.evidence.length)
 })
 const platformLabel = { xiaohongshu: '小红书', douyin: '抖音' }
-const sectionUnit = (section: string) => section === 'limited' ? '项' : '家'
+const sectionUnit = (section: string) => section === 'limited' || section === 'screen' ? '项' : '家'
 function revealShop(name: string) {
   for (const section of sections.value) {
     for (const group of [{ key: '', shops: section.open }, ...pendingShopGroups(section.evidence)]) {
@@ -85,10 +86,11 @@ defineExpose({ revealShop })
         </div>
         <p v-if="shop.countdown" class="shop-countdown">{{ shop.countdown.label }} · {{ shop.countdown.date }}</p>
         <p v-if="shop.description" class="shop-description">{{ shop.description }}</p>
-        <dl v-if="shop.kind || shop.limited || shop.inactive" class="shop-facts">
+        <dl v-if="shop.closesOn || shop.kind || shop.limited || shop.inactive" class="shop-facts">
           <template v-if="shop.inactive"><dt>营业历史</dt><dd class="shop-history">{{ shop.inactive.history }}</dd></template>
           <template v-if="shop.kind"><dt>主营</dt><dd class="shop-kind">{{ shop.kind }}</dd></template>
           <template v-if="shop.hostShop"><dt>所在店铺</dt><dd class="shop-host">{{ shop.hostShop }}</dd></template>
+          <template v-if="shop.closesOn"><dt>营业至</dt><dd>{{ shop.closesOn }} {{ shop.closingTime }}</dd></template>
           <template v-if="shop.limited"><dt>{{ shop.limited.scope === 'theme' ? '主题期' : '开放期' }}</dt><dd class="shop-period">{{ shop.limited.period }}</dd></template>
         </dl>
         <p v-if="group.more && shop.historySource" class="shop-history-source">攻略／实访出处：<a :href="sourceUrl(shop.historySource.url)" target="_blank" rel="noopener noreferrer">{{ shop.historySource.label }}</a> · {{ shop.historySource.time }}</p>
