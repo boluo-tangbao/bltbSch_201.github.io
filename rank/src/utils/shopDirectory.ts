@@ -48,7 +48,7 @@ export function shopStatusLabel(shop: ShopStatusFacts, today = shopCalendarDate(
     return shop.inactive ? { closed: '已停止营业', relocated: '已停止营业', renovation: '装修停业', unconfirmed: '停业待核实' }[shop.inactive.reason] : '已公布闭店'
   }
   if (status === 'open') {
-    if (shop.limited?.startsOn && shop.limited.startsOn <= today && !shop.limited.endsOn) return '结束日待核'
+    if (shop.limited?.startsOn && shop.limited.startsOn <= today && !shop.limited.endsOn) return '暂按在办 · 结束日待核'
     const phase = limitedPhase(shop, today)
     return phase ? { upcoming: '即将开始', ongoing: '进行中', unknown: '档期见原文', ended: '已结束' }[phase] : '营业中'
   }

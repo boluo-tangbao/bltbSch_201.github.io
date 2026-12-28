@@ -11,7 +11,7 @@ export interface DirectoryShop {
   evidenceLabel?: '可能营业'
   pendingReview?: { category: 'history'; sourceUrl: string } | { category: 'verification' }
   closesOn?: string; closingTime?: string
-  limited?: { category?: 'screen'; venuePending?: boolean; scope: 'store' | 'theme'; period: string; startsOn?: string; endsOn?: string }
+  limited?: { category?: 'screen' | 'popup' | 'slow' | 'promotion'; venuePending?: boolean; scope: 'store' | 'theme'; period: string; startsOn?: string; endsOn?: string }
   hostShop?: string
   inactive?: { reason: 'closed' | 'relocated' | 'renovation' | 'unconfirmed'; history: string }
   status: 'recent' | 'listed' | 'older' | 'unverified' | 'closed'

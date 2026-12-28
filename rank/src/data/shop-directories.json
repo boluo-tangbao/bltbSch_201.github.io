@@ -2856,7 +2856,8 @@
         "limited": {
           "scope": "store",
           "period": "2026年10月23日起，结束日未公布",
-          "startsOn": "2026-10-23"
+          "startsOn": "2026-10-23",
+          "category": "slow"
         },
         "note": "商场本人明确10月23日开始营业及造趣场一层，结束日未知。与2026年3月负一层入口已结束的阅文快闪分开，不以预约或发帖相对日期代替开业日。",
         "sources": [
@@ -3621,7 +3622,8 @@
         "limited": {
           "scope": "store",
           "startsOn": "2026-12-16",
-          "period": "2026-12-16 至 结束日待确认"
+          "period": "2026-12-16 至 结束日待确认",
+          "category": "popup"
         }
       },
       {
@@ -3672,6 +3674,37 @@
           "period": "2026-12-18 至 2027-01-01",
           "category": "screen"
         }
+      },
+      {
+        "name": "《路人超能100Ⅲ》POP UP SHOP",
+        "aliases": [
+          "路人超能100",
+          "灵能百分百",
+          "Mob Psycho 100",
+          "AMNIBUS"
+        ],
+        "floor": "B1",
+        "kind": "动画周边",
+        "status": "recent",
+        "operatingConfirmation": "official-listing",
+        "limited": {
+          "scope": "store",
+          "category": "popup",
+          "startsOn": "2026-12-25",
+          "endsOn": "2027-01-10",
+          "period": "2026-12-25 至 2027-01-10"
+        },
+        "note": "上海市杨浦区四平路2500号百联ZX造趣场（五角场店）B1。售卖 RPG 主题插图及 lette-graph 系列周边。",
+        "sources": [
+          {
+            "label": "百联ZX造趣场 · 举办公告及地址",
+            "url": "https://www.xiaohongshu.com/explore/6b1b9a40000000000a03d522"
+          },
+          {
+            "label": "百联ZX造趣场 · 活动详情及档期",
+            "url": "https://www.xiaohongshu.com/explore/6b2378b1000000001b02ae36"
+          }
+        ]
       }
     ]
   },
@@ -5007,7 +5040,8 @@
         "limited": {
           "scope": "store",
           "period": "2026年9月28日起，结束时间未公布",
-          "startsOn": "2026-09-28"
+          "startsOn": "2026-09-28",
+          "category": "popup"
         },
         "note": "商场本人公告及海报明确西区 W3T007 与联名商品；未公布结束日，不能推断长期常驻。",
         "sources": [
@@ -11389,8 +11423,13 @@
         "floor": "负一层129—130号",
         "kind": "动漫／游戏周边、中古（生化危机、女神异闻录）",
         "status": "recent",
-        "note": "本人简介明确华盛小亭负一层129—130号及暂定营业至2026-12-31、后续计划待定；这是整店目前公布的营业期限，按新规则单列限时栏。仍在期限内，不提前关闭；到期或公告变更时复核，不视作已永久闭店。",
+        "note": "华盛小亭负一层129—130号。此前标注的12月31日为促销活动期限，门店照常收录。",
         "sources": [
+          {
+            "providedBy": "user",
+            "label": "人工核实：限时信息属于促销，不是整店营业期限",
+            "dateLabel": "2026-12-28 人工复核"
+          },
           {
             "label": "ANIKIGOODS本人·当前地址与经营简介",
             "url": "https://www.xiaohongshu.com/user/profile/5cc83f4c00000000110172c7",
@@ -11420,12 +11459,7 @@
         ],
         "aliases": [
           "ANIKI GOODS"
-        ],
-        "limited": {
-          "scope": "store",
-          "period": "暂定营业至2026-12-31（开始日期未核实，后续计划待定）",
-          "endsOn": "2026-12-31"
-        }
+        ]
       },
       {
         "name": "白茶织梦屋",

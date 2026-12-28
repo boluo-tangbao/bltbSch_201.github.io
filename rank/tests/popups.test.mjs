@@ -44,3 +44,13 @@ test('预告按开场日排序，待核链接限 HTTPS，已结束及大屏不�
   assert.equal(find('快闪').length,2)
   assert.equal(find('在办快闪').length,0)
 })
+test('结束日未知同时在办与待核，促销、大屏不进快闪列表', () => {
+  const dirs = directoryDigest({ zx: { shops: ['slow','popup','promotion','screen'].map(category => ({
+    ...shop, name: category, limited: {...dates, endsOn:undefined,category},
+  })) } })
+  for (const q of ['快闪','在办快闪','待核快闪']) {
+    const rows = popupResults([place],dirs,q,'2027-06-01')
+    assert.deepEqual(rows.map(r=>r.name),['slow','popup'])
+    assert.ok(rows.every(r=>r.uncertain && r.group === (q === '待核快闪'?'review':'ongoing')))
+  }
+})

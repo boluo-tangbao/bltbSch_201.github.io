@@ -30,13 +30,14 @@ const sections = computed(() => {
   const grouped = shopDirectoryGroups(shops.value, today.value)
   return [
     { key: 'regular', title: '常规谷店', ...grouped.regular },
-    { key: 'limited', title: '快闪活动', open: grouped.limited.open.filter(s => !s.limited?.category), evidence: grouped.limited.evidence },
+    { key: 'limited', title: '快闪活动', open: grouped.limited.open.filter(s => s.limited?.category !== 'screen' && s.limited?.category !== 'promotion'), evidence: grouped.limited.evidence },
+    { key: 'promotion', title: '限时促销', open: grouped.limited.open.filter(s => s.limited?.category === 'promotion'), evidence: [] },
     { key: 'screen', title: '限时大屏活动', open: grouped.limited.open.filter(s => s.limited?.category === 'screen'), evidence: [] },
     { key: 'inactive', title: '停止营业', open: grouped.inactive, evidence: [] },
   ].filter(section => section.open.length || section.evidence.length)
 })
 const platformLabel = { xiaohongshu: '小红书', douyin: '抖音' }
-const sectionUnit = (section: string) => section === 'limited' || section === 'screen' ? '项' : '家'
+const sectionUnit = (section: string) => ['limited','screen','promotion'].includes(section) ? '项' : '家'
 function revealShop(name: string) {
   for (const section of sections.value) {
     for (const group of [{ key: '', shops: section.open }, ...pendingShopGroups(section.evidence)]) {

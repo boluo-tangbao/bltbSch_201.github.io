@@ -65,7 +65,7 @@ export function popupResults(places: Place[], directories: Record<string, { shop
   return places.filter(place => place.published).flatMap(place =>
     (directories[place.id]?.shops ?? []).flatMap(shop => {
       const period = shop.limited
-      if (!period || period.category === 'screen') return []
+      if (!period || period.category === 'screen' || period.category === 'promotion') return []
       const phase = limitedPhase(shop, today)
       if (phase !== 'ongoing' && phase !== 'upcoming') return []
       const uncertain = !period.startsOn || !period.endsOn || !!period.venuePending
@@ -75,8 +75,8 @@ export function popupResults(places: Place[], directories: Record<string, { shop
       const location = [place.city, period.venuePending ? '商场待核' : place.name, period.venuePending ? undefined : shop.floor].filter(Boolean).join(' · ')
       const text = cleanText([location, shop.name, ...(shop.aliases ?? [])].join(' ')).toLocaleLowerCase()
       if (!terms.every(term => term === command || text.includes(term))) return []
-      const group = mode === 'review' ? 'review' : phase === 'upcoming' ? 'upcoming' : uncertain ? 'review' : 'ongoing'
-      return [{ id: place.id, name: shop.name, location, period, uncertain, group, reviewUrl: shop.reviewUrl }]
+      const group = mode === 'review' ? 'review' : phase === 'upcoming' ? 'upcoming' : !period.startsOn || period.venuePending ? 'review' : 'ongoing'
+      return [{ id: place.id, name: shop.name, city: place.city, location, period, uncertain, group, reviewUrl: shop.reviewUrl }]
     })
   ).sort((a, b) => {
     const date = (row: typeof a) => row.group === 'upcoming' ? row.period.startsOn! : row.period.endsOn ?? '9999'
