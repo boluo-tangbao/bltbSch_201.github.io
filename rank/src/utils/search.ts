@@ -52,22 +52,36 @@ export function createPlaceSearchIndex(places: Place[], directories: Record<stri
   }))
 }
 
+const popupCommand = /^(在办的?|进行中|当前|正在进行的?|即将举办的?|即将开始的?|将要举办的?|预告|待核实?|待审核)?快闪(店)?$/
+export function popupFilter(query: string) {
+  return searchTerms(query).find(term => popupCommand.test(term))
+}
 export function popupResults(places: Place[], directories: Record<string, { shops: readonly DirectoryShopDigest[] }>, query: string, today = shopCalendarDate()) {
   const terms = searchTerms(query)
-  const command = terms.find(term => /^(在办的?|进行中|当前|正在进行的?)?快闪(店)?$/.test(term))
+  const command = popupFilter(query)
   if (!command) return undefined
+  const mode = /^待/.test(command) ? 'review' : /^(即将|将要|预告)/.test(command) ? 'upcoming'
+    : command.startsWith('快闪') ? 'all' : 'ongoing'
   return places.filter(place => place.published).flatMap(place =>
     (directories[place.id]?.shops ?? []).flatMap(shop => {
       const period = shop.limited
-      if (!period || period.category === 'screen' || limitedPhase(shop, today) !== 'ongoing') return []
+      if (!period || period.category === 'screen') return []
+      const phase = limitedPhase(shop, today)
+      if (phase !== 'ongoing' && phase !== 'upcoming') return []
+      const uncertain = !period.startsOn || !period.endsOn || !!period.venuePending
+      if (mode === 'review' ? !uncertain : mode !== 'all' && mode !== phase) return []
       const status = shopDisplayStatus(shop, today)
       if (status === 'closed' || (status !== 'open' && !period.venuePending)) return []
       const location = [place.city, period.venuePending ? '商场待核' : place.name, period.venuePending ? undefined : shop.floor].filter(Boolean).join(' · ')
       const text = cleanText([location, shop.name, ...(shop.aliases ?? [])].join(' ')).toLocaleLowerCase()
       if (!terms.every(term => term === command || text.includes(term))) return []
-      return [{ id: place.id, name: shop.name, location, period, uncertain: !period.startsOn || !period.endsOn || !!period.venuePending }]
+      const group = mode === 'review' ? 'review' : phase === 'upcoming' ? 'upcoming' : uncertain ? 'review' : 'ongoing'
+      return [{ id: place.id, name: shop.name, location, period, uncertain, group, reviewUrl: shop.reviewUrl }]
     })
-  ).sort((a, b) => (a.period.endsOn ?? '9999').localeCompare(b.period.endsOn ?? '9999'))
+  ).sort((a, b) => {
+    const date = (row: typeof a) => row.group === 'upcoming' ? row.period.startsOn! : row.period.endsOn ?? '9999'
+    return date(a).localeCompare(date(b))
+  })
 }
 
 export function matchPlaces(index: PlaceSearchIndex, query: string): Map<string, PlaceSearchMatch> {

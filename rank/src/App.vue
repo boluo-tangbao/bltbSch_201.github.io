@@ -4,7 +4,7 @@ import siteData from './data/site.json'
 import placeData from 'virtual:places-board'
 import boardMeta from 'virtual:board-meta'
 import type { Place, PlacesByCity, ShopDirectoryDigest, Site } from './types'
-import { popupResults, createPlaceSearchIndex, matchPlaces, parsePlaceRoute, placeDetailHash } from './utils/search'
+import { popupFilter, popupResults, createPlaceSearchIndex, matchPlaces, parsePlaceRoute, placeDetailHash } from './utils/search'
 import { useDirectoryDigest } from './utils/useDirectoryDigest'
 import { useBoardUpdates } from './utils/useBoardUpdates'
 import { flattenPlaces, filterPlaces, publicUpdates, recentBadge, tiers } from './utils/model'
@@ -176,10 +176,16 @@ onBeforeUnmount(() => {
 })
 const popups = computed(() => popupResults(filterPlaces(places, city.value, '', tag.value),
   useDirectoryDigest().value as Record<string, ShopDirectoryDigest>, query.value, today.value))
-const popupGroups = computed(() => [false, true].map(uncertain => ({
-  title: uncertain ? '档期或场址待核 · 出发前请确认' : '正在举办',
-  items: popups.value?.filter(item => item.uncertain === uncertain) ?? [],
-})))
+const popupTabs = ['快闪', '在办快闪', '即将举办快闪', '待核快闪']
+const popupGroups = computed(() => [
+  { key: 'ongoing', title: '正在举办' },
+  { key: 'upcoming', title: '即将举办' },
+  { key: 'review', title: '档期或场址待核 · 出发前请确认' },
+].map(group => ({ ...group, items: popups.value?.filter(item => item.group === group.key) ?? [] })))
+function switchPopup(tab: string) {
+  const current = popupFilter(query.value)
+  query.value = current ? query.value.normalize('NFKC').replace(current, tab) : tab
+}
 const searchMatches = computed(() => {
   if (popups.value) return new Map(popups.value.map(row => [row.id, { label: '限时', text: row.name, location: row.location, terms: [] }]))
   return query.value.trim() ? matchPlaces(searchIndex.value, query.value) : new Map()
@@ -256,17 +262,26 @@ watch(currentPlace, p => { document.title = `${p ? p.name + ' · ' : ''}${site.t
         <div class="filter-bar">
           <label class="city-filter"><span class="sr-only">城市筛选</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 10c0 5-6 10-6 10S6 15 6 10a6 6 0 1 1 12 0Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/></svg><select v-model="city" aria-label="城市筛选"><option value="">全部城市</option><option v-if="city && !cities.includes(city)" :value="city">{{ city }}（暂无条目）</option><option v-for="c in cities" :key="c">{{ c }}</option></select></label>
           <label class="search-filter"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.5"/></svg><input v-model="query" type="search" placeholder="搜索地点、店铺、城市或标签…" aria-label="关键词搜索" /></label>
-          <div class="filter-result"><span role="status" aria-live="polite">{{ filtered.length }} 个结果</span><button class="text-button" :disabled="!hasFilters" @click="reset">重置</button></div>
+          <div class="filter-result"><span role="status" aria-live="polite">{{ popups ? popups.length + ' 项活动' : filtered.length + ' 个结果' }}</span><button class="text-button" :disabled="!hasFilters" @click="reset">重置</button></div>
         </div>
-        <button type="button" class="text-button popup-toggle" @click="query = popups ? '' : '在办快闪'">{{ popups ? '退出快闪搜索' : '查看在办快闪' }}</button>
+        <div class="popup-tabs" role="group" aria-label="快闪活动筛选">
+          <button v-for="(tab, i) in popupTabs" :key="tab" type="button" class="text-button"
+            :aria-pressed="popupFilter(query) === tab" @click="switchPopup(tab)">{{ ['全部快闪','在办快闪','即将举办','待核快闪'][i] }}</button>
+          <button v-if="popups" type="button" class="text-button" @click="query = ''">退出快闪搜索</button>
+        </div>
         <template v-if="popups">
           <section v-for="group in popupGroups" v-show="group.items.length" :key="group.title" class="popup-list">
             <h3>{{ group.title }}（{{ group.items.length }}）</h3>
-            <a v-for="row in group.items" :key="row.id + row.name" :href="linkTo(base + placeDetailHash(row.id, row.period.venuePending ? '' : row.name))">
+            <div v-for="row in group.items" :key="row.id + row.name" class="popup-row">
+              <a class="popup-detail" :href="linkTo(base + placeDetailHash(row.id, row.period.venuePending ? '' : row.name))">
               <strong>{{ row.name }}</strong>
               <span>{{ row.location }}</span>
               <span>{{ row.period.startsOn || '开始日待核' }} 至 {{ row.period.endsOn || '结束日待核' }} ↗</span>
-            </a>
+              </a>
+              <a v-if="row.uncertain && row.reviewUrl" class="popup-source" :href="row.reviewUrl" target="_blank" rel="noopener noreferrer">
+                {{ row.reviewUrl.includes('/user/profile/') ? '核对主页' : '核对原帖' }} ↗
+              </a>
+            </div>
           </section>
         </template>
         <div class="board-tools">
@@ -287,7 +302,7 @@ watch(currentPlace, p => { document.title = `${p ? p.name + ' · ' : ''}${site.t
         <p v-if="boardView === 'compact'" class="board-view-hint compact-hover-hint">悬停隐藏店名</p>
         <p v-else class="board-view-hint">图片下方显示店名、城市与短评</p>
         <div v-if="!all.length && !hasFilters" class="empty-intro"><span class="empty-icon" aria-hidden="true">＋</span><div><strong>规划中，还在路上待访问</strong><p>等亲自来，再写~</p></div><span class="empty-pill">待填充</span></div>
-        <div v-if="hasFilters && !filtered.length" class="no-results" role="status"><strong>没有找到匹配的条目</strong><span>试试其他关键词、城市或标签。</span><button class="text-button" @click="reset">重置筛选 ↗</button></div>
+        <div v-if="hasFilters && !filtered.length" class="no-results" role="status"><strong>{{ popups ? '当前筛选下暂无匹配的快闪活动' : '没有找到匹配的条目' }}</strong><span>试试其他关键词、城市或标签。</span><button class="text-button" @click="reset">重置筛选 ↗</button></div>
         <div v-if="boardSections.length" class="tier-board photo-board" :class="{ 'show-photo-labels': showLabels, 'comfortable-view': boardView === 'comfortable' }"><section v-for="tier in boardSections" :key="tier.id" class="tier-row" :style="{ '--tier-color': tier.color, '--tier-pale': tier.pale }" :aria-labelledby="`tier-${tier.id}`"><div class="tier-label"><span class="tier-index">0{{ tier.index + 1 }}</span><h3 :id="`tier-${tier.id}`"><a class="tier-meaning-link" :aria-label="`${tier.label}：查看档位说明`" :href="`#tier-meaning-${tier.id}`" :aria-describedby="`tier-hint-${tier.id}`" @click="showTierMeaning($event, tier.id)">{{ tier.label }}<span class="tier-help-mark" aria-hidden="true">?</span><span :id="`tier-hint-${tier.id}`" class="tier-hint" role="tooltip">{{ site.tierDescriptions[tier.id] }}<small>点击查看完整排序说明 ↓</small></span></a></h3><span class="tier-action">{{ tierActions[tier.id] }}</span><span class="tier-count">{{ tier.places.length }} 处地点</span></div><div class="tier-content"><div v-if="!tier.places.length" class="tier-empty"><span class="empty-dash" aria-hidden="true"></span><span>暂无条目</span></div><div v-else class="card-grid"><PlaceCard v-for="p in tier.places" :key="p.id" :place="p" :color="cityColor(p.city, colors)" :href="linkTo(`${base}${placeDetailHash(p.id, query)}`)" :rank="site.rankWithinTier ? rankOf(p) : undefined" :priority="isHome && p.id === firstPhotoId" :comfortable="boardView === 'comfortable'" :badge="recentBadge(p.id, updates, site.recentDays)" :match="searchMatches.get(p.id)" /></div></div></section></div>
         <p v-if="boardSections.length" class="board-caption"><span>推荐度从上到下递减</span><span>{{ site.rankWithinTier ? '同档分先后 · 从左到右，从上到下' : '同档不分先后' }}</span></p>
       </section>
@@ -313,12 +328,16 @@ watch(currentPlace, p => { document.title = `${p ? p.name + ' · ' : ''}${site.t
 </template>
 
 <style scoped>
-.popup-toggle { margin-block: .6rem; }
+.popup-tabs { display: flex; flex-wrap: wrap; gap: .3rem .8rem; margin-block: .6rem; }
+.popup-tabs button { padding: .45rem .25rem; }
+.popup-tabs [aria-pressed=true] { text-decoration: underline; text-underline-offset: .3em; font-weight: 700; }
+.popup-row { display: flex; align-items: center; gap: .5rem; border-bottom: 1px solid #8885; }
+.popup-source { flex: none; color: inherit; font-size: .85rem; padding: .6rem 0; }
 .popup-list { margin: 1rem 0; }
-.popup-list a { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: .5rem; align-items: center; color: inherit; text-decoration: none; padding: .8rem .4rem; border-bottom: 1px solid #8885; }
+.popup-detail { flex: 1; min-width: 0; display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: .5rem; align-items: center; color: inherit; text-decoration: none; padding: .8rem .4rem; }
 .popup-list span { font-size: .88rem; }
 .popup-list a:hover strong { text-decoration: underline; }
-@media (max-width: 760px) { .popup-list a { grid-template-columns: 1fr; gap: .25rem; } }
+@media (max-width: 760px) { .popup-detail { grid-template-columns: 1fr; gap: .25rem; } }
 .board-browse-content { display: contents; }
 .tier-rule-return { min-height: 44px; }
 .photo-board .tier-action { display: block; font-size: 12px; line-height: 1.5; font-weight: 500; margin: 6px 0; }

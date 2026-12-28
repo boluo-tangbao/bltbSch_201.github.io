@@ -22,6 +22,7 @@ export interface ShopDirectory { area: string; checkedAt: string; notice?: strin
 export interface DirectoryShopDigest extends Pick<DirectoryShop, 'name' | 'aliases' | 'floor' | 'status' | 'operatingConfirmation' | 'evidenceLabel' | 'limited' | 'closesOn'> {
   /** Only the account count is kept; account links stay in the on-demand full directory. */
   accountCount?: number
+  reviewUrl?: string
   inactive?: { reason: NonNullable<DirectoryShop['inactive']>['reason'] }
 }
 export interface ShopDirectoryDigest { checkedAt: string; shops: DirectoryShopDigest[] }
