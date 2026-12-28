@@ -318,7 +318,7 @@ watch([currentPlace, isPopups], ([p, guide]) => { document.title = `${guide ? "å
 </template>
 
 <style scoped>
-.popup-entry { display:flex; align-items:center; justify-content:space-between; gap: .6rem; margin:.9rem 0; padding:.85rem 1rem; border:1px solid #b5897144; background:#f6eade; color:#653327; border-radius:14px; text-decoration:none; }
+.popup-entry { display:flex; align-items:center; justify-content:space-between; gap: .6rem; margin:.9rem 0; padding:.85rem 1rem; border:1px solid var(--ui-border); background:var(--ui-accent-soft); color:var(--ui-accent); border-radius:14px; text-decoration:none; }
 .popup-entry span {font-size:.83rem}
 .popup-entry:hover strong {text-decoration:underline}
 .board-browse-content { display: contents; }

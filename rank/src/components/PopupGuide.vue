@@ -59,7 +59,7 @@ function count(key: string) {
     </div>
     <p class="hint">已开场、未公布结束日的活动暂按在办展示，同时列入待核。出发前请核对最新公告。</p>
     <p v-if="!Object.keys(digest).length" role="status">正在读取活动…</p>
-    <p v-else-if="!groups.length" class="empty" role="status">暂无符合条件的{{ tabs.find(t => t.key === active)?.label }}活动。</p>
+    <p v-else-if="!groups.length" class="empty" role="status">{{ active === 'upcoming' ? '暂无即将举办的快闪。' : active === 'review' ? '暂无待核快闪。' : '暂无匹配的快闪活动。' }}</p>
     <section v-for="group in groups" :key="group.key" class="popup-list">
       <h2>{{ group.label }} <small>{{ group.items.length }} 项</small></h2>
       <article v-for="row in group.items" :key="row.id + row.name">
@@ -78,25 +78,25 @@ function count(key: string) {
 </template>
 
 <style scoped>
-.popup-guide { max-width: 960px; margin: 1rem auto 4rem; color: #412e29; }
+.popup-guide { max-width: 960px; margin: 1rem auto 4rem; color: var(--ui-ink); }
 header,.controls,.tabs,.review { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
 header { justify-content:space-between; margin: 2rem 0 1.2rem; }
 h1 { font-size:clamp(2rem,5vw,3rem); margin:0; letter-spacing:-.04em; }
-header span,small,.hint { font-size:.86rem; color:#775c51; font-weight:400; }
-input,select,button { border:1px solid #dac8bb; border-radius:12px; font:inherit; background:#fffaf5; color:inherit; padding:.7rem; }
+header span,small,.hint { font-size:.86rem; color:var(--ui-muted); font-weight:400; }
+input,select,button { border:1px solid var(--ui-border); border-radius:12px; font:inherit; background:var(--ui-surface); color:inherit; padding:.7rem; }
 input { flex:1; min-width: 9rem; }
 .tabs { margin: 1rem 0; }
 button { border-radius: 30px; cursor:pointer; font-size:.9rem; }
-button[aria-pressed=true] { background:#623931; color:white; border-color:#623931; }
+button[aria-pressed=true] { background:var(--ui-accent); color:var(--ui-paper); border-color:var(--ui-accent); }
 .hint { line-height:1.65; }
 h2 { font-size:1.2rem; margin:2rem 0 .8rem; }
-article { margin-bottom:.65rem; border:1px solid #ead9ca; border-radius:16px; overflow:hidden; background:#fffdf9; }
+article { margin-bottom:.65rem; border:1px solid var(--ui-border); border-radius:16px; overflow:hidden; background:var(--ui-surface); }
 .popup-detail { display:grid; gap:.45rem; padding:1.1rem; color:inherit; text-decoration:none; }
 .popup-detail:hover strong { text-decoration:underline; }
 .popup-detail strong { font-size:1.08rem; }
 .popup-detail span { font-size:.9rem; }
-.dates { color:#9a482c; font-weight:600; font-variant-numeric:tabular-nums; }
-.review { padding:.7rem 1.1rem; background:#fff0d8; color:#764512; font-size:.86rem; justify-content:space-between; }
+.dates { color:var(--ui-accent); font-weight:600; font-variant-numeric:tabular-nums; }
+.review { padding:.7rem 1.1rem; background:var(--ui-pending-bg); color:var(--ui-pending); font-size:.86rem; justify-content:space-between; }
 .review a { color:inherit; }
 .empty { padding:3rem 0; text-align:center; }
 </style>
