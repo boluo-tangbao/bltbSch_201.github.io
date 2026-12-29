@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { popupResults } from '../src/utils/search.ts'
+import { guideRows, popupResults } from '../src/utils/search.ts'
 import { shopDisplayStatus } from '../src/utils/shopDirectory.ts'
 import { directoryDigest } from '../scripts/directory-digest.mjs'
 const place = { id: 'zx', city: '上海', name: '五角场', published: true }
@@ -53,4 +53,15 @@ test('结束日未知同时在办与待核，促销、大屏不进快闪列表',
     assert.deepEqual(rows.map(r=>r.name),['slow','popup'])
     assert.ok(rows.every(r=>r.uncertain && r.group === (q === '待核快闪'?'review':'ongoing')))
   }
+})
+
+test('指南继承城市和快闪指令，忽略普通榜单搜索，空城市不回退全国', () => {
+  const places = [place, { ...place, id: 'gz', city: '广州' }]
+  const data = { shops: [{ ...shop, name: '主题店', limited: dates }] }
+  const dirs = directoryDigest({ zx: data, gz: data })
+  const rows = (city, query = '') => guideRows(places, dirs, city, query, '2026-12-28')
+  assert.equal(rows('').length, 2)
+  assert.deepEqual(rows('广州', '普通关键词').map(r => r.id), ['gz'])
+  assert.equal(rows('上海', '待核快闪').length, 0)
+  assert.equal(rows('苏州').length, 0)
 })

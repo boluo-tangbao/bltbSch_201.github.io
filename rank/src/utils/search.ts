@@ -56,6 +56,11 @@ const popupCommand = /^(在办的?|进行中|当前|正在进行的?|即将举�
 export function popupFilter(query: string) {
   return searchTerms(query).find(term => popupCommand.test(term))
 }
+export function guideRows(places: Place[], directories: Parameters<typeof popupResults>[1], city: string, query: string, today: string) {
+  return popupResults(places.filter(place => !city || place.city === city), directories,
+    popupFilter(query) ? query : '快闪', today) ?? []
+}
+
 export function popupResults(places: Place[], directories: Record<string, { shops: readonly DirectoryShopDigest[] }>, query: string, today = shopCalendarDate()) {
   const terms = searchTerms(query)
   const command = popupFilter(query)

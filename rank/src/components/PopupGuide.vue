@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import type { Place } from '../types'
 import { useDirectoryDigest } from '../utils/useDirectoryDigest'
-import { popupFilter, popupResults, placeDetailHash } from '../utils/search'
+import { popupFilter, guideRows, placeDetailHash } from '../utils/search'
 
 const props = defineProps<{ places: Place[]; route: string; today: string }>()
 const digest = useDirectoryDigest()
@@ -33,8 +33,7 @@ const url = computed(() => {
 watch(url, value => {
   if (location.hash.startsWith('#/popups')) history.replaceState(history.state, '', value)
 })
-const rows = computed(() => popupResults(props.places.filter(p => !city.value || p.city === city.value),
-  digest.value, '快闪 ' + keyword.value, props.today) ?? [])
+const rows = computed(() => guideRows(props.places, digest.value, city.value, '快闪 ' + keyword.value, props.today))
 const groups = computed(() => tabs.slice(1).map(tab => ({
   ...tab, items: rows.value.filter(r => tab.key === 'review' && active.value === 'review' ? r.uncertain : r.group === tab.key),
 })).filter(g => g.items.length && (active.value === 'all' || active.value === g.key)))
@@ -59,7 +58,7 @@ function count(key: string) {
     </div>
     <p class="hint">已开场、未公布结束日的活动暂按在办展示，同时列入待核。出发前请核对最新公告。</p>
     <p v-if="!Object.keys(digest).length" role="status">正在读取活动…</p>
-    <p v-else-if="!groups.length" class="empty" role="status">{{ active === 'upcoming' ? '暂无即将举办的快闪。' : active === 'review' ? '暂无待核快闪。' : '暂无匹配的快闪活动。' }}</p>
+    <p v-else-if="!groups.length" class="empty" role="status">{{ city }}{{ active === 'upcoming' ? '暂无即将举办的快闪。' : active === 'review' ? '暂无待核快闪。' : '暂无匹配的快闪活动。' }}</p>
     <section v-for="group in groups" :key="group.key" class="popup-list">
       <h2>{{ group.label }} <small>{{ group.items.length }} 项</small></h2>
       <article v-for="row in group.items" :key="row.id + row.name">

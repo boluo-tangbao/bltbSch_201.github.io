@@ -5,7 +5,7 @@ import placeData from 'virtual:places-board'
 import boardMeta from 'virtual:board-meta'
 import type { Place, PlacesByCity, ShopDirectoryDigest, Site } from './types'
 import PopupGuide from './components/PopupGuide.vue'
-import { popupFilter, popupResults, createPlaceSearchIndex, matchPlaces, parsePlaceRoute, placeDetailHash } from './utils/search'
+import { guideRows, popupFilter, popupResults, createPlaceSearchIndex, matchPlaces, parsePlaceRoute, placeDetailHash } from './utils/search'
 import { useDirectoryDigest } from './utils/useDirectoryDigest'
 import { useBoardUpdates } from './utils/useBoardUpdates'
 import { flattenPlaces, filterPlaces, publicUpdates, recentBadge, tiers } from './utils/model'
@@ -178,6 +178,9 @@ onBeforeUnmount(() => {
 const popups = computed(() => popupResults(filterPlaces(places, city.value, '', tag.value),
   useDirectoryDigest().value as Record<string, ShopDirectoryDigest>, query.value, today.value))
 const isPopups = computed(() => /^#\/popups(?:\?|$)/.test(route.value))
+const guideDigest = useDirectoryDigest()
+const guideCount = computed(() => Object.keys(guideDigest.value).length
+  ? guideRows(all, guideDigest.value, city.value, query.value, today.value).length : null)
 function popupLink() {
   const params = new URLSearchParams()
   if (city.value) params.set('city', city.value)
@@ -272,9 +275,18 @@ watch([currentPlace, isPopups], ([p, guide]) => { document.title = `${guide ? "�
           <label class="search-filter"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.5"/></svg><input v-model="query" type="search" placeholder="搜索地点、店铺、城市或标签…" aria-label="关键词搜索" /></label>
           <div class="filter-result"><span role="status" aria-live="polite">{{ popups ? popups.length + ' 项活动' : filtered.length + ' 个结果' }}</span><button class="text-button" :disabled="!hasFilters" @click="reset">重置</button></div>
         </div>
-        <a class="popup-entry" :href="popupLink()"><strong>快闪指南 ↗</strong><span>{{ popups ? '查看匹配的 ' + popups.length + ' 项活动' : '在办 · 即将举办 · 待核' }}</span></a>
         <div class="board-tools">
-          <button type="button" class="mobile-tools-toggle" :aria-expanded="toolsOpen" aria-controls="board-tools-content" @click="toolsOpen = !toolsOpen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--ui-paper)"/><circle cx="15" cy="17" r="3" fill="var(--ui-paper)"/></svg><span class="tools-title">筛选与工具<small v-if="tag"> · # {{ tag }}</small></span><span class="tools-summary" aria-hidden="true">BROWSE NOTES</span><span class="tools-chevron" aria-hidden="true">⌄</span></button>
+          <div class="tool-row">
+            <button type="button" class="mobile-tools-toggle" :aria-expanded="toolsOpen" aria-controls="board-tools-content" @click="toolsOpen = !toolsOpen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--ui-paper)"/><circle cx="15" cy="17" r="3" fill="var(--ui-paper)"/></svg><span class="tools-title">筛选与工具<small v-if="tag"> · # {{ tag }}</small></span><span class="tools-summary" aria-hidden="true">BROWSE NOTES</span><span class="tools-chevron" aria-hidden="true">⌄</span></button>
+            <a class="popup-entry" :href="popupLink()">
+              <svg width="30" height="30" viewBox="0 0 32 32" fill="var(--ui-surface)" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 7h26v6a3 3 0 0 0 0 6v6H3v-6a3 3 0 0 0 0-6Z"/>
+                <path d="M21 8v16" stroke-dasharray="3 2"/>
+                <path d="m13 10 2 4 4 1-3 3 .5 4-3.5-2-4 2 1-4-3-3 4-1Z" stroke="none" fill="var(--ui-accent)"/>
+              </svg>
+              <span>快闪指南 ↗<small>{{ city || '全部城市' }}<template v-if="guideCount !== null"> · {{ guideCount }} 项</template></small></span>
+            </a>
+          </div>
           <div id="board-tools-content" class="board-tools-content" :class="{ 'is-open': toolsOpen }">
             <BrowseFilters :cities="cities" :colors="colors" :tags="tags" :city="city" :tag="tag" @city="city = $event" @tag="tag = $event" />
             <div class="photo-options">
@@ -318,9 +330,22 @@ watch([currentPlace, isPopups], ([p, guide]) => { document.title = `${guide ? "�
 </template>
 
 <style scoped>
-.popup-entry { display:flex; align-items:center; justify-content:space-between; gap: .6rem; margin:.9rem 0; padding:.85rem 1rem; border:1px solid var(--ui-border); background:var(--ui-accent-soft); color:var(--ui-accent); border-radius:14px; text-decoration:none; }
-.popup-entry span {font-size:.83rem}
-.popup-entry:hover strong {text-decoration:underline}
+.tool-row { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+.popup-entry { display:flex; align-items:center; justify-content:center; gap:12px; padding:6px 24px; border-left:2px dashed var(--ui-ink); background:var(--ui-accent-soft); color:var(--ui-ink); text-align:center; text-decoration:none; font:20px/1.3 var(--ui-font-playful); }
+.popup-entry svg { transform:rotate(-14deg); }
+.popup-entry small { display:block; font:600 12px/1.5 system-ui,sans-serif; }
+.popup-entry:hover, .popup-entry:focus-visible { background:var(--ui-surface); color:var(--ui-accent); }
+.popup-entry:focus-visible { outline:2px solid currentColor; outline-offset:-5px; }
+@media (max-width:540px) {
+  .popup-entry { padding:6px 10px; font-size:18px; }
+  .popup-entry svg { display:none; }
+  .tool-row .mobile-tools-toggle { gap:5px; padding:8px; }
+  .tool-row .tools-title { font-size:17px; padding:4px 6px; }
+}
+@media (max-width:370px) {
+  .tool-row .mobile-tools-toggle svg { display:none; }
+  .popup-entry { padding:5px; font-size:16px; }
+}
 .board-browse-content { display: contents; }
 .tier-rule-return { min-height: 44px; }
 .photo-board .tier-action { display: block; font-size: 12px; line-height: 1.5; font-weight: 500; margin: 6px 0; }
