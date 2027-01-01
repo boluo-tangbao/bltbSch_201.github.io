@@ -1425,7 +1425,7 @@
         "name": "家庭教师主题（SHONEN JUMP CAFE）",
         "floor": "二层 A区",
         "kind": "主题咖啡厅",
-        "status": "recent",
+        "status": "closed",
         "hostShop": "SHONEN JUMP CAFE",
         "limited": {
           "scope": "theme",
@@ -1459,7 +1459,14 @@
             "url": "https://www.xiaohongshu.com/user/profile/64f53c4b000000000200d0d8",
             "scope": "brand"
           }
-        ]
+        ],
+        "monitor": {
+          "receipts": [],
+          "evidence": [],
+          "id": "d315bbc99de4c0d6018e6239",
+          "archiveReason": "官方档期结束",
+          "archivedOn": "2027-01-01"
+        }
       },
       {
         "name": "MINISO × CHIIKAWA水果市集主题快闪",
